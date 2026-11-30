@@ -13,5 +13,8 @@ unzip -tq "$archive"
 unzip -oq "$archive"
 test -s site/index.html
 test -s site/edition.css
-test -s site/edition.js
-echo "Portfolio release verified and extracted."
+cat patches/craft.css >> site/edition.css
+cp patches/edition.js site/edition.js
+node --check site/edition.js
+test "$(find site -name index.html | wc -l)" -eq 13
+echo "Portfolio release verified; BRAYROAI craft patch applied; script syntax and route count passed."

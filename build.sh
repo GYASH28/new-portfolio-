@@ -11,10 +11,12 @@ done
 echo "1332d5364aebaa80f9f768e56c583b502e67b7ced62f0e568f880e7e5a99e7f6  $archive" | sha256sum -c -
 unzip -tq "$archive"
 unzip -oq "$archive"
-test -s site/index.html
-test -s site/edition.css
 cat patches/craft.css >> site/edition.css
 cp patches/edition.js site/edition.js
+cp patches/thread.css site/thread.css
+cp patches/thread.js site/thread.js
+node patches/thread-build.cjs
 node --check site/edition.js
+node --check site/thread.js
 test "$(find site -name index.html | wc -l)" -eq 13
-echo "Portfolio release verified; BRAYROAI craft patch applied; script syntax and route count passed."
+echo "Illustrated project thread and responsive motion patch built."

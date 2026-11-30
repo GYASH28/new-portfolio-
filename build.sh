@@ -50,6 +50,14 @@ unzip -tq patches/agency-v11.zip
 unzip -oq patches/agency-v11.zip -d "$direction_dir"
 node "$direction_dir/agency-build.cjs" site
 node --check site/agency.js
+echo "90960b38e34c175f6c9af0b36599dfc5ada9e5c821b3ba01a6ff758eb9f5ef08  patches/atelier-v12.zip" | sha256sum -c -
+unzip -tq patches/atelier-v12.zip
+unzip -oq patches/atelier-v12.zip -d "$direction_dir"
+node "$direction_dir/atelier-build.cjs" site
+node --check site/atelier.js
+test -s site/atelier.css
+test -s site/atelier-mark.svg
+test "$(grep -o 'data-bay="[0-6]"' site/index.html | wc -l)" -eq 7
 test "$(find site -name index.html | wc -l)" -eq 14
 test -s site/404.html
 test -s site/content/proof.json

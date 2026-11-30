@@ -45,5 +45,15 @@ node --check site/assets/index-BekN8nMw.js
 node --check site/assets/editorial-BU3ZZ0iK.js
 node --check site/edition.js
 node --check site/thread.js
-test "$(find site -name index.html | wc -l)" -eq 13
+echo "31985a567d692a3f4f906a2e4d48a00333135d4d4aa1e470e9b17b501c20723d  patches/agency-v11.zip" | sha256sum -c -
+unzip -tq patches/agency-v11.zip
+unzip -oq patches/agency-v11.zip -d "$direction_dir"
+node "$direction_dir/agency-build.cjs" site
+node --check site/agency.js
+test "$(find site -name index.html | wc -l)" -eq 14
+test -s site/404.html
+test -s site/content/proof.json
+test -s site/sitemap.xml
+test -s site/robots.txt
+echo "Agency V11: fourteen original/new index routes and 404, proof and SEO assets verified."
 echo "Illustrated project thread and responsive motion patch built."

@@ -21,7 +21,15 @@ cp patches/film.js site/film.js
 node patches/film-build.cjs
 cp patches/cinema.css site/cinema.css
 cp patches/cinema.js site/cinema.js
+echo "ff17389c7c0be59a2f657fcdecec8b25a62d5e512fd8fef1d7e72c869ad8e826  patches/direction-v8.zip" | sha256sum -c -
+direction_dir="$(mktemp -d)"
+trap 'rm -f "$archive"; rm -rf "$direction_dir"' EXIT
+unzip -tq patches/direction-v8.zip
+unzip -oq patches/direction-v8.zip -d "$direction_dir"
+node "$direction_dir/upgrade.cjs" site
+cat "$direction_dir/direction.css" >> site/cinema.css
 node patches/cinema-build.cjs
+echo "V8 art direction and seven full-screen illustrated title sequences applied."
 node --check site/cinema.js
 node patches/scroll-test.cjs
 node --check site/film.js

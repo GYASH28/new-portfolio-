@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+archive="$(mktemp)"
+trap 'rm -f "$archive"' EXIT
+for i in $(seq -w 0 40); do
+  part=$(printf 'release/part-%03d.bin' "$((10#$i))")
+  test -f "$part"
+  cat "$part" >> "$archive"
+done
+echo "1332d5364aebaa80f9f768e56c583b502e67b7ced62f0e568f880e7e5a99e7f6  $archive" | sha256sum -c -
+unzip -tq "$archive"
+unzip -oq "$archive"
+test -s site/index.html
+test -s site/edition.css
+test -s site/edition.js
+echo "Portfolio release verified and extracted."

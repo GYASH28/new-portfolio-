@@ -16,6 +16,12 @@ cp patches/edition.js site/edition.js
 cp patches/thread.css site/thread.css
 cp patches/thread.js site/thread.js
 node patches/thread-build.cjs
+cp patches/film.css site/film.css
+cp patches/film.js site/film.js
+node patches/film-build.cjs
+node --check site/film.js
+node --check site/assets/index-BekN8nMw.js
+node --check site/assets/editorial-BU3ZZ0iK.js
 node --check site/edition.js
 node --check site/thread.js
 test "$(find site -name index.html | wc -l)" -eq 13

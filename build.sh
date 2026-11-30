@@ -32,6 +32,14 @@ node patches/cinema-build.cjs
 echo "V9 graphic title film and uncropped project reveals applied."
 node --check site/cinema.js
 node patches/scroll-test.cjs
+echo "d99fdbe6d48eb90255512ae3a24ed5247a32f54afc461fc296333f51d0a07265  patches/hangar-v10.zip" | sha256sum -c -
+unzip -tq patches/hangar-v10.zip
+unzip -oq patches/hangar-v10.zip -d "$direction_dir"
+node "$direction_dir/hangar-build.cjs" site
+node --check site/hangar.js
+test "$(grep -o 'data-bay="[0-6]"' site/index.html | wc -l)" -eq 7
+if grep -q 'src="/cinema.js' site/index.html; then echo "Superseded reel engine still loaded"; exit 1; fi
+echo "Hangar project film: seven illustrated bays and original captures verified."
 node --check site/film.js
 node --check site/assets/index-BekN8nMw.js
 node --check site/assets/editorial-BU3ZZ0iK.js

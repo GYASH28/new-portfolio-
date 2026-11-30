@@ -4,6 +4,9 @@ const cards=[...section?.querySelectorAll('.thread-chapter')||[]];
 const preference=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const clamp=n=>Math.max(0,Math.min(1,n));
 const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
+// A shared, continuous timeline: incoming art reaches phase zero exactly at the cut.
+function sceneAt(t){const index=Math.min(8,Math.floor(t)),phase=clamp(t-index),mix=index===8?0:smooth((phase-.48)/.52);return {index,phase,mix,next:Math.min(8,index+1),incomingPhase:0};}
+function advance(current,target,dt){return Math.abs(current-target)<.00008?target:current+(target-current)*(1-Math.exp(-Math.min(50,Math.max(0,dt))/105));}
 const root=document.documentElement;
 const palette=[
  ['#e9e8dd','#191f18','#73845b','#4b5945','#818d73'],
@@ -58,18 +61,23 @@ if(section&&original&&cards.length===7){
  section.append(stage);
  const after=document.querySelector('.edition-expertise');if(after){after.id='reel-after';after.tabIndex=-1;after.classList.add('reel-static-anchor')}
  const fallback=make('button','reel-fallback-switch','Play full-screen project film');fallback.type='button';fallback.hidden=true;original.insertBefore(fallback,original.firstChild);
- let enabled=false,raf=0,topY=0,travel=1,active=-1,viewHeight=1,viewportWidth=1,lastTime=-1;
+ let enabled=false,raf=0,topY=0,travel=1,active=-1,viewHeight=1,viewportWidth=1,lastTime=-1,displayPos=null,lastFrame=0,measureRaf=0;
  const stageStyle=stage.style;
- function set(el,key,v){el.style.setProperty(key,v)}
+ function set(el,key,v){if(el.style.getPropertyValue(key)!==v)el.style.setProperty(key,v)}
  function measure(){
    if(!enabled)return;
-   viewHeight=stage.offsetHeight;viewportWidth=stage.offsetWidth;
-   // One viewport per cut plus a hold. Scrolling is never captured.
-   section.style.height=(viewHeight*(1+8*1.12+0.6))+'px';
+   const height=stage.offsetHeight,width=stage.offsetWidth;
+   if(!height||!width)return;
+   viewHeight=height;viewportWidth=width;
+   // Stable small-viewport height, slightly longer transitions, no per-scroll layout writes.
+   const total=Math.round(viewHeight*(1+8*1.28+0.65))+'px';
+   if(section.style.height!==total)section.style.height=total;
    topY=section.getBoundingClientRect().top+scrollY;
    travel=Math.max(1,section.offsetHeight-viewHeight);
+   if(displayPos===null)displayPos=clamp((scrollY-topY)/travel);
    lastTime=-1;schedule();
  }
+ function requestMeasure(){if(!enabled||measureRaf)return;measureRaf=requestAnimationFrame(()=>{measureRaf=0;measure()})}
  function animateLayer(i,p,entry,exit,mask,side){
    const el=layers[i],dir=i%2?1:-1,mobile=viewportWidth<=900;
    const a=1-entry,b=exit;
@@ -94,40 +102,45 @@ if(section&&original&&cards.length===7){
    set(el,'--art-scale',(.72+.58*p).toFixed(3));
    set(el,'--trace',smooth(p*1.8+.10).toFixed(3));
  }
- function draw(){
+ function draw(nowTime){
    raf=0;if(!enabled||document.hidden)return;
-   const pos=clamp((scrollY-topY)/travel);
-   const t=pos*8.6;
-   if(Math.abs(t-lastTime)<.00005)return;lastTime=t;
-   const idx=Math.min(8,Math.floor(t)),f=clamp(t-idx);
-   // A hold until 58%, then a continuous directional wipe into the next frame.
-   const blend=idx===8?0:smooth((f-.58)/.42),next=Math.min(8,idx+1);
+   const raw=(scrollY-topY)/travel,target=clamp(raw);
+   const dt=lastFrame?nowTime-lastFrame:16.7;lastFrame=nowTime;
+   // Preserve native scrolling; only the animation playhead is damped. Never lag outside the pinned section.
+   if(displayPos===null||raw<=0||raw>=1)displayPos=target;
+   else displayPos=advance(displayPos,target,dt);
+   const pos=displayPos,t=pos*8.6;
+   const moving=Math.abs(displayPos-target)>.00008;
+   if(Math.abs(t-lastTime)<.00005){if(moving)schedule();else lastFrame=0;return}
+   lastTime=t;
+   const {index:idx,phase:f,mix:blend,next,incomingPhase}=sceneAt(t);
    const current=blend>.52?next:idx;
    for(let i=0;i<layers.length;i++){
      const el=layers[i],visible=i===idx||(i===next&&next!==idx&&blend>0);
      el.classList.toggle('is-visible',visible);el.classList.toggle('is-current',i===current);
-     if(i===current){el.inert=false;el.removeAttribute('aria-hidden')}else{el.inert=true;el.setAttribute('aria-hidden','true')}
+     if(active!==current){if(i===current){el.inert=false;el.removeAttribute('aria-hidden')}else{el.inert=true;el.setAttribute('aria-hidden','true')}}
      if(!visible)continue;
      el.style.zIndex=i===next&&next!==idx?'2':'1';
      if(i===idx){animateLayer(i,f,1,blend,0,'right')}
-     else{animateLayer(i,blend*.36, smooth(blend*1.35),0,(1-blend)*100,i%2?'right':'left')}
+     else{animateLayer(i,incomingPhase, smooth(blend*1.35),0,(1-blend)*100,i%2?'right':'left')}
    }
    if(active!==current){active=current;now.textContent=String(current).padStart(2,'0')+' / 08 — '+(current===0?'INTRO':words[current]);dotButtons.forEach((b,i)=>b.setAttribute('aria-current',String(i===current)))}
    stageStyle.setProperty('--reel-progress',pos.toFixed(4));
+   if(moving)schedule();else lastFrame=0;
  }
  function schedule(){if(enabled&&!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
  function canPlay(){return !preference.matches&&!opted&&innerHeight>=540&&innerWidth>=320}
  function sync(){
    const play=canPlay();
-   if(play===enabled&&play){measure();return}
+   if(play===enabled&&play){requestMeasure();return}
    enabled=play;root.classList.toggle('reel-on',play);stage.hidden=!play;original.hidden=play;fallback.hidden=preference.matches||innerHeight<540;
-   if(!play){section.style.removeProperty('height');if(raf)cancelAnimationFrame(raf);raf=0;layers.forEach(el=>{el.classList.remove('is-visible','is-current');el.inert=true;el.setAttribute('aria-hidden','true')});active=-1;return}
+   if(!play){section.style.removeProperty('height');if(raf)cancelAnimationFrame(raf);if(measureRaf)cancelAnimationFrame(measureRaf);raf=measureRaf=0;displayPos=null;lastFrame=0;lastTime=-1;layers.forEach(el=>{el.classList.remove('is-visible','is-current');el.inert=true;el.setAttribute('aria-hidden','true')});active=-1;return}
    measure();
  }
  function setOpt(value){opted=value;try{localStorage.setItem('portfolio-reel-static',value?'1':'0')}catch{}sync();section.scrollIntoView({block:'start',behavior:'instant'});(value?fallback:list).focus({preventScroll:true})}
  list.addEventListener('click',()=>setOpt(true));fallback.addEventListener('click',()=>setOpt(false));
- dotButtons.forEach((b,i)=>b.addEventListener('click',()=>{const t=i===8?8.18:i+.18;scrollTo({top:topY+travel*t/8.6,behavior:'instant'})}));
- addEventListener('scroll',schedule,{passive:true});addEventListener('resize',sync,{passive:true});addEventListener('pageshow',sync);addEventListener('load',measure,{once:true});document.fonts?.ready.then(measure);preference.addEventListener('change',sync);document.addEventListener('visibilitychange',()=>{lastTime=-1;schedule()});
- if('ResizeObserver' in window){const ro=new ResizeObserver(()=>{if(enabled)measure()});ro.observe(stage)}
+ dotButtons.forEach((b,i)=>b.addEventListener('click',()=>{const t=i===8?8.18:i+.18;displayPos=t/8.6;lastTime=-1;scrollTo({top:topY+travel*displayPos,behavior:'instant'});schedule()}));
+ addEventListener('scroll',schedule,{passive:true});addEventListener('resize',sync,{passive:true});addEventListener('pageshow',sync);addEventListener('load',requestMeasure,{once:true});document.fonts?.ready.then(requestMeasure);preference.addEventListener('change',sync);document.addEventListener('visibilitychange',()=>{lastTime=-1;lastFrame=0;displayPos=null;if(!document.hidden){displayPos=clamp((scrollY-topY)/travel);requestMeasure()}});
+ if('ResizeObserver' in window){const ro=new ResizeObserver(requestMeasure);ro.observe(stage)}
  sync();
 }

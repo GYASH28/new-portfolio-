@@ -23,6 +23,7 @@ cp patches/cinema.css site/cinema.css
 cp patches/cinema.js site/cinema.js
 node patches/cinema-build.cjs
 node --check site/cinema.js
+node patches/scroll-test.cjs
 node --check site/film.js
 node --check site/assets/index-BekN8nMw.js
 node --check site/assets/editorial-BU3ZZ0iK.js

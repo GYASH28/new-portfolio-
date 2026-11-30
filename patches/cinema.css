@@ -3,7 +3,10 @@
 @font-face{font-family:ReelSans;src:url('/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:ReelMono;src:url('/assets/dm-mono-latin-400-normal-4GdczIuU.woff2') format('woff2');font-weight:400;font-display:swap}
 .reel-stage[hidden],.reel-fallback[hidden]{display:none!important}
-html.reel-on,html.reel-on body,html.reel-on #main{overflow-x:clip;overflow-y:visible}
+html.reel-on{scroll-behavior:auto!important;overflow-anchor:none;scrollbar-gutter:stable}
+html.reel-on body,html.reel-on #main,html.reel-on main{overflow-x:clip;overflow-y:visible;scroll-snap-type:none}
+html.reel-on #project-index{overflow-anchor:none;scroll-snap-align:none;scroll-margin-top:0}
+html.reel-on .reel-stage{overflow-anchor:none}
 html.reel-on #project-index{padding:0!important;margin:0!important;max-width:none!important;width:100%;overflow:visible!important;background:#141713;scroll-margin-top:0;position:relative;isolation:isolate}
 html.reel-on #project-index>.edition-wrap{display:none}
 .reel-stage{--reel-pad:clamp(22px,5.2vw,92px);--reel-header:clamp(64px,9vh,96px);position:sticky;top:0;width:100%;height:100svh;min-height:0;overflow:hidden;isolation:isolate;background:#141713;color:#f4f0e5;font-family:ReelSans,Arial,sans-serif}
@@ -24,7 +27,7 @@ html.reel-on #project-index>.edition-wrap{display:none}
 .reel-rings:before,.reel-rings:after{content:'';position:absolute;inset:10%;border:1px dashed var(--hair);border-radius:50%}
 .reel-rings:after{inset:24%;border-style:solid}
 .reel-image{position:absolute;z-index:2;left:40%;top:24%;width:56%;height:58%;margin:0;display:grid;place-items:center;transform:translate3d(var(--image-x),var(--image-y),0) rotate(var(--image-rot)) scale(var(--image-scale));transform-origin:center;clip-path:inset(0 var(--photo-wipe) 0 0);pointer-events:none}
-.reel-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 22px 32px #0004);max-height:none;max-width:none}
+.reel-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:none;max-height:none;max-width:none}
 .reel-image:after{content:'';position:absolute;left:5%;right:5%;bottom:0;height:1px;background:var(--hair)}
 .reel-variant-1 .reel-image{left:5%;top:25%;width:55%;height:61%}
 .reel-variant-2 .reel-image{left:32%;top:31%;width:63%;height:54%}
@@ -84,3 +87,15 @@ html.reel-on #project-index>.edition-wrap{display:none}
 @media(max-height:720px) and (min-width:901px){.reel-copy,.reel-variant-1 .reel-copy,.reel-variant-4 .reel-copy{top:24%}.reel-title{font-size:clamp(44px,7vw,108px);margin-bottom:12px}.reel-description{font-size:15px;line-height:1.42;margin-bottom:10px}.reel-tags{margin-bottom:10px}.reel-opening .reel-title,.reel-closing .reel-title{font-size:clamp(80px,12vw,170px)}}
 @media(max-height:680px) and (max-width:900px){.reel-image,.reel-variant-1 .reel-image,.reel-variant-2 .reel-image,.reel-variant-3 .reel-image,.reel-variant-4 .reel-image,.reel-variant-5 .reel-image,.reel-variant-6 .reel-image{top:15%;height:36%}.reel-copy,.reel-variant-1 .reel-copy,.reel-variant-4 .reel-copy{top:52%}.reel-description{font-size:13px}.reel-title{font-size:40px}.reel-ui{font-size:10px}}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){.reel-stage *{transition:none!important;animation:none!important}}
+
+/* Scroll stability pass: no costly per-frame noise/filter composition or competing easing. */
+.reel-field:after{display:none}
+.reel-field:before{mask-image:none;opacity:.075}
+.reel-layer.is-visible{will-change:clip-path}
+.reel-layer.is-visible .reel-image,.reel-layer.is-visible .reel-giant,.reel-layer.is-visible .reel-diagram,.reel-layer.is-visible .reel-copy,.reel-layer.is-visible .reel-title{will-change:transform}
+.reel-layer:not(.is-visible){will-change:auto}
+.reel-image,.reel-copy,.reel-title,.reel-giant,.reel-diagram,.reel-rings{transition:none}
+html:has(.hero[data-motion]){scroll-behavior:auto!important}
+html:has(.hero[data-motion]) .hero{overflow-anchor:none}
+.hero[data-motion] .hero__portrait,.hero[data-motion] .hero__word{will-change:transform}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){html:has(.thread-grid) .hero[data-motion]{min-height:100svh}}

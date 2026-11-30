@@ -34,7 +34,11 @@ fs.writeFileSync(path,html);
 const hero='site/assets/index-BekN8nMw.js';
 let h=fs.readFileSync(hero,'utf8');
 if(!h.includes('e.scroll=w(e.scroll,f,M)'))throw Error('Hero scroll interpolation changed');
-h=h.replace('e.scroll=w(e.scroll,f,M)','e.scroll=w(e.scroll,f,1-Math.exp(-S/48))');
+h=h.replace('e.scroll=w(e.scroll,f,M)','e.scroll=Math.abs(e.scroll-f)<.0005?f:w(e.scroll,f,1-Math.exp(-Math.min(S,50)/165))');
+if(!h.includes('o<m?d=requestAnimationFrame(V):s=a=c=0'))throw Error('Hero scheduler changed');
+h=h.replace('o<m?d=requestAnimationFrame(V):s=a=c=0','(o<m||Math.abs(e.scroll-f)>.0005)?d=requestAnimationFrame(V):s=a=c=0');
+// Lower the maximum shader resolution and avoid expensive contour work at full refresh on older GPUs.
+h=h.replace('const T=[1,.75,.57],X=[15,30,30]','const T=[.82,.65,.50],X=[17,25,33]');
 fs.writeFileSync(hero,h);
 const ed='site/assets/editorial-BU3ZZ0iK.js';
 let e=fs.readFileSync(ed,'utf8');

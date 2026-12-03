@@ -46,3 +46,35 @@ html[data-theme=blueprint] #fn-form button{background:#e6ad52;color:#192e2e}
 @media(max-height:530px){.fn-character{display:none}#fn-panel{height:calc(100dvh - 90px)}}
 @media(prefers-reduced-motion:reduce){#fn-launch{transition:none}}
 html.paused #fn-launch{transition:none}
+
+
+/* Persistent companion: one lightweight character, minimal chrome, page-aware actions. */
+#fn-assistant{--chat-ink:#192e2e;--chat-paper:#f6f0e5;right:clamp(12px,2vw,30px);bottom:clamp(12px,2vw,30px)}
+#fn-launch{position:relative;gap:10px;background:#192e2e;color:#f6f0e5;border:0;border-radius:30px;padding:5px 15px 5px 5px;box-shadow:0 6px 26px #142b2c45}
+#fn-launch img{width:54px;height:54px;border-radius:50%;background:#e8c7a0;object-fit:contain}
+.fn-launch-copy{max-width:190px}.fn-launch-copy strong{font:700 14px/1.2 var(--body,system-ui)}.fn-launch-copy small{font:11px/1.3 var(--body,system-ui);color:#e9c68b}
+#fn-launch .fn-launch-arrow{font-size:18px}
+.fn-tips-off #fn-launch{padding:5px}.fn-tips-off .fn-launch-copy,.fn-tips-off .fn-launch-arrow{display:none}
+#fn-panel{width:min(464px,calc(100vw - 28px));height:min(730px,calc(100dvh - 112px));bottom:78px;border:0;border-radius:20px;background:var(--chat-paper);box-shadow:0 28px 95px #09161770,0 0 0 1px #192e2e16}
+.fn-head{padding:20px 20px 14px;border:0}.fn-head-title{gap:5px}.fn-head-title strong{font-size:32px}.fn-mark{text-transform:none;font-size:12px;letter-spacing:0}
+.fn-head-actions button{border:0;background:#192e2e0a;border-radius:50%;width:44px;height:44px}
+.fn-character{margin:0 12px;background:radial-gradient(ellipse at 28% 35%,#4b5f53,#192e2e 80%);border-radius:12px;padding:10px 14px 10px 4px;gap:10px;min-height:122px}
+.fn-character-art{display:grid;place-items:center;width:116px;height:116px;flex:none;background:transparent!important;border:0;padding:0;border-radius:0;overflow:visible}
+.fn-character-art img,.fn-character-art canvas{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 9px #101c1a35)}
+.fn-character-copy{gap:4px;flex:1}.fn-character-copy p{font-size:20px;line-height:1.1;font-weight:800;max-width:20ch}
+.fn-character-copy #fn-context-action{background:transparent;border:0;color:#e9c68b;text-align:left;font-size:11px;line-height:1.3;padding:6px 0;min-height:32px}
+.fn-state{font-size:9px}
+#fn-log{padding:20px 18px 8px}.fn-message-label{font-size:9px}.fn-message p{font-size:14px;line-height:1.62}
+.fn-user{border:0;border-radius:14px 14px 3px 14px;padding:12px 14px;max-width:92%;width:fit-content;margin-left:auto}
+.fn-result{border:0;border-radius:9px;padding:9px;background:#192e2e08}.fn-result img{border-radius:5px;width:72px;height:45px}
+.fn-copy{border:0;background:transparent;color:inherit;opacity:.65;font-size:11px!important;padding:6px 0;min-height:30px}.fn-copy:hover{opacity:1}
+.fn-suggestions{gap:5px;padding:4px 16px 10px}.fn-suggestions button{border:0;background:#192e2e0b;border-radius:16px;font-size:11px;min-height:36px;padding:8px 12px}
+#fn-form{border:0;margin:0 12px;box-shadow:0 0 0 1px #192e2e22;border-radius:14px;padding:6px;background:#fffdf5}
+#fn-form button{width:44px;height:44px;border-radius:10px}.fn-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 16px 12px;text-align:left;font:10px var(--body,system-ui)}
+#fn-hints{border:0;background:transparent;font-size:11px!important;text-decoration:underline;min-height:28px;padding:0}
+html[data-theme=blueprint] #fn-panel{border:0}
+html[data-theme=blueprint] #fn-panel .fn-head-actions button,html[data-theme=blueprint] #fn-panel .fn-suggestions button{background:#f3e6cb0f}
+html[data-theme=blueprint] #fn-panel .fn-character{background:radial-gradient(ellipse at 28% 35%,#4b5f53,#122727 85%)}
+@media(max-width:760px){#fn-assistant{right:12px;bottom:calc(70px + env(safe-area-inset-bottom))}#fn-launch{padding:4px;border-radius:50%}#fn-launch img{width:48px;height:48px}#fn-panel{bottom:calc(130px + env(safe-area-inset-bottom));height:min(690px,calc(100dvh - 146px - env(safe-area-inset-bottom)));border-radius:16px}.fn-head{padding:14px 16px 10px}.fn-head-title strong{font-size:26px}.fn-character{min-height:100px;margin:0 10px;padding:5px 10px 5px 4px}.fn-character-art{width:88px;height:88px}.fn-character-copy p{font-size:17px}#fn-log{padding:14px 13px 8px}}
+@media(max-height:530px){#fn-panel{height:calc(100dvh - 95px)}}
+@media(prefers-reduced-motion:reduce){#fn-assistant *{transition:none!important;animation:none!important}}

@@ -81,3 +81,32 @@ html[data-theme=blueprint] #fn-panel .fn-character{background:radial-gradient(el
 
 .fn-launch-art{position:relative;width:54px;height:54px;display:block;flex:none;overflow:hidden;border-radius:50%}.fn-launch-art canvas,.fn-launch-art img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}.fn-launch-art canvas{background:#e8c7a0}.fn-launch-art [hidden]{display:none!important}
 @media(max-width:760px){.fn-launch-art{width:48px;height:48px}}
+
+/* Scene companion: the character travels, the conversation remains stationary. */
+#fn-assistant{--roam-x:0px;--roam-y:0px;--fn-ease:cubic-bezier(.22,.75,.2,1);transform:translate3d(var(--roam-x),var(--roam-y),0);transition:transform 480ms var(--fn-ease);pointer-events:none}
+#fn-assistant button,#fn-panel{pointer-events:auto}
+#fn-assistant.fn-open{transform:none;transition:none}
+#fn-launch{min-height:64px;background:transparent;box-shadow:none;border:0;padding:0;gap:9px;max-width:230px}
+#fn-launch:hover{transform:none;box-shadow:none}
+.fn-launch-art{width:76px;height:76px;overflow:visible;filter:drop-shadow(0 8px 12px #0005);transform-origin:50% 90%}
+#fn-launch img,.fn-launch-art canvas{width:100%;height:100%;border-radius:50%;background:#e8c7a0}
+.fn-launch-copy{background:#142b2c;color:#f6f0e5;border-radius:15px 15px 15px 4px;padding:10px 13px;box-shadow:0 6px 20px #09161755}
+#fn-launch .fn-launch-arrow{display:none}
+#fn-assistant[data-gesture=travel] .fn-launch-art{animation:fn-travel 520ms var(--fn-ease)}
+#fn-assistant[data-gesture=curious] .fn-launch-art,#fn-assistant[data-gesture=discover] .fn-launch-art{animation:fn-curious 650ms var(--fn-ease)}
+#fn-assistant[data-gesture=greeting] .fn-character-art,#fn-assistant[data-gesture=delight] .fn-character-art,#fn-assistant[data-gesture=reply] .fn-character-art{animation:fn-delight 720ms var(--fn-ease)}
+#fn-assistant[data-gesture=thinking] .fn-character-art,#fn-assistant[data-gesture=puzzled] .fn-character-art{animation:fn-curious 620ms var(--fn-ease)}
+@keyframes fn-travel{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-17px) rotate(-10deg)}75%{transform:translateY(-3px) rotate(5deg)}}
+@keyframes fn-curious{0%,100%{transform:rotate(0)}35%{transform:rotate(9deg) scale(1.05)}70%{transform:rotate(-4deg)}}
+@keyframes fn-delight{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-10px) scale(1.08)}65%{transform:translateY(2px) scale(.97)}}
+#fn-panel{bottom:86px;animation:fn-panel-enter 240ms var(--fn-ease) both}
+@keyframes fn-panel-enter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+#fn-assistant.fn-expanded #fn-panel{position:fixed;right:0;bottom:86px;width:min(780px,calc(100vw - 28px));height:min(820px,calc(100dvh - 110px))}
+#fn-assistant.fn-expanded .fn-character{min-height:160px;gap:22px}
+#fn-assistant.fn-expanded .fn-character-art{width:152px;height:152px}
+#fn-roam{width:auto;padding:0 10px;font-size:11px;white-space:nowrap}
+#fn-assistant .fn-suggestions button,#fn-assistant #fn-hints,#fn-assistant #fn-context-action{min-height:44px}
+.fn-message:last-child{animation:fn-panel-enter 240ms var(--fn-ease) both}
+@media(max-width:760px){#fn-launch{min-height:52px;max-width:60px}.fn-launch-art{width:56px;height:56px}#fn-launch img{width:56px;height:56px}#fn-panel,#fn-assistant.fn-expanded #fn-panel{position:fixed;left:8px;right:8px;bottom:calc(130px + env(safe-area-inset-bottom));width:auto;height:min(690px,calc(100dvh - 146px - env(safe-area-inset-bottom)))}#fn-assistant.fn-expanded .fn-character-art{width:94px;height:94px}#fn-assistant.fn-expanded .fn-character{min-height:100px}#fn-roam{padding:0 6px}}
+html.paused #fn-assistant,html.paused #fn-assistant *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#fn-assistant{transform:none!important;transition:none!important}}

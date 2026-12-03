@@ -1,0 +1,23 @@
+name: Revamp browser verification
+on:
+  push:
+    branches: [revamp/worlds-2-5d]
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash build.sh
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 4173 --directory site > /tmp/field-notes-server.log 2>&1 &
+      - run: node tests/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revamp-browser-verification
+          path: docs/verification-artifacts

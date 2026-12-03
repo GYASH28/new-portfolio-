@@ -78,3 +78,6 @@ html[data-theme=blueprint] #fn-panel .fn-character{background:radial-gradient(el
 @media(max-width:760px){#fn-assistant{right:12px;bottom:calc(70px + env(safe-area-inset-bottom))}#fn-launch{padding:4px;border-radius:50%}#fn-launch img{width:48px;height:48px}#fn-panel{bottom:calc(130px + env(safe-area-inset-bottom));height:min(690px,calc(100dvh - 146px - env(safe-area-inset-bottom)));border-radius:16px}.fn-head{padding:14px 16px 10px}.fn-head-title strong{font-size:26px}.fn-character{min-height:100px;margin:0 10px;padding:5px 10px 5px 4px}.fn-character-art{width:88px;height:88px}.fn-character-copy p{font-size:17px}#fn-log{padding:14px 13px 8px}}
 @media(max-height:530px){#fn-panel{height:calc(100dvh - 95px)}}
 @media(prefers-reduced-motion:reduce){#fn-assistant *{transition:none!important;animation:none!important}}
+
+.fn-launch-art{position:relative;width:54px;height:54px;display:block;flex:none;overflow:hidden;border-radius:50%}.fn-launch-art canvas,.fn-launch-art img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}.fn-launch-art canvas{background:#e8c7a0}.fn-launch-art [hidden]{display:none!important}
+@media(max-width:760px){.fn-launch-art{width:48px;height:48px}}

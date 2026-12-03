@@ -55,7 +55,7 @@ const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
  await chat.goto(base+'/');await chat.locator('#fn-launch').waitFor();
  assert.equal(await chat.locator('#fn-assistant').count(),1,'duplicate assistant');
  await chat.locator('#fn-launch').click();await chat.locator('#fn-panel').waitFor();
- await chat.waitForFunction(()=>{const c=document.querySelector('#fn-panel canvas');return c&&!c.hidden});
+ await chat.waitForFunction(()=>{const c=document.querySelector('#fn-panel canvas'),a=document.querySelector('#fn-panel [data-guide-avatar] img');return (c&&!c.hidden)||(a?.complete&&a.naturalWidth>0)});
  const input=chat.locator('#fn-input');await input.fill('What is Lernio AI?');await input.press('Enter');
  assert(await chat.locator('#fn-log').innerText().then(t=>t.includes('Lernio AI')));
  await input.fill('How was it built?');await input.press('Enter');assert((await chat.locator('#fn-log').innerText()).includes('PostgreSQL'));
@@ -63,7 +63,7 @@ const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
  assert(await chat.locator('#fn-log .fn-message').last().locator('a[href$="/project/brace-brain/"]').count());
  await chat.screenshot({path:'docs/verification-artifacts/chatbot-1440.png'});
  await input.press('Escape');assert(await chat.locator('#fn-panel').isHidden());
- await chat.goto(base+'/about/');await chat.locator('#fn-launch').click();assert((await chat.locator('#fn-log').innerText()).includes('BRACE Brain'),'session history lost');
+ await chat.goto(base+'/about/');await chat.locator('#fn-launch').click();assert((await chat.locator('#fn-context-title').innerText()).includes('About'),'companion page context missing');assert((await chat.locator('#fn-log').innerText()).includes('BRACE Brain'),'session history lost');
  assert.equal(errors.length,0,errors.join('; '));
 }catch(e){failures.push('Chatbot: '+e.message)}await chat.close();
 const mobileChat=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});try{

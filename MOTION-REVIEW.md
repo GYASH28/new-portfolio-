@@ -1,0 +1,4 @@
+# Motion review
+Native scroll remains authoritative. Film measures the actual sticky stage, adds independently eased scene phases and spring-like velocity damping without another JavaScript scheduler. The gallery uses card-centered indexing, and visible ambient CSS effects pause offscreen. Short/mobile viewports use normal document scroll. Text and controls remain readable.
+
+This review branch is not production-approved. Local prototype checks at 1440×900, 1280×650 and 390×844 passed targeted scene reversal, archive filters, folder opening and motion pause; the connector-port branch needs an independent build/visual regression. Local comparison: desktop p95 33.3 ms before and after, mobile 16.7 ms before and after, no observed long tasks in short samples. GPU/hardware and cross-browser checks remain open. No claim of measured FPS improvement.

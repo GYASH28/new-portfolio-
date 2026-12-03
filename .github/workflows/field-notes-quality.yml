@@ -1,0 +1,54 @@
+name: Field Notes quality gates
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/transitions-and-case-studies]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test-only tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1 @axe-core/playwright@4.10.2 lighthouse@12.3.0
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Build and capture the original revision
+        run: |
+          git worktree add --detach /tmp/fn-baseline b7f80ea26ffc5f75b0cb81b7d9cdd00811ccd9f9
+          (cd /tmp/fn-baseline && bash build.sh)
+          python3 -m http.server 4174 --directory /tmp/fn-baseline/site >/tmp/fn-baseline.log 2>&1 &
+          sleep 2
+          TEST_URL=http://127.0.0.1:4174 CAPTURE_DIR=docs/baseline node tests/capture-baseline.mjs
+          npx lighthouse http://127.0.0.1:4174/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=docs/baseline/lighthouse.json --quiet
+      - name: Build and test candidate
+        if: always()
+        run: |
+          bash build.sh
+          mkdir -p docs/verification-artifacts
+          python3 -m http.server 4173 --directory site >/tmp/fn-candidate.log 2>&1 &
+          sleep 2
+          set +e
+          CAPTURE_DIR=docs/verification-artifacts node tests/capture-baseline.mjs
+          node tests/run.mjs; existing=$?
+          node tests/upgrade.mjs; upgrade=$?
+          npx lighthouse http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=docs/verification-artifacts/lighthouse.json --quiet; lh=$?
+          node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('docs/verification-artifacts/lighthouse.json'));const c=a.categories,q=a.audits;const result={performance:c.performance.score,accessibility:c.accessibility.score,bestPractices:c['best-practices'].score,seo:c.seo.score,LCP:q['largest-contentful-paint'].numericValue,CLS:q['cumulative-layout-shift'].numericValue,TBT:q['total-blocking-time'].numericValue};console.log(JSON.stringify(result));fs.writeFileSync('docs/verification-artifacts/lighthouse-summary.json',JSON.stringify(result,null,2));if(result.performance<.90||result.accessibility<.95||result.bestPractices<.95||result.seo<.95||result.LCP>=2500||result.CLS>=.05)process.exitCode=1"; budgets=$?
+          test "$existing$upgrade$lh$budgets" = "0000"
+      - name: Upload measured evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-notes-verification
+          path: |
+            docs/baseline
+            docs/verification-artifacts

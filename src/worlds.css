@@ -142,14 +142,17 @@ html[data-route=world] main,html[data-route=projects] main{padding:0;margin:0}
 .sp-hub .sp-district-label small{font-size:9px}
 .sp-hub .sp-district-label>span{font-size:9px}
 html[data-route=projects] .archive-zone{padding-top:clamp(95px,12vh,150px)}
-@media(min-width:761px){
+@media(min-width:761px) and (min-height:671px){
 html:not(.paused) .story-pin{height:calc(100svh + 115vh)}
 html:not(.paused) .story-pin .story{position:sticky;top:0;height:100svh;padding:clamp(90px,12vh,130px) var(--edge) clamp(24px,4vh,54px)}
-html:not(.paused) .work-pin{height:calc(100svh + 245vh)}
-html:not(.paused) .work-pin .selected{position:sticky;top:0;height:100svh;padding-top:clamp(90px,11vh,130px);padding-bottom:clamp(20px,3vh,40px)}
-.story .sheet-head,.selected .film-progress,.hanging-heading .hanging-kicker{display:none}
+ .story .sheet-head{display:none}
 .story .story-layout{height:100%;min-height:0}
 .story .story-map{padding:0;align-self:center}
+}
+@media(min-width:1051px) and (min-height:701px){
+html:not(.paused) .work-pin{height:calc(100svh + 245vh)}
+html:not(.paused) .work-pin .selected{position:sticky;top:0;height:100svh;padding-top:clamp(90px,11vh,130px);padding-bottom:clamp(20px,3vh,40px)}
+.selected .film-progress,.hanging-heading .hanging-kicker{display:none}
 .hanging-pin .hanging-show{grid-template-rows:auto minmax(0,1fr)}
 .hanging-pin .hanging-heading h2{font-size:clamp(44px,6vw,100px)}
 .hanging-pin .hanging-stage{margin-inline:calc(-1 * var(--edge));margin-bottom:0;height:100%;min-height:0}
@@ -203,3 +206,6 @@ html[data-route=home] .method,html[data-route=home] .about-spread,html[data-rout
 }
 @media(prefers-reduced-motion:reduce){.sp-travel{height:auto}.sp-stage{position:relative;height:auto;min-height:100svh;display:flex;flex-direction:column;padding:90px 18px 80px;gap:20px}.sp-stage-top,.sp-viewport,.sp-station-info,.sp-meter{position:relative;inset:auto}.sp-stage-top,.sp-station-info{color:var(--world-paper);text-shadow:none}.sp-viewport{height:60svh;min-height:350px}.sp-stage::after{display:none}.sp-station-nav,.sp-meter{display:none}.sp-camera,.sp-plane{transform:none!important}}
 html.paused .sp-travel{height:auto}html.paused .sp-stage{position:relative;height:auto;min-height:100svh;display:flex;flex-direction:column;padding:90px 18px 80px;gap:20px}html.paused .sp-stage-top,html.paused .sp-viewport,html.paused .sp-station-info{position:relative;inset:auto}html.paused .sp-viewport{height:60svh;min-height:350px}html.paused .sp-stage::after,html.paused .sp-station-nav,html.paused .sp-meter{display:none}
+
+.sp-station-nav button{min-height:44px;min-width:44px}
+@media(max-height:530px){.sp-station-tag{display:none}.sp-station-name{font-size:clamp(28px,5vw,55px)}.sp-stage-top{top:68px}.sp-station-info{bottom:55px}}

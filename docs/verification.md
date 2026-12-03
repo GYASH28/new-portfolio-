@@ -1,7 +1,17 @@
-# Verification status — NOT RELEASE READY
-Gate 0: source audit complete, full baseline blocked (git clone failed DNS; no before screenshots or Lighthouse). Gate 1: DOM/SVG spatial prototype implemented, frame-time test not yet run. Gates 2–5: pending. Verified in connector JS runtime: syntax of app and scene JS; rendering of 4 world pages and hub from actual project registry, object counts 5/4/2/2, five labeled specimen plates, five plane containers per world, 13 projects preserved. No full browser integration, interaction, accessibility or performance pass claimed.
-Browser suite: bash build.sh; npm install --no-save --package-lock=false playwright@1.51.1; npx playwright install chromium; python3 -m http.server 4173 --directory site; node tests/run.mjs. CI workflow triggers only on this branch. Tests cover route loads, nine widths, selected screenshots, scroll station monotonicity and reduced-motion layout. Full baseline screenshots, all regression tests, transition interruption, keyboard journeys, Lighthouse/CPU/network throttling, actual frame-time p95 and console warning checks still pending.
-All performance budgets: unmeasured. No main merge, no production deployment. Recommended: obtain branch CI evidence, fix failures, run remaining gates and use Render preview before approving main. Missing captures: ABTalks Redesign, Yash Ganesh Portfolio, ExamVerse, College Web Design Assignment, BRACE Brain. No assets removed.
-
-## CI evidence
-Run 47164792321: `bash build.sh` succeeded; browser install failed because ubuntu-latest resolved to 26.04, unsupported by Playwright 1.51.1. No browser tests executed in that run. Runner pinned to ubuntu-24.04, static server and tests grouped in same step. See GitHub Actions for the subsequent run. Production release remains blocked.
+# Verification — feature branch, pending browser gates
+Baseline revision: b7f80ea26ffc5f75b0cb81b7d9cdd00811ccd9f9.
+Source checks: application, data, worlds, guide (imports excluded for parser-only check), route generator parsed successfully. Route generator exercised with in-memory filesystem: 35 HTML routes; all 13 case routes contain a heading; MERIT OS prerender contains case content and unique title. This is not a full build or browser test.
+CI workflow: Field Notes quality gates, Ubuntu 24.04, Chromium/Firefox/WebKit, existing width suite, axe, baseline and candidate screenshots, Lighthouse JSON and transfer timings. Artifacts are uploaded to the workflow run, not claimed as checked-in screenshots.
+| Metric | Before | After | Gate |
+|---|---|---|---|
+| Performance | pending | pending | >=90 |
+| Accessibility | pending | pending | >=95 |
+| Best practices | pending | pending | >=95 |
+| SEO | pending | pending | >=95 |
+| LCP | pending | pending | <2500 ms |
+| CLS | pending | pending | <0.05 |
+| TBT | pending | pending | report |
+| INP | unmeasured | unmeasured | <200 ms |
+| p95 frame | unmeasured | unmeasured | <=16.7 ms |
+Local GitHub DNS failure prevents complete checkout; no local full browser, console, visual, cross-browser, Lighthouse, or frame-time result is asserted. No release acceptance claimed. Field INP cannot be established from a navigation Lighthouse report. Static preview is for review only.
+Remaining: complete visual QA and correct any CI failures; measure transition video/frame times; verify contrast/tap targets and companion collision behavior; improve asset sizes, cache fingerprinting, social cards, lazy code/CSS splitting; add missing 20-pose assets if available; configure actual form delivery endpoint; complete case evidence (NEEDS_INPUT.md). No production/main update.

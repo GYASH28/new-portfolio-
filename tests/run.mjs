@@ -22,6 +22,10 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
    if(path.startsWith('/world/')&&await page.locator('.sp-stage').count()){
     const progress=await page.locator('.sp-travel').evaluate(el=>{const s=el.querySelector('.sp-stage');return {top:el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(s).top)||0),distance:el.offsetHeight-s.offsetHeight}});
     assert(progress.distance>0,'no camera travel');
+    await page.evaluate(y=>scrollTo(0,y),progress.top+progress.distance*.5);
+    await page.waitForTimeout(550);
+    const bounds=await page.locator('.sp-viewport').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:innerWidth,h:innerHeight}});
+    assert(Math.abs(bounds.left)<2&&Math.abs(bounds.right-bounds.w)<2&&Math.abs(bounds.top)<3&&Math.abs(bounds.bottom-bounds.h)<3,'world not full bleed '+JSON.stringify(bounds));
     const observed=[];
     for(const f of [.1,.5,.9]){await page.evaluate(y=>scrollTo(0,y),progress.top+progress.distance*f);await page.waitForTimeout(550);observed.push(await page.locator('.sp-stage').evaluate(el=>Number(el.style.getPropertyValue('--sp'))))}
     assert(observed[0]<observed[1]&&observed[1]<observed[2],JSON.stringify(observed));

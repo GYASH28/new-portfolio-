@@ -100,3 +100,47 @@ html:not(.paused) .end-arrow{transition:translate .3s ease}
 html:not(.paused) :is(.decision-register .point,.flow-stop,.dossier-photo,.title-block>div,.end-links>a):focus-within{animation:none;translate:none;opacity:1}
 }
 @media(max-width:760px){#fn-assistant{bottom:max(72px,calc(env(safe-area-inset-bottom) + 64px))}}
+
+
+/* Document travel and viewport-calibrated scene choreography. */
+@media(prefers-reduced-motion:no-preference){
+@view-transition {navigation:auto}
+::view-transition-group(root){animation-duration:620ms;animation-timing-function:cubic-bezier(.22,.7,.18,1)}
+::view-transition-old(root){animation:fn-document-out 620ms cubic-bezier(.65,0,.35,1) both;z-index:1}
+::view-transition-new(root){animation:fn-document-in 620ms cubic-bezier(.22,.7,.18,1) both;z-index:2}
+@keyframes fn-document-out{0%{transform:translateX(0);opacity:1;clip-path:inset(0)}100%{transform:translateX(-3%);opacity:.82;clip-path:inset(0 0 0 0)}}
+@keyframes fn-document-in{0%{clip-path:inset(0 100% 0 0);transform:translateX(5%)}100%{clip-path:inset(0);transform:translateX(0)}}
+html:not(.paused) .dock .brand{view-transition-name:field-brand}
+html:not(.paused) .dock nav{view-transition-name:field-nav}
+::view-transition-group(field-brand),::view-transition-group(field-nav){animation-duration:620ms}
+@media(min-width:761px) and (min-height:600px){
+html[data-route=home]:not(.paused) .hero-pin{height:calc(100vh + 100vh)}
+html[data-route=home]:not(.paused) .hero.cover{position:sticky;top:0;height:100vh;min-height:0}
+html[data-route=home]:not(.paused) .story-pin{height:calc(var(--stage) + 110vh)}
+html[data-route=home]:not(.paused) .story-pin .story{position:sticky;top:var(--nav);height:var(--stage);min-height:0}
+}
+@media(min-width:1051px) and (min-height:650px){
+html:not(.paused) .work-pin{height:calc(var(--stage) + 220vh)}
+html:not(.paused) .work-pin .selected{position:sticky;top:var(--nav);height:var(--stage)}
+html:not(.paused) .work-pin .feature-window{overflow:hidden}
+html:not(.paused) .work-pin .selected .feature-layout{transform:translate3d(calc(-1 * var(--film-x,0px)),0,0);will-change:transform}
+}
+html:not(.paused) .cover .hero-copy{transform:none;opacity:1}
+html:not(.paused) .cover .portrait-stage{transform:none}
+html:not(.paused) .cover .hero-copy h1 .line>span{transform:translate3d(calc(var(--p,0)*-60px*(var(--n) + 1)/3),calc(var(--p,0)*-42px),0);opacity:calc(1 - var(--p,0)*.25)}
+html:not(.paused) .cover .cover-project{transform:translate3d(calc(var(--mx)*42px + var(--p,0)*135px),calc(var(--my)*30px - var(--p,0)*140px),0) rotate(calc(-6deg + var(--p,0)*12deg))}
+html:not(.paused) .cover .cover-negative{rotate:calc(var(--p,0)*-8deg)}
+html:not(.paused) .hanging-wall span{translate:calc(var(--p,0)*-24vw) 0}
+html:not(.paused) .hanging-pin .selected .case-file.hanging-print:nth-child(n){transition:transform .14s linear}
+html:not(.paused) .motion-object{opacity:calc(.8 + .2*var(--reveal,1));translate:0 calc((1 - var(--reveal,1))*18px)}
+@supports(animation-timeline:view()){
+@keyframes fn-sheet-stamp{from{translate:-24px 0;opacity:.65}to{translate:0;opacity:1}}
+@keyframes fn-dossier-rise{from{translate:0 32px;rotate:1.5deg}to{translate:0;rotate:0deg}}
+html:not(.paused) .sheet:not(.hero,.story,.selected) .sheet-head{animation:fn-sheet-stamp linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+html:not(.paused) .dossier-device{animation:fn-dossier-rise linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+}
+@media(max-width:760px){html:not(.paused) .cover .hero-copy h1 .line>span{transform:none;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+html.paused::view-transition-old(root),html.paused::view-transition-new(root){animation:none}
+#perf:not([hidden]){position:fixed;z-index:9500;left:10px;bottom:10px;max-width:calc(100vw - 20px);padding:7px 10px;background:#142b2c;color:#f7ead1;font:11px/1.4 monospace;pointer-events:none;white-space:normal}

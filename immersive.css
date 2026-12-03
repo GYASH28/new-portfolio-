@@ -295,3 +295,43 @@ html.paused .world-portal,html.paused .world-project-art,html.paused .world-proj
 .world-case[data-world=web] .dossier-opening .dossier-grid{align-items:center}
 @media(max-width:760px){.case-related-list a{grid-template-columns:1fr auto;gap:8px}.case-related-list a .mono{grid-column:1/-1}.case-related-list strong{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.case-related-list a>span:last-child{transition:none}}
+
+/* Same-document motion, independent from cross-document legacy rules. */
+:root{--fn-fast:120ms;--fn-normal:240ms;--fn-scene:480ms;--fn-slow:720ms;--fn-enter:cubic-bezier(.22,.75,.2,1);--fn-swap:cubic-bezier(.65,0,.35,1)}
+html[data-swap]::view-transition-group(*){animation-duration:480ms;animation-timing-function:var(--fn-swap)}
+html[data-swap]::view-transition-old(root){animation:fn-route-out 480ms var(--fn-swap) both}
+html[data-swap]::view-transition-new(root){animation:fn-route-in 480ms var(--fn-enter) both;mix-blend-mode:normal}
+html[data-swap=radial]::view-transition-new(root){animation-name:fn-route-radial}
+html[data-swap=wipe]::view-transition-new(root){animation-name:fn-route-wipe}
+html[data-swap=sheet]::view-transition-new(root){animation-name:fn-route-sheet}
+@keyframes fn-route-out{from{opacity:1}to{opacity:.65}}
+@keyframes fn-route-in{from{opacity:0}to{opacity:1}}
+@keyframes fn-route-radial{from{clip-path:circle(0 at var(--swap-x,50%) var(--swap-y,50%))}to{clip-path:circle(150vmax at var(--swap-x,50%) var(--swap-y,50%))}}
+@keyframes fn-route-wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes fn-route-sheet{from{clip-path:polygon(0 0,0 0,0 0,0 0);transform:translate3d(-18px,-12px,0)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}}
+html[data-swap] .route-heading{animation:none}
+.fn-case-chips{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0;color:inherit}
+.fn-case-chips span{font:11px/1.5 var(--mono,monospace);padding:5px 8px;border:1px solid currentColor;border-radius:3px;opacity:.85}
+.fn-content-gap{font:13px/1.6 var(--mono,monospace);border-inline-start:3px solid #b97720;padding-inline-start:14px}
+.fn-decision{margin:24px 0;padding:22px 0;border-block-start:1px solid currentColor}
+.fn-decision h3{font-size:clamp(20px,2.3vw,32px);line-height:1.2;margin:8px 0 18px}
+.fn-decision dl{display:grid;grid-template-columns:minmax(90px,.3fr) minmax(0,1fr);gap:8px 16px;font-size:14px;line-height:1.55}
+.fn-decision dt{font-weight:700}.fn-decision dd{margin:0;overflow-wrap:anywhere}
+.fn-diagram{margin:28px 0;padding:clamp(16px,3vw,36px);background:color-mix(in srgb,currentColor 5%,transparent);border-radius:3px}
+.fn-diagram svg{display:block;max-width:100%;width:100%;height:auto}.fn-diagram figcaption{font:11px/1.5 var(--mono,monospace);margin-top:12px}
+.fn-diagram-trace{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,1))}
+.fn-diagram ol{padding-inline-start:22px;font-size:14px}
+.fn-compare{max-width:100%;margin-block:20px}.fn-compare>div{position:relative;aspect-ratio:16/10;overflow:hidden;background:#142b2c}
+.fn-compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fn-compare img+img{clip-path:inset(0 0 0 var(--compare,50%))}
+.fn-compare input{display:block;width:100%;min-height:44px;accent-color:#b97720}
+.fn-metric strong{font:800 clamp(48px,7vw,100px)/1 var(--display,Georgia)}
+.fn-previous{display:inline-flex;min-height:44px;align-items:center}
+.dossier-record p{max-width:25ch;font:12px/1.5 var(--mono,monospace)}
+#main:focus{outline:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #b97720;outline-offset:4px}
+#lightbox .fn-lightbox-nav{display:flex;gap:12px;justify-content:center}#lightbox .fn-lightbox-nav button{min-width:44px;min-height:44px}
+#dock-progress{position:absolute;inset:auto 0 0;height:2px;background:#eeb44c;transform-origin:left;transform:scaleX(0);pointer-events:none}
+@media(max-width:760px){.fn-decision dl{grid-template-columns:1fr}.fn-decision dd{margin:0 0 10px}.fn-case-chips span{font-size:10px}}
+html.paused .fn-diagram-trace{stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){.fn-diagram-trace{stroke-dashoffset:0}html::view-transition-group(*),html::view-transition-old(*),html::view-transition-new(*){animation-duration:0ms!important}}

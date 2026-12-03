@@ -22,5 +22,5 @@ function initialize(){
  launch.addEventListener('click',()=>toggle(panel.hidden));$('#fn-close').addEventListener('click',()=>toggle(false));$('#fn-reset').addEventListener('click',()=>{reset();input.focus({preventScroll:true})});
  form.addEventListener('submit',e=>{e.preventDefault();submit(input.value)});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(96,input.scrollHeight)+'px'});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}});
  host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();toggle(false)}});log.addEventListener('click',e=>{if(e.target.closest('a')&&!e.ctrlKey&&!e.metaKey)toggle(false)});
- const observer=new MutationObserver(()=>{if(panel.hidden)return;avatar.preference()});observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ let wasPaused=document.documentElement.classList.contains('paused');const observer=new MutationObserver(()=>{let paused=document.documentElement.classList.contains('paused');if(paused===wasPaused)return;wasPaused=paused;if(!panel.hidden)avatar.preference()});observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 }

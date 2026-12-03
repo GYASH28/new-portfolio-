@@ -277,3 +277,21 @@ html:not(.paused) .world-project-copy{animation:fn-world-rise linear both;animat
 @media(max-width:760px){.world-hub-heading,.world-portals,.world-opening-grid,.world-project,.world-project:nth-child(even),.world-other-grid{grid-template-columns:1fr}.world-hub-heading{gap:24px}.world-hub h1{font-size:clamp(57px,12vw,96px)}.world-hub-aside p{font-size:15px}.world-portal-art{margin-block:12px 18px}.world-portal-copy h2{font-size:clamp(37px,8vw,56px)}.world-enter{width:40px;height:40px}.world-opening{min-height:calc(100svh - var(--nav) - 55px);gap:24px}.world-opening h1{max-width:10ch;font-size:clamp(57px,12vw,90px)}.world-opening-grid p{margin-block:16px 20px}.world-opening-art{aspect-ratio:1.45}.world-top{font-size:9px}.world-project:nth-child(even) .world-project-art,.world-project:nth-child(even) .world-project-copy{grid-column:auto;grid-row:auto}.world-project{gap:25px}.world-project-art{min-height:220px}.world-project-copy h2{font-size:clamp(40px,10vw,58px)}.world-other-grid .world-portal-copy h2{font-size:35px}}
 @media(prefers-reduced-motion:reduce){.world-portal,.world-enter,.world-portal-print,.world-diagram,.world-project-art figure,.world-project-art img,.world-case-link span{animation:none!important;transition:none!important}.world-opening-art .world-diagram{transform:none}}
 html.paused .world-portal,html.paused .world-project-art,html.paused .world-project-copy,html.paused .world-art-main{animation:none!important}
+
+
+.world-case-related{background:var(--world-paper);color:var(--world-ink);}
+.world-case-related h2{color:var(--world-ink)}
+.world-case-related h2 em{color:var(--world-accent)}
+.case-related-list{display:grid;border-top:1px solid color-mix(in srgb,var(--world-ink),transparent 65%);margin-bottom:28px}
+.case-related-list a{display:grid;grid-template-columns:minmax(100px,.55fr) minmax(0,1.5fr) auto;align-items:center;gap:18px;padding:clamp(18px,3vw,34px) 0;border-bottom:1px solid color-mix(in srgb,var(--world-ink),transparent 65%);text-decoration:none;color:inherit}
+.case-related-list .mono{font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.case-related-list strong{font-size:clamp(26px,4vw,58px);font-family:var(--display);line-height:1}
+.case-related-list a>span:last-child{font-size:28px;transition:translate .25s ease}
+.case-related-list a:is(:hover,:focus-visible)>span:last-child{translate:4px -4px}
+.world-case[data-world=engineering] .dossier-opening .dossier-visual{background-image:linear-gradient(90deg,#ffffff0d 1px,transparent 1px),linear-gradient(#ffffff0d 1px,transparent 1px);background-size:28px 28px}
+.world-case[data-world=education] .dossier-opening .dossier-visual{background-image:repeating-linear-gradient(0deg,transparent 0 27px,#ffffff12 28px)}
+.world-case[data-world=education] .dossier-chapter{padding-inline-start:clamp(12px,2vw,28px);border-inline-start:1px solid var(--rule)}
+.world-case[data-world=ai] .dossier-opening .dossier-graphic .world-art-main{stroke-dasharray:3 1}
+.world-case[data-world=web] .dossier-opening .dossier-grid{align-items:center}
+@media(max-width:760px){.case-related-list a{grid-template-columns:1fr auto;gap:8px}.case-related-list a .mono{grid-column:1/-1}.case-related-list strong{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.case-related-list a>span:last-child{transition:none}}

@@ -43,3 +43,60 @@ html[data-route=home] .hero.cover{height:calc(var(--stage) + var(--nav));min-hei
 @media(max-width:760px){:root{--nav:54px;--edge:20px}.dock{grid-template-columns:1fr auto;padding-inline:16px;height:54px}.dock .brand-name{font-size:12px}.dock nav{position:fixed;inset:auto 12px max(8px,env(safe-area-inset-bottom)) 12px;width:auto;height:50px;padding:3px;gap:2px;border:1px solid #f7ead14a;border-radius:4px;background:#142b2c}.dock nav .dock-tab{flex:1;min-width:0;height:42px;display:flex;flex-direction:row;gap:5px;padding:0 4px;font-size:11px}.dock .tab-glyph{display:block}.dock nav .nav-line{bottom:-1px}.dock-tools button{height:36px;min-width:34px}html[data-route=home] .hero-pin{height:auto}html[data-route=home] .hero.cover{height:auto;min-height:100svh;position:relative;padding:74px 20px 68px;display:flex;flex-direction:column;overflow:hidden}.cover .hero-body{height:auto;display:flex;flex-direction:column;gap:8px}.cover .hero-copy{padding:8px 0 0;align-self:stretch}.cover .hero-copy h1{font-size:clamp(54px,14.2vw,98px);line-height:.88;margin-bottom:14px}.cover .hero-copy h1 .line>span{transform:none;opacity:1}.cover .hero-copy p{font-size:14px}.cover .hero-actions{margin-top:14px}.cover .cover-paper{inset:0 -10% auto;height:clamp(420px,113vw,640px);clip-path:polygon(0 0,100% 0,100% 94%,75% 97%,54% 98%,25% 96%,0 100%);transform:none}.cover .portrait-stage{height:clamp(260px,76vw,520px);min-height:0;margin:0 -20px;width:calc(100% + 40px);flex:none}.cover-scene{inset:0}.cover .cover-negative{top:10%;left:7%;width:19%}.cover .cover-plate{right:-3%;top:12%}.cover .cover-project{width:33%;bottom:3%;right:4%}.cover .portrait-frame,.cover-portrait-shadow{inset:0}.cover .immersive-cue{display:none}.cover-note,.cover-annotation{display:none}.dock-tools #theme-label{display:none}}
 @media(prefers-reduced-motion:reduce){.cover *,.dock *{animation:none;transition:none}.cover .hero-copy h1 .line>span,.cover .cover-paper,.cover .cover-project,.cover .portrait-frame,.cover .cover-sun,.cover .cover-plate,.cover .cover-negative,.cover-portrait-shadow{--p:0;--mx:0;--my:0}.cover .immersive-cue{opacity:1}html[data-route=home] .hero-pin{height:auto}}
 .paused .cover *{animation:none}.paused .cover .hero-copy h1 .line>span{transform:none;opacity:1}.paused .cover .immersive-cue{opacity:1}html[data-route=home].paused .hero-pin{height:auto}
+
+/* FIELD NOTES — additive motion layer. No dependencies on new JS. */
+@media (prefers-reduced-motion:no-preference){
+html:not(.paused) .hero-pin{--cover-drift:clamp(0,calc((var(--p,0) - .08)*1.2),1)}
+html:not(.paused) .cover .cover-note{translate:calc(var(--cover-drift,0)*-24px) calc(var(--cover-drift,0)*-50px);rotate:calc(var(--cover-drift,0)*-7deg)}
+html:not(.paused) .cover .cover-annotation{translate:calc(var(--cover-drift,0)*15px) calc(var(--cover-drift,0)*-24px)}
+html:not(.paused) .cover .cover-orbit{rotate:calc(var(--cover-drift,0)*35deg)}
+html:not(.paused) .cover .hero-copy p{translate:0 calc(var(--cover-drift,0)*-18px)}
+html:not(.paused) .cover .hero-actions{translate:0 calc(var(--cover-drift,0)*-34px)}
+html:not(.paused) .story-pin .trace-path{stroke-dashoffset:calc(1 - clamp(0,var(--p,0),1))}
+html:not(.paused) .story-pin .stage-node{--node-index:0;--node-phase:clamp(0,calc((var(--p,0) - var(--node-index)*.19 + .13)*3.5),1);translate:0 calc((1 - var(--node-phase))*18px);opacity:calc(.8 + .2*var(--node-phase))}
+html:not(.paused) .story-pin .stage-node:nth-of-type(2){--node-index:1}
+html:not(.paused) .story-pin .stage-node:nth-of-type(3){--node-index:2}
+html:not(.paused) .story-pin .stage-node:nth-of-type(4){--node-index:3}
+html:not(.paused) .story-pin .stage-node svg{rotate:calc((1 - var(--node-phase))*-12deg);scale:calc(.9 + var(--node-phase)*.1)}
+html:not(.paused) .story-pin .stage-node.active svg{animation:fn-signal-pulse 2.4s ease-in-out infinite}
+html:not(.paused) .story-pin .stage-node:is(:hover,:focus-visible){translate:0 -4px;opacity:1}
+@keyframes fn-signal-pulse{0%,100%{scale:1}50%{scale:1.08}}
+html:not(.paused) .hanging-wall span{translate:calc(var(--p,0)*-16vw) 0}
+html:not(.paused) .hanging-wall i{rotate:calc(var(--p,0)*100deg);translate:0 calc(var(--p,0)*-28px)}
+html:not(.paused) .hanging-rail::after{translate:calc(var(--p,0)*-12px) 0}
+@media(min-width:1051px) and (min-height:700px){
+html:not(.paused) .hanging-print .hanging-board{--print-phase:clamp(0,calc(1 - abs(var(--p,0)*3 - var(--hang-i,0))*.55),1);translate:0 calc((1 - var(--print-phase))*18px);rotate:calc((var(--p,0)*3 - var(--hang-i,0))*-.75deg)}
+html:not(.paused) .hanging-print:is(:hover,:focus-visible) .hanging-board{rotate:0deg;translate:0 -5px;scale:1.012}
+}
+html:not(.paused) .method-track>span{--method-lag:0;translate:0 calc((1 - clamp(0,calc((var(--p,1) - var(--method-lag))*1.8),1))*24px)}
+html:not(.paused) .method-track>span:nth-child(2){--method-lag:.17}
+html:not(.paused) .method-track>span:nth-child(3){--method-lag:.32}
+html:not(.paused) .method .trace-path{stroke-dashoffset:calc(1 - var(--p,1))}
+html:not(.paused) .chapter-ordinal{translate:0 calc((1 - var(--p,1))*38px)}
+html:not(.paused) .chapter-exhibit{translate:0 calc((1 - var(--p,1))*15px)}
+html:not(.paused) .end-cover .end-title>span{translate:0 calc((1 - var(--p,1))*28px)}
+html:not(.paused) .end-cover .end-title>span:nth-child(2){translate:0 calc((1 - var(--p,1))*58px)}
+html:not(.paused) .end-name span:nth-child(2){translate:0 calc((1 - var(--p,1))*22px)}
+@supports (animation-timeline:view()){
+@keyframes fn-panel-rise{from{translate:0 28px;opacity:.75}to{translate:0 0;opacity:1}}
+@keyframes fn-photo-drift{from{translate:0 24px;scale:.98}to{translate:0 -6px;scale:1}}
+@keyframes fn-disc-drift{from{translate:-24px 22px;rotate:-12deg}to{translate:18px -16px;rotate:14deg}}
+@keyframes fn-tool-rise{from{translate:0 14px}to{translate:0 0}}
+html:not(.paused) :is(.decision-register .point,.flow-stop,.dossier-photo,.title-block>div,.experiment-copy p,.end-links>a){animation:fn-panel-rise linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+html:not(.paused) .about-opening-art img{animation:fn-photo-drift linear both;animation-timeline:view();animation-range:entry 0% cover 75%}
+html:not(.paused) .about-opening-disc{animation:fn-disc-drift linear both;animation-timeline:view();animation-range:entry 0% cover 75%}
+html:not(.paused) .compartment .part{animation:fn-tool-rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+}
+@media(hover:hover) and (pointer:fine){
+html:not(.paused) .case-file .capture img,html:not(.paused) .panorama-image img{transition:scale .5s cubic-bezier(.16,1,.3,1)}
+html:not(.paused) .case-file:hover .capture img,html:not(.paused) .panorama-slide[data-active=true]:hover .panorama-image img{scale:1.045}
+html:not(.paused) .textlink{transition:translate .3s cubic-bezier(.16,1,.3,1),color .2s}
+html:not(.paused) .textlink:hover{translate:3px -2px}
+html:not(.paused) .part{transition:scale .22s ease,background-color .2s}
+html:not(.paused) .part:hover{scale:1.045}
+html:not(.paused) .end-return:hover .end-arrow{translate:0 -6px}
+html:not(.paused) .end-arrow{transition:translate .3s ease}
+}
+html:not(.paused) :is(.decision-register .point,.flow-stop,.dossier-photo,.title-block>div,.end-links>a):focus-within{animation:none;translate:none;opacity:1}
+}
+@media(max-width:760px){#fn-assistant{bottom:max(72px,calc(env(safe-area-inset-bottom) + 64px))}}

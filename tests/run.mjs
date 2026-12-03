@@ -1,0 +1,40 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const base=process.env.TEST_URL||'http://127.0.0.1:4173';
+const projects=vm.runInNewContext(fs.readFileSync('data.js','utf8')+'\nPROJECTS');
+const paths=['/','/projects/','/work/','/about/','/contact/',...['web','education','engineering','ai'].map(k=>'/world/'+k+'/'),...projects.flatMap(p=>['/project/'+p.slug+'/','/work/'+p.slug+'/'])];
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+fs.mkdirSync('docs/verification-artifacts',{recursive:true});
+const failures=[];
+for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
+ const page=await browser.newPage({viewport:{width,height:width<768?844:900}});let errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ for(const path of (width===390||width===1440?paths:['/','/projects/','/world/web/','/project/brace/'])){
+  errors=[];
+  try{
+   const response=await page.goto(base+path);assert(response?.ok(),'HTTP '+response?.status());
+   await page.locator('h1').first().waitFor();
+   assert.equal(await page.locator('h1').count(),1,'h1 count');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+   assert.equal(errors.length,0,errors.join('; '));
+   if(path.startsWith('/world/')&&await page.locator('.sp-stage').count()){
+    const progress=await page.locator('.sp-travel').evaluate(el=>{const s=el.querySelector('.sp-stage');return {top:el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(s).top)||0),distance:el.offsetHeight-s.offsetHeight}});
+    assert(progress.distance>0,'no camera travel');
+    const observed=[];
+    for(const f of [.1,.5,.9]){await page.evaluate(y=>scrollTo(0,y),progress.top+progress.distance*f);await page.waitForTimeout(550);observed.push(await page.locator('.sp-stage').evaluate(el=>Number(el.style.getPropertyValue('--sp'))))}
+    assert(observed[0]<observed[1]&&observed[1]<observed[2],JSON.stringify(observed));
+    await page.locator('[data-sp-jump]').first().click();await page.waitForTimeout(750);
+    assert.equal(await page.locator('[data-sp-jump]').first().getAttribute('aria-pressed'),'true');
+   }
+   if([390,1440].includes(width)&&['/','/projects/','/world/web/','/world/education/','/world/engineering/','/world/ai/','/project/brace/'].includes(path))await page.screenshot({path:'docs/verification-artifacts/'+width+'-'+(path.replaceAll('/','-')||'home')+'.png'});
+  }catch(e){failures.push(width+' '+path+' '+e.message)}
+ }
+ await page.close();
+}
+const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+try{await p.goto(base+'/world/web/');assert(await p.locator('.sp-object').count()===5);assert(await p.locator('.sp-stage').evaluate(el=>getComputedStyle(el).position!=='sticky'));}catch(e){failures.push('Reduced motion: '+e.message)}
+await browser.close();
+fs.writeFileSync('docs/verification-artifacts/results.json',JSON.stringify({failures},null,2));
+if(failures.length){console.error(failures);process.exitCode=1}else console.log('Route, width, station scroll and reduced-motion checks passed');

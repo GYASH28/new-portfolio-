@@ -1,0 +1,21 @@
+{
+  "frameCount": 73,
+  "fps": 24,
+  "durationSeconds": 3.0416666666666665,
+  "width": 358,
+  "height": 358,
+  "loop": true,
+  "keyPoseCount": 12,
+  "framePattern": "frames/frame_%03d.webp",
+  "firstFrame": 1,
+  "background": "opaque",
+  "atlas": {
+    "file": "atlas.webp",
+    "columns": 8,
+    "rows": 10,
+    "cellWidth": 192,
+    "cellHeight": 192,
+    "firstFrame": 1
+  },
+  "mappingNotes": "Source defines one sequential clip, no state or direction labels. 1\u20137 subtle centered movement; 8\u201335 head turn and return; 36\u201360 amber accents; 61\u201373 settles. Runtime uses centered idle, one-shot amber reaction, right-side look only. Thinking/error use a neutral centered pose plus text."
+}

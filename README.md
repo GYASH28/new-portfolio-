@@ -1,5 +1,11 @@
-# Yash Ganesh — New Portfolio
+# Field Notes — Live Notebook / Immersive Cover
 
-This independent repository contains the verified production ZIP release, split into 41 binary Git objects for reliable transport. Run `bash build.sh` to validate SHA-256 and ZIP integrity and extract the original static website to `site/`. Render publishes `site/`. The previous portfolio is separate and unchanged.
+Current portfolio source. No legacy split release or patch archives. Run `bash build.sh` to build `site/`, or serve this directory locally with a static server. Render publishes `site/`. The homepage uses a full-viewport cover with a compact overlay dock, independently animated collage layers and a minimal scroll cue. Project records, hanging gallery, panorama and folders come from the Hanging Edition. Old deep URLs redirect to corresponding hash routes. The previous codebase remains in Git history.
 
-Archive SHA-256: `1332d5364aebaa80f9f768e56c583b502e67b7ced62f0e568f880e7e5a99e7f6`.
+## Source
+- index.html: document shell
+- styles.css: shared presentation
+- immersive.css: fullscreen cover and dock
+- app.js: views, routing, interactions
+- data.js: authentic project registry
+- assets/: original photographs, project captures and fonts

@@ -1,0 +1,2 @@
+# ADR: layered DOM / SVG
+Status: provisional, pending performance verification. Keep vanilla static site. No Three.js or CDN dependency. DOM links are keyboard-accessible, SVG stays crisp, CSS transforms drive five depth planes. New spatial code is isolated from existing app scheduler; after baseline and prototype gates pass, consolidate scheduling and split modules. No measured 60 fps claim. Local full-site clone blocked by DNS; browser CI added for branch. Revisit if measured frame budget fails.

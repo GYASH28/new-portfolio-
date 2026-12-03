@@ -50,6 +50,27 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
 }
 const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 try{await p.goto(base+'/world/web/');assert(await p.locator('.sp-object').count()===5);assert(await p.locator('.sp-stage').evaluate(el=>getComputedStyle(el).position!=='sticky'));}catch(e){failures.push('Reduced motion: '+e.message)}
+const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
+ const errors=[];chat.on('pageerror',e=>errors.push(e.message));
+ await chat.goto(base+'/');await chat.locator('#fn-launch').waitFor();
+ assert.equal(await chat.locator('#fn-assistant').count(),1,'duplicate assistant');
+ await chat.locator('#fn-launch').click();await chat.locator('#fn-panel').waitFor();
+ await chat.waitForFunction(()=>{const c=document.querySelector('#fn-panel canvas');return c&&!c.hidden});
+ const input=chat.locator('#fn-input');await input.fill('What is Lernio AI?');await input.press('Enter');
+ assert(await chat.locator('#fn-log').innerText().then(t=>t.includes('Lernio AI')));
+ await input.fill('How was it built?');await input.press('Enter');assert((await chat.locator('#fn-log').innerText()).includes('PostgreSQL'));
+ await input.fill('B.R.A.C.E. vs BRACE Brain');await input.press('Enter');
+ assert(await chat.locator('#fn-log .fn-message').last().locator('a[href$="/project/brace-brain/"]').count());
+ await chat.screenshot({path:'docs/verification-artifacts/chatbot-1440.png'});
+ await input.press('Escape');assert(await chat.locator('#fn-panel').isHidden());
+ await chat.goto(base+'/about/');await chat.locator('#fn-launch').click();assert((await chat.locator('#fn-log').innerText()).includes('BRACE Brain'),'session history lost');
+ assert.equal(errors.length,0,errors.join('; '));
+}catch(e){failures.push('Chatbot: '+e.message)}await chat.close();
+const mobileChat=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});try{
+ await mobileChat.goto(base+'/');await mobileChat.locator('#fn-launch').click();const rect=await mobileChat.locator('#fn-panel').boundingBox();assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=391&&rect.y+rect.height<=844,'chat overflow');
+ assert(await mobileChat.locator('#fn-panel canvas').isHidden(),'reduced motion avatar not static');
+ await mobileChat.screenshot({path:'docs/verification-artifacts/chatbot-390.png'});
+}catch(e){failures.push('Mobile chat: '+e.message)}await mobileChat.close();
 await browser.close();
 fs.writeFileSync('docs/verification-artifacts/results.json',JSON.stringify({failures},null,2));
 if(failures.length){console.error(failures);process.exitCode=1}else console.log('Route, width, station scroll and reduced-motion checks passed');

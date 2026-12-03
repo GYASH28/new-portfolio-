@@ -19,6 +19,17 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
    assert.equal(await page.locator('h1').count(),1,'h1 count');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
    assert.equal(errors.length,0,errors.join('; '));
+   if(path==='/'&&width>=1280&&await page.locator('.exhibit-pin').count()){
+    const pin=await page.locator('.exhibit-pin').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,travel:el.offsetHeight-el.firstElementChild.offsetHeight}));
+    assert(pin.travel>0,'exhibition has no scroll travel');
+    for(const q of [.05,.5,.95]){
+     await page.evaluate(y=>scrollTo(0,y),pin.top+pin.travel*q);await page.waitForTimeout(600);
+     const state=await page.locator('#selected').evaluate(el=>({bounds:el.getBoundingClientRect().toJSON(),p:Number(el.parentElement.style.getPropertyValue('--p')),x:parseFloat(el.parentElement.style.getPropertyValue('--film-x')),width:innerWidth,height:innerHeight}));
+     assert(Math.abs(state.bounds.top)<3&&Math.abs(state.bounds.height-state.height)<3,'exhibition not fullscreen '+JSON.stringify(state));
+     assert(Number.isFinite(state.x),'missing scroll transform');
+    }
+    assert.equal(await page.locator('.exhibit-shot').count(),5);
+   }
    if(path.startsWith('/world/')&&await page.locator('.sp-stage').count()){
     const progress=await page.locator('.sp-travel').evaluate(el=>{const s=el.querySelector('.sp-stage');return {top:el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(s).top)||0),distance:el.offsetHeight-s.offsetHeight}});
     assert(progress.distance>0,'no camera travel');

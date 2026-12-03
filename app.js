@@ -85,3 +85,54 @@ document.addEventListener('pointercancel',()=>{if(deckGesture){deckGesture.stage
 document.addEventListener('dragstart',e=>{if(e.target.closest('.dossier-stage'))e.preventDefault()});
 trailSize();document.addEventListener('focusin',e=>{const card=e.target.closest?.('.work-pin .case-file');if(!card||motionOff()||innerWidth<1051||innerHeight<700||!card.matches(':focus-visible'))return;let pin=card.closest('.work-pin'),win=$('.feature-window',pin),track=$('.feature-layout',pin);if(!pin._travel)return;let left=card.offsetLeft,right=left+card.offsetWidth,x=(pin._p||0)*pin._travel;if(left<x||right>x+win.clientWidth){let target=clamp((left-16)/pin._travel);scrollTo(0,pin._top-navHeight+target*Math.max(1,pin._height-(innerHeight-navHeight)));wake()}});document.addEventListener('pointerleave',()=>{pointer.active=false;trailPrev=null;wake()});
 if(new URLSearchParams(location.search).has('perf'))$('#perf').hidden=false;root.dataset.theme='blueprint';setStage();let [initial,anchor]=parseHash();render(initial,anchor,false);syncMotion();
+
+
+;(()=> {
+const style=document.createElement('style');
+style.textContent=`
+#fn-assistant{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9000;font:14px/1.5 system-ui,sans-serif;color:#142b2c}
+#fn-assistant button,#fn-assistant input{font:inherit}
+#fn-assistant button{cursor:pointer;color:inherit}
+#fn-launch{display:flex;align-items:center;gap:10px;background:#f3f0e7;border:1px solid #142b2c;padding:7px 13px 7px 7px;border-radius:10px;box-shadow:0 5px 22px #142b2c30}
+.fn-avatar{width:38px;height:38px;border-radius:6px;background:#142b2c;display:block;flex:none;overflow:hidden}
+.fn-avatar svg{width:100%;height:100%;animation:fn-breathe 4s ease-in-out infinite;transform-origin:center 70%}
+@keyframes fn-breathe{50%{transform:translateY(-1px) rotate(2deg)}}
+#fn-panel{position:absolute;right:0;bottom:62px;width:min(370px,calc(100vw - 36px));height:min(510px,calc(100dvh - 110px));background:#f3f0e7;border:1px solid #142b2c;border-radius:12px;box-shadow:0 16px 50px #142b2c40;display:flex;flex-direction:column;overflow:hidden}
+#fn-panel[hidden]{display:none}
+.fn-head{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #142b2c35}
+.fn-head strong{display:block;font-size:16px}.fn-head small{display:block;font-size:11px;letter-spacing:.08em}
+#fn-close{margin-left:auto;border:1px solid #142b2c50;background:transparent;border-radius:6px;width:36px;height:36px}
+#fn-log{overflow:auto;flex:1;min-height:0;padding:14px;overscroll-behavior:contain}
+.fn-message{max-width:92%;padding:9px 11px;margin:0 0 10px;background:#fffdf7;border:1px solid #142b2c20;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fn-message.fn-user{margin-left:auto;background:#142b2c;color:#fffdf7}
+.fn-message a{display:block;color:#164e65;text-decoration:underline;margin-top:6px}
+.fn-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.fn-suggestions button{background:transparent;border:1px solid #142b2c55;padding:6px 9px;border-radius:6px;font-size:12px}
+#fn-form{display:flex;padding:10px;gap:6px;border-top:1px solid #142b2c35}
+#fn-input{min-width:0;flex:1;border:1px solid #142b2c55;background:#fffdf7;color:#142b2c;padding:9px;border-radius:6px}
+#fn-form button{background:#142b2c;color:#fffdf7;border:0;border-radius:6px;padding:8px 12px}
+#fn-assistant :focus-visible{outline:2px solid #2859b8;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.fn-avatar svg{animation:none}}
+html:has(#motion[aria-pressed="true"]) .fn-avatar svg{animation:none}
+`;
+document.head.append(style);
+const avatar='<span class="fn-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#eeb44c" d="M7 48V39Q9 31 24 31T41 39V48"/><path fill="#e8c6a0" d="M14 15Q24 7 34 15V24Q34 33 24 34Q14 33 14 24Z"/><path fill="#171f20" d="M12 20Q8 7 23 5Q39 4 36 21L31 13Q23 18 15 16Z"/><path stroke="#142b2c" stroke-width="1.6" fill="none" d="M15 21h8v5h-8zm10 0h8v5h-8zm-2 2h2M21 29q3 2 6 0"/><path fill="#f3f0e7" d="M20 35l4 5 4-5-4 13Z"/></svg></span>';
+const host=document.createElement('aside');host.id='fn-assistant';host.setAttribute('aria-label','Portfolio guide');
+host.innerHTML='<button id="fn-launch" type="button" aria-expanded="false" aria-controls="fn-panel">'+avatar+'<span>Ask the archive <span aria-hidden="true">↗</span></span></button><section id="fn-panel" hidden aria-label="Field Notes assistant"><header class="fn-head">'+avatar+'<div><strong>Archive guide</strong><small>FIELD NOTES / LOCAL GUIDE</small></div><button type="button" id="fn-close" aria-label="Close assistant">×</button></header><div id="fn-log" role="log" aria-live="polite"></div><div class="fn-suggestions"><button type="button">Explore projects</button><button type="button">About Yash</button><button type="button">Contact</button></div><form id="fn-form"><input id="fn-input" aria-label="Ask about the portfolio" placeholder="Ask about a project…" maxlength="400" required autocomplete="off"><button type="submit">Send</button></form></section>';
+document.body.append(host);
+const get=s=>host.querySelector(s), panel=get('#fn-panel'), launch=get('#fn-launch'), input=get('#fn-input'), log=get('#fn-log');
+function message(text, user=false, links=[]){const el=document.createElement('div');el.className='fn-message'+(user?' fn-user':'');el.textContent=text;for(const l of links){const a=document.createElement('a');a.textContent=l[0];a.href=l[1];el.append(a)}log.append(el);while(log.children.length>60)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
+function toggle(open){panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open)input.focus();else launch.focus()}
+let last=null;
+function answer(q){const s=q.toLowerCase(), words=s.match(/[a-z0-9]+/g)||[], catalog=typeof PROJECTS!=='undefined'?PROJECTS:[];let p=catalog.find(p=>s.includes(p.name.toLowerCase())||s.includes(p.slug));if(!p){const hits=catalog.map(p=>[p,words.filter(w=>w.length>3&&(p.name+' '+p.slug+' '+p.category).toLowerCase().split(/[^a-z0-9]+/).includes(w)).length]).sort((a,b)=>b[1]-a[1]);if(hits[0]?.[1])p=hits[0][0]}
+if(!p&&/technology|stack|status|role|approach|how|built/.test(s))p=last;
+if(/contact|hire|email|collaborat/.test(s))return message('For project enquiries or collaboration, use the contact page.',false,[['Contact Yash','#contact']]);
+if(/about yash|who is yash|education|background/.test(s))return message('Yash is a computer engineering and IoT student in Pune exploring software, design and practical systems.',false,[['Read about Yash','#about']]);
+if(p){last=p;const facts=p.caseStudy?.facts||[];const detail=/technology|stack|status|role/.test(s)?facts.map(f=>f.label+': '+f.value).join('\n'):/approach|how|built/.test(s)?p.approach:p.desc;return message(p.name+' — '+(detail||p.desc||p.tagline),false,[['Open case study','#project/'+p.slug]])}
+if(/project|work|portfolio|explore/.test(s))return message('Browse the archive by project. Pick one to explore its story.',false,catalog.slice(0,6).map(p=>[p.name,'#project/'+p.slug]).concat([['All projects','#projects']]));
+if(/^(hi|hey|hello)\b/.test(s))return message('Hey! I can help you explore the projects, background and contact information in Field Notes.');
+message('I can answer questions using the published portfolio records. Try a project name, its technology, or ask how to get in touch.',false,[['Browse the archive','#projects']])}
+function submit(q){q=q.trim();if(!q)return;message(q,true);answer(q)}
+launch.addEventListener('click',()=>toggle(panel.hidden));get('#fn-close').addEventListener('click',()=>toggle(false));get('#fn-form').addEventListener('submit',e=>{e.preventDefault();submit(input.value);input.value='';input.focus()});host.querySelectorAll('.fn-suggestions button').forEach(b=>b.addEventListener('click',()=>submit(b.textContent)));host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();toggle(false)}});log.addEventListener('click',e=>{if(e.target.closest('a'))toggle(false)});
+message('Welcome to Field Notes. I can help you find projects, understand the work, or get in touch.');
+})();

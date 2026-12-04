@@ -41,6 +41,12 @@
   const finish=phase(p,.79,.90);
   return {open,1:stages[0],2:stages[1],3:stages[2],4:stages[3],line:.10*stages[0]+.25*stages[1]+.25*stages[2]+.25*stages[3]+.15*finish,finish};
  }
+ // Kinetic engraved sun: expansion, counter-rotation and a compact release.
+ function sun(p){
+  p=clamp(p);
+  const rise=phase(p,0,.36),turn=phase(p,.12,.80),resolve=phase(p,.74,1);
+  return {open:rise*(1-.74*resolve),spin:rise*58+turn*147,sector:-rise*24-turn*104,zoom:1+.18*rise-.14*resolve,drift:rise*(1-.45*resolve),light:rise*(1-.50*resolve)};
+ }
  const smooth=(from,to,dt)=>from+(to-from)*(1-Math.exp(-dt/85));
- g.FieldHeroScroll=Object.freeze({sample,smooth,beats,steps,cinema,process});
+ g.FieldHeroScroll=Object.freeze({sample,smooth,beats,steps,cinema,process,sun});
 })(globalThis);

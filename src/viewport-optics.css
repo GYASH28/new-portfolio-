@@ -1,0 +1,7 @@
+/* Fixed, pointer-transparent optical overlay. The page keeps its native scroll and sticky geometry. */
+.viewport-optics-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+main{isolation:isolate}
+#viewport-optics{position:fixed;inset:0;z-index:19;pointer-events:none;visibility:hidden;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#viewport-optics.is-active{visibility:visible;backdrop-filter:url(#fn-viewport-edge);-webkit-backdrop-filter:url(#fn-viewport-edge)}
+html.paused #viewport-optics{visibility:hidden!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){#viewport-optics{display:none!important}}

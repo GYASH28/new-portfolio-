@@ -149,7 +149,7 @@ function notFound(){return `<section class="sheet blueprint not-found"><span cla
 let coverDepth={x:0,y:0};
 let route='',motionY=null,motionRoute='',navToken=0,transition=null,filter={group:'all',view:'index',query:''},paused=false,sceneEls=[],heroEl=null,frameEl=null,canvas=null,ctx=null,rect=null,paths=[],lastDraw=0,raf=0,lastTime=0,lastY=0,velocity=0,dirty=true,pointer={x:0,y:0,active:false},lens={x:.54,y:.39},flashAt=-1,lastClock='',hoverSlug='',selectedPalette=0,bootAt=0,bootDone=false,visible=true,scrollMax=1,heroRect=null,navHeight=76,sheetRects=[],chapterRects=[],lastClockTick=0,clockFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}),preview=$('#hover-preview');
 function motionOff(){return paused||reduce.matches}function setStage(){root.classList.toggle('hero-lite',innerHeight<600||(navigator.deviceMemory!==undefined&&navigator.deviceMemory<=2));root.style.setProperty('--stage',`${Math.max(320,innerHeight-parseFloat(getComputedStyle(root).getPropertyValue('--nav')||76))}px`);dirty=true;wake()}let oldWidth=innerWidth,oldHeight=innerHeight;addEventListener('resize',()=>{if(innerWidth!==oldWidth||innerHeight!==oldHeight){oldWidth=innerWidth;oldHeight=innerHeight;setStage()}trailSize();dirty=true;wake()},{passive:true});
-function syncMotion(){if(motionOff()){transition?.complete?.();cancelSwap();stopMicroAnimations();window.FieldScrollSeams?.paint(null,false)}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
+function syncMotion(){if(motionOff()){transition?.complete?.();cancelSwap();stopMicroAnimations();}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
 function navActive(){let target=route.startsWith('project/')||route.startsWith('world/')?'projects':route;$$('.dock nav a').forEach(a=>{const yes=routeHref(a.getAttribute('href'))===routeHref('#'+target);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});let a=$('.dock nav a[aria-current]');if(a){$('.nav-line').style.width=a.offsetWidth+'px';$('.nav-line').style.transform=`translateX(${a.offsetLeft}px)`;const n=$('.dock nav');n.style.setProperty('--nav-active-x',a.offsetLeft+'px');n.style.setProperty('--nav-active-w',a.offsetWidth+'px');n.dataset.active=target;}}
 // Adapted from the original MIT Glass Folder Cards by Kedhareswer Naidu:
 // separate rear, hinged front, fanSlot-derived sheet positions; no React runtime.
@@ -239,7 +239,7 @@ function drawArchive(){
  if(before)archiveShift(dest,before);
  dirty=true;wake()
 }
-function cleanup(){window.FieldScrollSeams?.dispose();scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
+function cleanup(){scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
 // Keep footer clearance tied to the rendered dock and rebind the footer on SPA routes.
 const footerIntersection=new IntersectionObserver(([entry])=>{
  if(entry?.target.isConnected)root.toggleAttribute('data-footer-visible',entry.isIntersecting);
@@ -274,7 +274,7 @@ function mountScrollLeaves(){
    stage.before(leaf);leaf.append(stage);
   }
   leaf.classList.add('fn-scroll-leaf');leaf.dataset.seamIndex=String(index);
-  if(index<children.length-1)leaf.classList.add('fn-scroll-hold');
+  if(index<children.length-1&&!children[index+1].matches('.end-cover'))leaf.classList.add('fn-scroll-hold');
   visual.classList.add('fn-scroll-face');
   scrollLeaves.push({leaf,visual,pin,index,top:0,height:0,hold:0,lastIn:-1,lastOut:-1});
  }
@@ -282,7 +282,6 @@ function mountScrollLeaves(){
 function measureScrollLeaves(){
  if(!scrollLeaves.length)return;
  const h=innerHeight;
- globalThis.FieldScrollSeams?.prepare(main,innerWidth,h);
  // Read dimensions once; sticky faces may already be held during resize.
  for(const o of scrollLeaves){
   const r=o.leaf.getBoundingClientRect();
@@ -295,19 +294,25 @@ function measureScrollLeaves(){
 function updateScrollLeaves(y,h,off){
  const model=globalThis.FieldScrollSeams;if(!model)return;
  const enabled=!off&&scrollLeaves.length>1;
- let active=null;
  for(let i=0;i<scrollLeaves.length;i++){
-  const o=scrollLeaves[i],next=scrollLeaves[i+1];
-  const q=!enabled||i===0?1:model.progress(o.top,y,h);
-  const out=!enabled||!next||o.hold<=0?0:model.progress(next.top,y,h);
-  if(Math.abs(q-o.lastIn)>.001){
-   o.lastIn=q;const p=model.pose(q,o.index);
-   o.leaf.toggleAttribute('data-seam-active',p.active);
+  const o=scrollLeaves[i],prev=scrollLeaves[i-1],next=scrollLeaves[i+1];
+  const canEnter=enabled&&prev?.hold>=h*.95&&!o.visual.matches('.end-cover')&&o.height>=h*.95;
+  const q=canEnter?model.progress(o.top,y,h):1;
+  const out=enabled&&next&&o.hold>=h*.95&&next.height>=h*.95?model.progress(next.top,y,h):0;
+  if(Math.abs(q-o.lastIn)>.0001){
+   o.lastIn=q;const p=model.pose(q,h,o.height);
+   if(canEnter&&p.active){
+    o.leaf.style.setProperty('--fn-seat',p.seat.toFixed(2)+'px');
+    o.leaf.style.setProperty('--fn-cut-top',p.top.toFixed(2)+'px');
+    o.leaf.style.setProperty('--fn-cut-bottom',p.bottom.toFixed(2)+'px');
+    o.leaf.style.setProperty('--fn-cut-left',p.left.toFixed(3)+'%');
+    o.leaf.style.setProperty('--fn-cut-right',p.right.toFixed(3)+'%');
+    o.leaf.setAttribute('data-seam-active','');
+   }else o.leaf.removeAttribute('data-seam-active');
   }
-  if(Math.abs(out-o.lastOut)>.001){o.lastOut=out;o.leaf.style.setProperty('--fn-seam-depart',model.depart(out).toFixed(4));}
-  if(i>0&&q>.035&&q<.965&&(!active||Math.abs(q-.5)<Math.abs(active.q-.5)))active={q,index:i,top:o.top-y,paper:o.visual.matches('.paper')||root.dataset.theme==='paper',hold:scrollLeaves[i-1].hold>0};
+  if(i===1){const ribbon=$('.type-band',main);if(ribbon){const opacity=canEnter?1-clamp((q-.02)/.16):1;if(ribbon.style.opacity!==String(opacity))ribbon.style.opacity=String(opacity)}}
+  if(Math.abs(out-o.lastOut)>.0001){o.lastOut=out;o.leaf.style.setProperty('--fn-seam-depart',model.depart(out).toFixed(4));}
  }
- try{model.paint(active,enabled)}catch(err){model.dispose();}
 }
 function leafNaturalTop(el){
  const o=scrollLeaves.find(o=>o.visual===el);

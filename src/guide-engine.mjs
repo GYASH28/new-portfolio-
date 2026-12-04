@@ -238,7 +238,7 @@ export function answer(question,projects,state={},pathname='/') {
       more=p.desc;
     }
     if(!rows.length)return missing(p.name+' · This detail is not on file.');
-    return out(p.name,{rows,sources:[...new Map(refs.map(s=>[s.href,s])).values()],more,
+    return out(p.name,{rows,confidence:kind==='status/evidence'&&!status?'medium':'high',sources:[...new Map(refs.map(s=>[s.href,s])).values()],more,
       links:[file(p),...(https(p.url)?[pathLink('Live site',p.url)]:[])],last:p.slug,suggestions:follow,
       actions:kind==='overview'&&direct?[{type:'goto',route:file(p).href,label:p.name,auto:true}]:[]});
   };

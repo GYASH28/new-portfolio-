@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 node --check app.js
 node --check data.js
 node --check src/worlds.js
-for f in src/*.mjs; do node --check "$f"; done
+while IFS= read -r -d '' f; do node --check "$f"; done < <(find src -name '*.mjs' -print0)
 rm -rf site
 mkdir -p site
 cp index.html styles.css immersive.css app.js data.js site/

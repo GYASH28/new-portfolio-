@@ -115,7 +115,13 @@ for(const width of [390,1440]){
   for(const [label,fraction] of [['ignition',.30],['contact-sheet',.60],['paper-tear',.76],['hero',.93]]){
    const remaining=start+total*fraction-Date.now();if(remaining>0)await page.waitForTimeout(remaining);
    if(label==='contact-sheet'){const scene=await page.locator('.fn-contact-sheet').evaluate(el=>({opacity:Number(getComputedStyle(el).opacity),clip:getComputedStyle(el).clipPath}));assert(scene.opacity>.98&&scene.clip.startsWith('polygon('),'sheet lost coverage')}
-   if(label==='hero'){assert.equal(await page.locator('.fn-contact-sheet').evaluate(el=>Number(getComputedStyle(el).opacity)),0,'sheet remained over hero')}
+   if(label==='hero'){
+    const visible=await page.evaluate(()=>{
+     const sheet=document.querySelector('.fn-contact-sheet');
+     return sheet&&Number(getComputedStyle(sheet).opacity)>0;
+    });
+    assert(!visible,'sheet remained over hero');
+   }
    await page.screenshot({path:'docs/verification-artifacts/intro-'+width+'-'+label+'.png'});
   }
   await intro.waitFor({state:'detached',timeout:5500});assert.equal(await page.locator('html.fn-intro-playing').count(),0,'intro state retained');

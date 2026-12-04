@@ -32,3 +32,9 @@
 - Built four scrolling rooms with authored 3D models and real captures of BrayroAI, Lernio, CircuitForge and B.R.A.C.E.
 - Added an active chapter index, damped depth motion, responsive compositions and a shared artwork transition into the world routes.
 - Added poster fallbacks for reduced motion, data saving and failed layer requests. Updated browser checks for the four full-width chapters.
+
+## Living archive guide
+
+- Added grounded intent scoring, technology proofs, sourced answer cards, answer lenses and project comparison.
+- Added cancellable site actions, catalog-driven tours, printable visitor dossiers, contextual hints and opt-in passport storage.
+- Kept the approved avatar artwork and player. Added desktop and phone guide coverage, storage-blocked verification, and a mock expression-pack test.

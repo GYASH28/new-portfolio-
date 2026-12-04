@@ -19,6 +19,16 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
    assert.equal(await page.locator('h1').count(),1,'h1 count');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
    assert.equal(errors.length,0,errors.join('; '));
+   if(path==='/projects/'){
+    const map=page.locator('.atlas-hub');assert.equal(await map.locator('.atlas-diorama').count(),4,'four dioramas required');
+    assert.equal(await map.locator('.atlas-diorama image').count(),4,'real capture per world required');
+    await page.waitForFunction(()=>[...document.querySelectorAll('.atlas-diorama image')].every(el=>performance.getEntriesByName(new URL(el.getAttribute('href'),location.origin).href).length>0),{},{timeout:10000});
+    const boxes=await map.locator('.atlas-label').evaluateAll(els=>els.map(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height})));
+    assert(boxes.every(b=>b.x>=-1&&b.x+b.w<=width+1&&b.h>=44),'label clipped or undersized');
+    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(!(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y),'world labels overlap')}
+    if(width>=1280){const rect=await map.boundingBox();assert(rect.height<=901,'desktop atlas not fullscreen');}
+    if([390,1440].includes(width))await page.screenshot({path:'docs/verification-artifacts/atlas-v3-'+width+'.png',fullPage:width===390});
+   }
    if(path==='/'&&width>=1280&&await page.locator('.exhibit-pin').count()){
     const pin=await page.locator('.exhibit-pin').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,travel:el.offsetHeight-el.firstElementChild.offsetHeight}));
     assert(pin.travel>0,'exhibition has no scroll travel');

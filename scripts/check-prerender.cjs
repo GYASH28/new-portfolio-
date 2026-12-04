@@ -17,7 +17,7 @@ for (const route of routes) {
   assert(canonical, route + ': missing canonical');
   assert(!canonical.includes('/work/'), route + ': legacy alias used as canonical');
   assert.equal(source.includes('content="noindex, follow"'), isPreview, route + ': incorrect indexing policy');
-  assert.match(source, /<script src="\/app\.js\?v=[a-z0-9]{12}"/, route);
+  assert.match(source, /<script (?:defer )?src="\/app\.js\?v=[a-z0-9]{12}"/, route);
   const graph = JSON.parse(source.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert(graph['@graph'].some(item => item['@type'] === 'Person'), route);
   if (route.startsWith('project' + path.sep) || route.startsWith('work' + path.sep) && route !== path.join('work', 'index.html')) {

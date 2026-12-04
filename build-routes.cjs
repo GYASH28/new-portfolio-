@@ -168,7 +168,8 @@ function renderPage(route) {
     + (size ? `<meta property="og:image:width" content="${size[0]}"><meta property="og:image:height" content="${size[1]}">` : '')
     + (preview ? '<meta name="robots" content="noindex, follow">' : '');
   // Callback replacements treat dollar signs in project descriptions as content, not replacement syntax.
-  return base.replace(/<title>.*?<\/title>/, () => `<title>${escape(pageTitle)}</title>`)
+  const shell = route ? base : base.replace('</head>', '<link rel="preload" as="image" href="/assets/img/portrait-lens.webp" fetchpriority="high"></head>');
+  return shell.replace(/<title>.*?<\/title>/, () => `<title>${escape(pageTitle)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escape(description)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, () => `<meta property="og:title" content="${escape(pageTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, () => `<meta property="og:description" content="${escape(description)}">`)

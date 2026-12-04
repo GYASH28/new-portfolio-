@@ -62,7 +62,7 @@ const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
  await input.fill('B.R.A.C.E. vs BRACE Brain');await input.press('Enter');
  assert(await chat.locator('#fn-log .fn-message').last().locator('a[href$="/project/brace-brain/"]').count());
  await chat.screenshot({path:'docs/verification-artifacts/chatbot-1440.png'});
- await input.press('Escape');assert(await chat.locator('#fn-panel').isHidden());
+ await input.press('Escape');await chat.locator('#fn-panel').waitFor({state:'hidden'});
  await chat.goto(base+'/about/');await chat.locator('#fn-launch').click();assert((await chat.locator('#fn-context-title').innerText()).includes('About'),'companion page context missing');assert((await chat.locator('#fn-log').innerText()).includes('BRACE Brain'),'session history lost');
  assert.equal(errors.length,0,errors.join('; '));
 }catch(e){failures.push('Chatbot: '+e.message)}await chat.close();

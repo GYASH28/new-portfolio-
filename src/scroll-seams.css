@@ -1,38 +1,15 @@
-/* Living pigment — dedicated document-space scenes, no sticky handoff,
-   snapshot, page fade or scroll interception. Route transitions are separate. */
+/* Pigment Journey. The incoming chapter itself is the color field.
+   No standalone transition bands, fake pin tails, page snapshots or scroll lock. */
 html[data-route=home] main{position:relative;isolation:isolate}
 html[data-route=home] .fn-scroll-leaf{position:relative}
-html[data-route=home] .fn-scroll-shell{display:flow-root}
-html[data-route=home] .fn-living-seam{
- position:relative;height:clamp(180px,36svh,330px);isolation:isolate;
- overflow:hidden;pointer-events:none;
- background:var(--stitch-from,var(--base,#142b2c));
- --fn-pigment-energy:0;
-}
-.fn-living-art{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden}
-.fn-palette-next{fill:var(--stitch-to,var(--base,#142b2c))}
-.fn-palette-edge{fill:#bd633f;opacity:calc(.11 + var(--fn-pigment-energy)*.83)}
-.fn-living-shadow{fill:#091b1d;opacity:calc(.08 + var(--fn-pigment-energy)*.19);transform:translateY(5px)}
-.fn-living-ribbon{stroke:#a85e36;stroke-width:.65;stroke-linejoin:round}
-.fn-living-spine{fill:none;stroke:#f7dab0;stroke-width:1.25;opacity:calc(.22 + var(--fn-pigment-energy)*.46);stroke-linecap:round;stroke-linejoin:round}
-.fn-living-branches{fill:none;stroke:var(--stitch-ink,#eeb44c);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.84}
-.fn-living-terminals circle{fill:var(--stitch-ink,#eeb44c);stroke:var(--stitch-to,#142b2c);stroke-width:1}
-.fn-living-node{fill:#bd633f;stroke:#edbf83;stroke-width:1.1}
-.fn-living-seam::after{content:"";position:absolute;inset:0;background:url('/assets/img/grain.webp');opacity:.12;mix-blend-mode:multiply;pointer-events:none}
-.fn-signal-leaf::after{content:"";position:absolute;left:var(--fn-signal-x,20px);top:0;bottom:0;width:1px;background:var(--fn-signal-color,#eeb44c);opacity:.32;pointer-events:none;z-index:2}
-@media(max-width:760px){
- html[data-route=home] .fn-living-seam{height:clamp(126px,24svh,210px)}
- .fn-signal-leaf::after{opacity:.23}
-}
-@media(prefers-reduced-motion:reduce){.fn-living-shadow{display:none}}
+.fn-journey-art{position:absolute;top:0;left:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;z-index:-1;--fn-journey-energy:0}
+.fn-journey-fill{fill:var(--fn-journey-target)}
+.fn-journey-rim{fill:#bd633f;opacity:calc(var(--fn-journey-energy)*.64)}
+.fn-journey-cap{fill:var(--fn-journey-from)}
 /* Preserve the existing click-navigation fallback. */
 .fn-route-particles{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;contain:strict;z-index:19}
 @media(prefers-reduced-motion:reduce){.fn-route-particles{display:none!important}}
-
-/* Pigment carry-through: the existing ribbon still draws exactly as before.
-   Its destination fill is sampled from these real section backgrounds.
-   Preserve the original alternating dark/light contrast and every composition.
-   Nothing is applied to the hero, independent routes or navigation. */
+/* Original destination palettes, preserving alternating dark/light contrast. */
 html[data-route=home] .fn-scroll-face[data-sheet="03"]{--fn-chapter-pigment:#304846}
 html[data-route=home] .fn-scroll-face[data-sheet="04"]{--fn-chapter-pigment:#f0dfc5}
 html[data-route=home] .fn-scroll-face[data-sheet="05"]{--fn-chapter-pigment:#284437}
@@ -52,3 +29,17 @@ html[data-route=home] #selected.fn-scroll-face.exhibit-show{background-color:var
    destination pigment extend beneath the whole exhibition, not just its rail. */
 html[data-route=home] #selected.fn-scroll-face .exhibit-shot{background-color:var(--fn-chapter-pigment)}
 html[data-route=home] .fn-scroll-face.end-cover{background-color:var(--fn-chapter-pigment)}
+
+/* The source-derived wash lives on the existing surface itself. Keep all
+   foregrounds, project lighting, grain and layout rules otherwise unchanged. */
+html[data-route=home] .fn-journey-chapter.sheet:not(.hero),
+html[data-route=home] #selected.fn-journey-chapter.exhibit-show,
+html[data-route=home] .fn-journey-chapter.end-cover{background-color:var(--fn-journey-surface,var(--fn-chapter-pigment))}
+html[data-route=home] #selected.fn-journey-chapter .exhibit-shot{background-color:transparent}
+html[data-route=home] .fn-journey-chapter .fn-journey-art{isolation:isolate}
+html.paused .fn-journey-art,html.hero-lite .fn-journey-art{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){.fn-journey-art{visibility:hidden!important}}
+
+/* Original sun contracts only at the end of the hero's existing pin. */
+html[data-route=home]:not(.paused):not(.hero-lite) .hero.fn-scroll-face .cover-sun{translate:0 calc(var(--fn-sun-exit,0)*var(--fn-sun-drop,0px));scale:calc(1 - var(--fn-sun-exit,0)*.97)}
+@media(prefers-reduced-motion:reduce){html[data-route=home] .hero.fn-scroll-face .cover-sun{translate:none;scale:none}}

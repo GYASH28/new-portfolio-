@@ -1,0 +1,29 @@
+/* Scrolling chapters, not route changes. Original sections remain the real DOM.
+   Desktop: overlapping leaves retain the outgoing composition during the reveal.
+   Compact screens: natural document flow, shorter optical seam, no additional pin. */
+html[data-route=home] .fn-scroll-leaf{position:relative;isolation:isolate;--fn-hold:0px;--fn-seam-depart:0;--fn-seam-arrive:0;--fn-seam-edge-a:0px;--fn-seam-edge-b:0px}
+html[data-route=home] .fn-scroll-shell{display:flow-root}
+html[data-route=home] .fn-scroll-face{isolation:isolate}
+html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf[data-seam-active]>.fn-scroll-face{
+ clip-path:polygon(0 var(--fn-seam-edge-a),100% var(--fn-seam-edge-b),100% 100%,0 100%);
+}
+@media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
+ html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf.fn-scroll-hold{--fn-hold:76svh;margin-bottom:calc(-1 * var(--fn-hold))}
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin.fn-scroll-hold:not(.hero-fallback){height:calc(var(--hero-pin-length) + var(--fn-hold))}
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin.hero-fallback{--fn-hold:0px;margin-bottom:0}
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin.fn-scroll-hold{height:calc(100svh + 245vh + var(--fn-hold))}
+ html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-shell.fn-scroll-hold::after{content:"";display:block;height:var(--fn-hold);pointer-events:none}
+ html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-shell.fn-scroll-hold>.fn-scroll-face{position:sticky;top:var(--fn-stick-top,0px)}
+ /* The held background stays opaque; only the artwork retreats as the next leaf rises. */
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin .hero-body{scale:calc(1 - var(--fn-seam-depart)*.055);transform-origin:50% 32%}
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin .exhibit-window{scale:calc(1 - var(--fn-seam-depart)*.045);transform-origin:50% 40%}
+ html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-shell.fn-scroll-hold>.fn-scroll-face>:is(.method-track,.tray,.experiment-layout,.about-photo,.contact-layout){scale:calc(1 - var(--fn-seam-depart)*.035);transform-origin:50% 20%}
+}
+@media(max-width:1050px),(max-height:700px){
+ html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf[data-seam-active]>.fn-scroll-face{
+ clip-path:polygon(0 calc(var(--fn-seam-edge-a)*.30),100% calc(var(--fn-seam-edge-b)*.30),100% 100%,0 100%);
+ }
+}
+html[data-route=home] .type-band{z-index:1}
+html[data-route=home] .fn-scroll-leaf:focus-within>.fn-scroll-face{clip-path:none!important}
+@media(prefers-reduced-motion:reduce){html[data-route=home] .fn-scroll-face{clip-path:none!important;scale:none!important}}

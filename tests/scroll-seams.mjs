@@ -1,0 +1,52 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const context=vm.createContext({});vm.runInContext(fs.readFileSync('src/scroll-seams.js','utf8'),context);
+const model=context.FieldScrollSeams;
+assert.equal(model.progress(2000,1100,900),0);assert.equal(model.progress(2000,1550,900),.5);assert.equal(model.progress(2000,2000,900),1);
+assert.equal(model.pose(0,1).a,0);assert(Math.abs(model.pose(1,1).a)<1e-8);
+assert(model.pose(.5,1).a>35);assert(model.pose(.5,2).b>35);
+assert.equal(model.depart(0),0);assert.equal(model.depart(1),1);
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
+const base=process.env.TEST_URL||'http://127.0.0.1:4173';
+const out='docs/verification-artifacts/scroll-seams';fs.mkdirSync(out,{recursive:true});
+const page=await browser.newPage({viewport:{width:1440,height:900}});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+await page.goto(base+'/');await page.locator('.fn-scroll-leaf').first().waitFor();
+const leaves=await page.locator('.fn-scroll-leaf').evaluateAll(els=>els.map(el=>({top:el.getBoundingClientRect().top+scrollY,hold:-parseFloat(getComputedStyle(el).marginBottom),height:el.firstElementChild.offsetHeight})));
+assert.equal(leaves.length,8,'homepage section count changed');
+assert(leaves.slice(0,-1).every(o=>o.hold>600),'missing overlap distance');
+assert.equal(await page.locator('.story-pin').count(),0);
+const reports=[];
+for(let i=1;i<leaves.length;i++){
+ const incoming=page.locator('.fn-scroll-leaf').nth(i),outgoing=page.locator('.fn-scroll-leaf').nth(i-1);
+ const y=leaves[i].top-450;
+ if(y>await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight))continue;
+ await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
+ await page.waitForTimeout(220);
+ const a=await outgoing.locator('.fn-scroll-face').evaluate(e=>e.getBoundingClientRect().toJSON());
+ const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),clip:getComputedStyle(e).clipPath}));
+ assert(b.box.top>400&&b.box.top<500,'incoming not at seam midpoint');
+ assert(a.bottom>=b.box.top,'outgoing and incoming separated by gap');
+ assert(b.clip!=='none','no geometric seam');
+ await page.screenshot({path:out+'/'+i+'-midpoint.png'});
+ reports.push({i,y,outgoing:a,incoming:b});
+}
+await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(350);
+assert.equal(await page.locator('[data-seam-active]').count(),0,'reverse scroll left stale seam');
+await page.locator('.dock nav a[href="/projects/"]').click();
+await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-scroll-leaf').count(),0,'effect leaked to projects');
+assert.equal(errors.length,0,errors.join('; '));await page.close();
+for(const reducedMotion of ['no-preference','reduce']){
+ const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion});
+ await mobile.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+ await mobile.goto(base+'/');await mobile.locator('.fn-scroll-leaf').first().waitFor();
+ assert(await mobile.locator('.fn-scroll-leaf').evaluateAll(els=>els.every(e=>parseFloat(getComputedStyle(e).marginBottom)===0)),'mobile added pin');
+ assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');
+ await mobile.close();
+}
+await browser.close();
+fs.writeFileSync(out+'/report.json',JSON.stringify({leaves,reports,errors},null,2));
+console.log('Scroll seam model, layered homepage, reverse scroll, route isolation and compact fallback passed');

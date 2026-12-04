@@ -19,7 +19,7 @@ for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[768,1024],[430,9
  if(width>768)assert.notEqual(after,before,'shared scheduler/pointer motion stalled');
  assert.equal(errors.length,0,errors.join('; '));
  }
- const info=await page.locator('.hero-pin').evaluate(el=>({height:el.getBoundingClientRect().height,stage:el.firstElementChild.getBoundingClientRect().height,top:el.getBoundingClientRect().top+scrollY}));
+ const info=await page.locator('.hero-pin').evaluate(el=>({height:el.getBoundingClientRect().height-Math.max(0,-parseFloat(getComputedStyle(el).marginBottom||0)),stage:el.firstElementChild.getBoundingClientRect().height,top:el.getBoundingClientRect().top+scrollY}));
  const travel=Math.max(0,info.height-info.stage),samples=[];
  async function sample(y){await page.evaluate(y=>scrollTo(0,y),Math.round(y));await page.waitForTimeout(440);return page.evaluate(()=>{
  const q=s=>document.querySelector(s),box=e=>e?e.getBoundingClientRect().toJSON():null,pin=q('.hero-pin'),card=q('.cover-project');

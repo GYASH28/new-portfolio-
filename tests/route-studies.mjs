@@ -28,7 +28,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
   assert.equal(await page.locator('.fn-study-droplet').count(),0);
  }
  await move('/projects/','liquid',()=>nav.locator('a[href="/projects/"]').click());
- const world=page.locator('#atlas-web .atlas-enter');await world.scrollIntoViewIfNeeded();
+ const world=page.locator('#atlas-web .atlas-enter[href="/world/web/"]');await world.scrollIntoViewIfNeeded();
  await move('/world/web/','match',()=>world.click());
  const project=page.locator('a[href^="/project/"]').first();let path=await project.getAttribute('href');
  await move(path,'origami',()=>project.click());

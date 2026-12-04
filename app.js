@@ -251,11 +251,13 @@ function watchFooter(){
  if(footer)footerIntersection.observe(footer);
 }
 const layoutDock=$('.dock'), layoutNav=$('.dock nav');
+let dockFrame=0;
 function sizeDock(){
- root.style.setProperty('--fn-header-height',layoutDock.offsetHeight+'px');
- root.style.setProperty('--fn-nav-height',layoutNav.offsetHeight+'px');
+ const head=layoutDock.offsetHeight+'px',nav=layoutNav.offsetHeight+'px';
+ if(root.style.getPropertyValue('--fn-header-height')!==head)root.style.setProperty('--fn-header-height',head);
+ if(root.style.getPropertyValue('--fn-nav-height')!==nav)root.style.setProperty('--fn-nav-height',nav);
 }
-const dockSizeObserver=new ResizeObserver(sizeDock);
+const dockSizeObserver=new ResizeObserver(()=>{if(!dockFrame)dockFrame=requestAnimationFrame(()=>{dockFrame=0;sizeDock()})});
 dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDock();addEventListener('resize',()=>{if(route)navActive()},{passive:true});
 /* Native scroll chapter handoffs. No clones, scroll locking, timers or new RAF.
    The outgoing leaf gains a sticky tail; its negative bottom margin makes the

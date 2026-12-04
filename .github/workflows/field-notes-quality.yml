@@ -56,6 +56,7 @@ jobs:
           python tests/cinematic-footer.py; footer=$?
           npx lighthouse http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=docs/verification-artifacts/lighthouse.json --quiet; lh=$?
           node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('docs/verification-artifacts/lighthouse.json'));const c=a.categories,q=a.audits;const result={performance:c.performance.score,accessibility:c.accessibility.score,bestPractices:c['best-practices'].score,seo:c.seo.score,LCP:q['largest-contentful-paint'].numericValue,CLS:q['cumulative-layout-shift'].numericValue,TBT:q['total-blocking-time'].numericValue};console.log(JSON.stringify(result));fs.writeFileSync('docs/verification-artifacts/lighthouse-summary.json',JSON.stringify(result,null,2));if(result.performance<.90||result.accessibility<.95||result.bestPractices<.95||result.seo<.95||result.LCP>=2500||result.CLS>=.05)process.exitCode=1"; budgets=$?
+          printf 'QA exit codes: routes=%s cross-browser=%s cinematic=%s footer=%s lighthouse=%s budgets=%s hero-unit=%s hero=%s scroll=%s fallback=%s route-studies=%s\n' "$existing" "$upgrade" "$cinematic" "$footer" "$lh" "$budgets" "$hero_unit" "$hero_audit" "$editorial" "$particle_nav" "$route_studies"
           test "$existing$upgrade$cinematic$footer$lh$budgets$hero_unit$hero_audit$editorial$particle_nav$route_studies" = "00000000000"
       - name: Upload measured evidence
         if: always()

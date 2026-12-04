@@ -89,3 +89,90 @@ html.hero-lite .hero-pin *{animation:none!important;transition:none!important}
 
 .hero-pin .cover-project::after{content:'';position:absolute;inset:-7px;border:1px dashed #ad5338;pointer-events:none;opacity:calc(var(--b1)*.7*(1 - var(--b3)));clip-path:inset(0 0 calc((1 - var(--b1))*100%) 0)}
 html[data-hero-debug] :is(.hero-copy h1,.cover-kicker,.hero-subline,.hero-actions,.cover-project,.cover-note,.immersive-cue,.hero-beat-rail,.dock,#fn-launch,.ruler){outline:1px dashed #b4472c;outline-offset:2px}
+
+
+/* Cinematic optical sequence — native sticky stage, coordinated camera blocking.
+   Keep navigation, primary copy and all interactive targets outside the distortion. */
+.hero-pin{
+ --hero-pin-length:300svh;
+ --camera-zoom:1;--camera-x:0;--camera-y:0;--camera-roll:0;
+ --camera-card-scale:1;--camera-card-x:0;--camera-card-y:0;--camera-card-roll:0;
+ --camera-fold:0;--camera-depth:0;--camera-orbit:0;--camera-velocity:0;--lens-strength:0;
+}
+.hero-lens-defs{position:absolute;width:0;height:0;pointer-events:none;overflow:hidden}
+.hero-pin .hero-optical-window{position:absolute;inset:0;z-index:3;overflow:clip;pointer-events:none}
+.hero-pin .hero-optical-art{position:absolute;inset:0;isolation:isolate;pointer-events:none;transform-origin:56% 58%;transform:translate3d(calc(var(--camera-x)*1%),calc(var(--camera-y)*1%),0) rotate(calc(var(--camera-roll)*1deg)) scale(var(--camera-zoom));}
+.hero-pin .hero-optical-art.hero-lens-active{filter:url(#fn-hero-fisheye)}
+.hero-pin .hero-optical-art .portrait-frame{pointer-events:auto}
+.hero-pin .hero-lens-grid{
+ position:absolute;inset:4% 2% 3%;z-index:0;pointer-events:none;
+ opacity:calc(var(--camera-depth)*.48);
+ background-image:linear-gradient(#eeb44c80 1px,transparent 1px),linear-gradient(90deg,#eeb44c80 1px,transparent 1px);
+ background-size:clamp(22px,3vw,46px) clamp(22px,3vw,46px);
+ mask-image:radial-gradient(ellipse at 56% 52%,#000 8%,#000c 46%,transparent 76%);
+ transform:translate3d(calc(var(--camera-depth)*-18px),calc(var(--camera-orbit)*-.10px),0);
+}
+.hero-pin .cover .cover-orbit{
+ transform:rotate(calc(-24deg + var(--camera-orbit)*1deg)) scale(calc(1 + var(--camera-depth)*.19));
+ rotate:none!important;
+ opacity:calc(.65 + var(--camera-depth)*.25);
+}
+.hero-pin .cover .cover-sun{
+ transform:translate3d(calc(var(--mx)*-20px - var(--camera-depth)*30px),calc(var(--my)*-13px + var(--camera-depth)*24px),0) scale(calc(1 + var(--camera-depth)*.23));
+}
+.hero-pin .cover .cover-plate{
+ transform:translate3d(calc(var(--mx)*-20px + var(--camera-depth)*70px),calc(var(--my)*-15px - var(--camera-depth)*45px),0) rotate(calc(8deg + var(--camera-depth)*13deg));
+}
+.hero-pin .cover .cover-negative{
+ transform:translate3d(calc(var(--mx)*12px - var(--camera-depth)*44px),calc(var(--my)*8px - var(--camera-depth)*32px),0) rotate(calc(-12deg - var(--camera-depth)*12deg));
+ rotate:none!important;
+}
+.hero-pin .cover .portrait-frame,.hero-pin .cover-portrait-shadow{
+ transform:translate3d(calc(var(--mx)*22px + var(--b3)*10px),calc(var(--my)*12px - var(--b1)*10px),0);
+}
+.hero-pin .cover .cover-project{
+ transform-origin:100% 88%;
+ transform:translate3d(calc(var(--camera-card-x)*1% + var(--mx)*11px),calc(var(--camera-card-y)*1% + var(--my)*8px),0) rotate(calc(-6deg + var(--camera-card-roll)*1deg + var(--camera-depth)*6deg + var(--camera-velocity)*2deg)) scale(var(--camera-card-scale));
+ rotate:none;scale:none;
+}
+.hero-pin .cover .cover-project:is(:hover,:focus-visible){rotate:none;scale:1.015}
+.hero-pin .hero-card-face{
+ transform:perspective(650px) rotateY(calc((1 - var(--weight))*-42deg)) translate3d(calc((1 - var(--weight))*11%),0,0) scale(calc(.90 + var(--weight)*.10));
+}
+.hero-pin .cover .cover-note{
+ transform:translate3d(calc(var(--camera-depth)*-24px),calc(var(--camera-depth)*-22px),0) rotate(calc(4deg - var(--camera-depth)*8deg));
+}
+.hero-pin .cover .cover-paper{
+ clip-path:polygon(0 0,96% 0,95% 14%,calc(98% - var(--camera-fold)*15%) 28%,calc(96% - var(--camera-fold)*30%) 42%,calc(100% - var(--camera-fold)*22%) 58%,97% 72%,99% 88%,98% 100%,0 100%);
+}
+.hero-pin .cover .hero-copy h1 .line>span{
+ transform:translate3d(calc(var(--camera-depth)*var(--n)*4px),calc(var(--camera-depth)*(var(--n) - 1)*12px),0);
+ opacity:1;
+}
+.hero-pin .cover .hero-copy .living{
+ transform:rotate(calc(-1deg + var(--camera-depth)*3deg));
+}
+.hero-pin .cover .living:before{
+ transform:rotate(calc(-3deg + var(--camera-depth)*5deg)) scaleX(calc(1 + var(--camera-depth)*.06));
+}
+.hero-pin .cover .hero-actions{transform:translateY(calc(var(--camera-depth)*9px))}
+.hero-pin .cover .network{opacity:calc(.45 + var(--camera-depth)*.35)}
+.hero-pin .cover .hero-trace path{stroke-width:2.5}
+@media(max-width:760px){
+ .hero-pin{--hero-pin-length:195svh}
+ .hero-pin .hero-optical-art{transform:translate3d(calc(var(--camera-x)*.55%),calc(var(--camera-y)*.6%),0) rotate(calc(var(--camera-roll)*.55deg)) scale(calc(1 + (var(--camera-zoom) - 1)*.6))}
+ .hero-pin .cover .cover-project{
+  transform:translate3d(calc(var(--camera-card-x)*.5%),calc(var(--camera-card-y)*.45%),0) rotate(calc(-5deg + var(--camera-depth)*5deg + var(--camera-card-roll)*.35deg)) scale(calc(1 + (var(--camera-card-scale) - 1)*.48));
+ }
+ .hero-pin .cover .hero-copy h1 .line>span{transform:translateY(calc(var(--camera-depth)*(var(--n) - 1)*4px))}
+ .hero-pin .cover .cover-paper{clip-path:polygon(0 0,100% 0,100% 96%,70% 97%,35% 100%,0 97%)}
+ .hero-pin .hero-lens-grid{background-size:24px 24px}
+}
+html.paused .hero-optical-art,html.hero-lite .hero-optical-art{transform:none!important;filter:none!important}
+html.paused .hero-lens-grid,html.hero-lite .hero-lens-grid{display:none}
+html.paused .hero-pin .cover .cover-project,html.hero-lite .hero-pin .cover .cover-project{transform:rotate(-6deg)!important}
+@media(prefers-reduced-motion:reduce){
+ .hero-pin .hero-optical-art{transform:none!important;filter:none!important}
+ .hero-pin .hero-lens-grid{display:none}
+ .hero-pin .cover .cover-project{transform:rotate(-6deg)!important}
+}

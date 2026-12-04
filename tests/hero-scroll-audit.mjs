@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const baseline=process.argv.includes('--baseline'),dir=baseline?'docs/baseline-hero':'docs/verification-artifacts/hero';
+const baseline=process.argv.includes('--baseline'),dir=process.env.HERO_AUDIT_DIR||(baseline?'docs/baseline-hero':'docs/verification-artifacts/hero');
 fs.mkdirSync(dir,{recursive:true});
 const base=process.env.TEST_URL||'http://127.0.0.1:4173', browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
 const reports=[],failures=[];
@@ -9,7 +9,7 @@ for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[768,1024],[430,9
  const page=await browser.newPage({viewport:{width,height},hasTouch:width<=768,isMobile:width<=768,deviceScaleFactor:1});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))errors.push(m.text())});
  try{
- await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+ await page.addInitScript(()=>{try{sessionStorage.setItem('notebook-studio-boot','1')}catch{}});
  await page.goto(base+'/');await page.locator('.hero-pin').waitFor();
  const info=await page.locator('.hero-pin').evaluate(el=>({height:el.getBoundingClientRect().height,stage:el.firstElementChild.getBoundingClientRect().height,top:el.getBoundingClientRect().top+scrollY}));
  const travel=Math.max(0,info.height-info.stage),samples=[];

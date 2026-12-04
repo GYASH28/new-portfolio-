@@ -4,39 +4,34 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const context=vm.createContext({});vm.runInContext(fs.readFileSync('src/scroll-seams.js','utf8'),context);
 const m=context.FieldScrollSeams;
-const samples=[{top:0,bottom:1000,light:false},{top:1100,bottom:2200,light:true},{top:2300,bottom:3200,light:false}];
-assert(m.threadPath(samples,1440).startsWith('M1404.00'));
-assert.equal(m.colorStops(samples,3200).length,6);
-assert.equal(m.lightColor('#f7ead1'),true);assert.equal(m.lightColor('rgb(20,43,44)'),false);
-assert.equal(m.threadProgress(100,100,[{length:0,x:10,y:0},{length:200,x:10,y:200}]).length,172);
+for(const w of [360,768,1440,1920])for(let i=0;i<7;i++){
+ let last=0;
+ for(let k=0;k<=100;k++){const p=m.pose(k/100,w,260,i);assert(p.travel>=last);last=p.travel;assert(!/NaN|Infinity/.test(p.ribbon+p.colorField+p.node+p.branches))}
+ if(i<6)assert.equal(m.ports(i,w).to,m.ports(i+1,w).from);
+}
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
-const base=process.env.TEST_URL||'http://127.0.0.1:4173',out='docs/verification-artifacts/scroll-thread';fs.mkdirSync(out,{recursive:true});
+const base=process.env.TEST_URL||'http://127.0.0.1:4173',out='docs/verification-artifacts/living-pigment';fs.mkdirSync(out,{recursive:true});
 const reports=[];
 for(const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[390,844,'reduce']]){
  const page=await browser.newPage({viewport:{width,height},reducedMotion});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
- await page.goto(base+'/');await page.waitForFunction(()=>document.querySelector('.fn-thread-live')?.getAttribute('d')?.length>20);
- const geometry=await page.evaluate(()=>{const leaves=[...document.querySelectorAll('.fn-scroll-leaf')],bridges=[...document.querySelectorAll('.fn-story-stitch')];return {count:leaves.length,bridges:bridges.map(e=>({top:e.getBoundingClientRect().top+scrollY,height:e.offsetHeight,from:e.style.getPropertyValue('--stitch-from'),to:e.style.getPropertyValue('--stitch-to'),paint:getComputedStyle(e).backgroundImage})),holds:leaves.map(e=>parseFloat(getComputedStyle(e).marginBottom)),path:document.querySelector('.fn-thread-live').getAttribute('d')}});
- assert.equal(geometry.count,8);assert.equal(geometry.bridges.length,7);assert(geometry.holds.every(x=>x===0),'old overlap holds retained');
- assert(geometry.bridges.every(x=>x.height>=54&&x.height<=132&&x.from&&x.to&&x.paint.includes('linear-gradient')));
- assert(geometry.bridges.some(x=>x.from!==x.to),'no color variation');
- assert.equal(await page.locator('[data-seam-active],[data-seam-out],.fn-seam-grains').count(),0);
- const values=[];
- for(let i=0;i<geometry.bridges.length;i++){
-  const b=geometry.bridges[i],y=Math.max(0,b.top+b.height*.5-height*.72);
-  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await page.waitForTimeout(150);
-  const v=await page.locator('.fn-thread-live').evaluate(e=>parseFloat(e.style.strokeDashoffset));
-  if(values.length&&reducedMotion==='no-preference')assert(v<values.at(-1),'thread did not draw forward');
-  values.push(v);if(i<3)await page.screenshot({path:out+'/'+width+'-'+reducedMotion+'-'+i+'.png'});
- }
- if(reducedMotion==='reduce')assert(values.every(x=>Math.abs(x)<1),'static thread should be fully drawn');
- else{
-  const b=geometry.bridges[1],y=b.top+b.height*.5-height*.72;await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await page.waitForTimeout(180);
-  const v=await page.locator('.fn-thread-live').evaluate(e=>parseFloat(e.style.strokeDashoffset));assert(Math.abs(v-values[1])<1,'reverse scroll not deterministic');
+ await page.goto(base+'/');await page.waitForFunction(()=>document.querySelector('.fn-living-ribbon')?.getAttribute('d')?.length>20);
+ const seams=await page.locator('.fn-living-seam').evaluateAll(els=>els.map(e=>({top:e.getBoundingClientRect().top+scrollY,h:e.offsetHeight,from:e.style.getPropertyValue('--stitch-from'),to:e.style.getPropertyValue('--stitch-to')})));
+ assert.equal(seams.length,7);assert(seams.some(s=>s.from!==s.to));assert.equal(await page.locator('.fn-story-stitch,.fn-story-thread,[data-seam-active],.fn-seam-grains').count(),0);
+ for(let i=0;i<seams.length;i++){
+  const s=seams[i],seam=page.locator('.fn-living-seam').nth(i),y=q=>Math.max(0,s.top-height*.86+(s.h+height*.54)*q);
+  const states=[];
+  for(const q of [.25,.5,.75,.5]){
+   await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y(q));await page.waitForTimeout(180);
+   states.push(await seam.evaluate(e=>({p:Number(e.dataset.morph),ribbon:e.querySelector('.fn-living-ribbon').getAttribute('d'),pigment:e.querySelector('.fn-palette-next').getAttribute('d')})));
+   if(i<3&&q===.5)await page.screenshot({path:out+'/'+width+'-'+reducedMotion+'-'+i+'.png'});
+  }
+  if(reducedMotion==='reduce')assert(states.every(x=>x.p===1),'reduced motion not static');
+  else{assert(states[0].p<states[1].p&&states[1].p<states[2].p);assert(states[0].ribbon!==states[2].ribbon);assert.equal(states[1].ribbon,states[3].ribbon,'non-reversible ribbon');}
  }
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
- await page.locator('.dock nav a[href="/projects/"]').click();await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-story-thread,.fn-story-stitch').count(),0);
- assert.equal(errors.length,0,errors.join('; '));reports.push({width,reducedMotion,geometry,values,errors});await page.close();
+ await page.locator('.dock nav a[href="/projects/"]').click();await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-living-seam').count(),0);
+ assert.equal(errors.length,0,errors.join('; '));reports.push({width,reducedMotion,seams,errors});await page.close();
 }
 await browser.close();fs.writeFileSync(out+'/report.json',JSON.stringify(reports,null,2));
-console.log('Continuous thread, color bridges, native flow, reversal and route isolation passed');
+console.log('Living pigment geometry, actual scroll poses, reverse, mobile, static mode and route isolation passed');

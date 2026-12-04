@@ -1,42 +1,69 @@
-/* Field Notes: continuous editorial thread and independent route animation. */
+/* Field Notes: living pigment scroll narrative and independent route animation. */
 (function(g){
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
  function hash(n){let x=(n|0)^0x9e3779b9;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296}
  function progress(top,y,h){return clamp((y+h-top)/Math.max(1,h))}
- // Continuous document-space thread. No section transforms or masking.
- function threadPath(sections,width){
-  if(!sections.length)return '';
-  const gutter=Math.max(11,Math.min(38,width*.025)),side=i=>i%2===0?width-gutter:gutter;
-  const first=sections[0],start=Math.max(first.top,first.bottom-92);
-  let x=side(0),y=start,d='M'+x.toFixed(2)+' '+y.toFixed(2);
-  for(let i=0;i<sections.length;i++){
-   const section=sections[i],end=Math.max(y,section.bottom);
-   if(end>y){d+=' V'+end.toFixed(2);y=end}
-   const next=sections[i+1];if(!next)break;
-   const nx=side(i+1),ny=Math.max(y,next.top),gap=ny-y;
-   // A smooth S-shaped stitch spans the actual color bridge; vertical tangents
-   // join the adjoining margin lines without a break or sudden direction change.
-   d+=' C'+x.toFixed(2)+' '+(y+gap*.86).toFixed(2)+' '+nx.toFixed(2)+' '+(ny-gap*.86).toFixed(2)+' '+nx.toFixed(2)+' '+ny.toFixed(2);
-   x=nx;y=ny;
-  }
-  return d;
- }
- function colorStops(sections,height){
-  const list=[];for(const s of sections){
-   const c=s.light?'#9b4b30':'#eeb44c';
-   for(const y of [s.top,s.bottom])list.push({offset:clamp(y/Math.max(1,height)),color:c});
-  }return list;
- }
+ // Living pigment. The geometry is local to each chapter connection, never a
+ // viewport overlay. One object changes from a disc to a ribbon to a signal.
+ const mix=(a,b,t)=>a+(b-a)*t, fmt=n=>Number(n.toFixed(2));
  function lightColor(color){const hex=/^#([0-9a-f]{6})$/i.exec(color);const rgb=hex?[0,2,4].map(i=>parseInt(hex[1].slice(i,i+2),16)):color.match(/\d+(?:\.\d+)?/g)?.slice(0,3).map(Number);if(!rgb||rgb.length<3)return false;return (.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>135}
- function threadProgress(y,h,points){
-  if(!points.length)return {length:0,x:0,y:0};
-  const target=y+h*.72;
-  if(target<=points[0].y)return points[0];
-  if(target>=points.at(-1).y)return points.at(-1);
-  let lo=0,hi=points.length-1;
-  while(hi-lo>1){const m=(lo+hi)>>1;if(points[m].y<=target)lo=m;else hi=m}
-  const a=points[lo],b=points[hi],t=clamp((target-a.y)/Math.max(.001,b.y-a.y));
-  return {length:a.length+(b.length-a.length)*t,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+ function seamProgress(top,y,h,height){return clamp((y+h*.86-top)/Math.max(1,height+h*.54))}
+ function ports(index,w,origin=.72){
+  const gutter=Math.max(13,Math.min(36,w*.026));
+  return {from:index===0?clamp(origin)*w:index%2?gutter:w-gutter,to:index%2?w-gutter:gutter};
+ }
+ function shape(t,w,h,index,origin){
+  const {from,to}=ports(index,w,origin);
+  // Each connection has a unique rhythm, but matching ports across chapters.
+  // All centerlines stay monotonic in vertical space, with straight tangents.
+  const mode=index%3;
+  let s;
+  if(mode===1){s=ease(t)+.035*Math.sin(t*Math.PI*4)*Math.sin(t*Math.PI)**2}
+  else if(mode===2){s=ease(t);s+=Math.sin(Math.PI*t*2)*Math.sin(Math.PI*t)**2*.055}
+  else{s=ease(t)}
+  return {x:mix(from,to,clamp(s)),y:h*t};
+ }
+ function pathFor(points){return points.length?'M'+points.map(p=>fmt(p.x)+' '+fmt(p.y)).join('L'):''}
+ function pose(p,w,h,index=0,origin=.72){
+  p=clamp(p);w=Math.max(1,w);h=Math.max(1,h);
+  const travel=ease(p),full=shape(travel,w,h,index,origin);
+  const envelope=Math.sin(Math.PI*p)**1.2;
+  const width=Math.min(w*.075,h*.16,80),core=2.1+width*envelope;
+  const extent=Math.max(.0001,travel);
+  const left=[],right=[],center=[];
+  const n=72;
+  for(let k=0;k<=n;k++){
+   const t=extent*k/n,z=shape(t,w,h,index,origin),f=shape(Math.min(1,t+.001),w,h,index,origin),g=shape(Math.max(0,t-.001),w,h,index,origin);
+   const dx=f.x-g.x,dy=f.y-g.y,l=Math.hypot(dx,dy)||1;
+   const wave=Math.sin(Math.PI*k/n)**1.65;
+   const margin=Math.max(1,Math.min(z.x,w-z.x));const thickness=Math.min(margin*.64,1.3+core*wave*(.80+.20*Math.cos(t*5.2+index*.6)));
+   left.push({x:z.x-dy/l*thickness,y:z.y+dx/l*thickness});
+   right.push({x:z.x+dy/l*thickness,y:z.y-dx/l*thickness});center.push(z);
+  }
+  const ribbon=pathFor(left)+right.reverse().map(v=>'L'+fmt(v.x)+' '+fmt(v.y)).join('')+'Z';
+  // Destination pigment rises with the moving seed. Both ends always meet
+  // the adjoining chapter's true background; no gradient separator.
+  const front= h*(.90-.80*travel),amp=Math.min(h*.17,65)*(.20+.80*envelope);
+  const y1=Math.max(1,Math.min(h-1,front+Math.sin(index*1.9+.4)*amp));
+  const y2=Math.max(1,Math.min(h-1,front-Math.cos(index*1.2)*amp));
+  const colorField='M0 '+fmt(y1)+' C'+fmt(w*.30)+' '+fmt(front+amp*1.65)+' '+fmt(w*.67)+' '+fmt(front-amp*1.45)+' '+fmt(w)+' '+fmt(y2)+' V'+fmt(h)+' H0Z';
+  const pigment= 'M0 '+fmt(Math.max(0,y1-amp*.20))+' C'+fmt(w*.30)+' '+fmt(front+amp*1.27)+' '+fmt(w*.67)+' '+fmt(front-amp*1.73)+' '+fmt(w)+' '+fmt(Math.max(0,y2-amp*.20))+' L'+fmt(w)+' '+fmt(y2)+' C'+fmt(w*.67)+' '+fmt(front-amp*1.45)+' '+fmt(w*.30)+' '+fmt(front+amp*1.65)+' 0 '+fmt(y1)+'Z';
+  const nodeR=mix(Math.min(w*.035,h*.095,28),4.2,ease(p/.88));
+  const squareness=2+6*ease((p-.56)/.35),nodes=[];
+  for(let i=0;i<40;i++){const a=i/40*Math.PI*2,c=Math.cos(a),s=Math.sin(a);nodes.push({x:full.x+Math.sign(c)*Math.abs(c)**(2/squareness)*nodeR,y:Math.max(nodeR,Math.min(h-nodeR,full.y))+Math.sign(s)*Math.abs(s)**(2/squareness)*nodeR})}
+  // Small PCB branches emerge from the same stroke, rather than spawning
+  // unrelated particles. They never extend beyond this decorative seam.
+  let branches='';const terminals=[];
+  if(index>0){
+   for(let k=0;k<3;k++){
+    const at=.28+k*.19,v=shape(at,w,h,index,origin),f=ease((travel-at)/.13);
+    const dir=k%2?1:-1,run=Math.min(w*.105,108)*f,drop=Math.min(h*.10,25)*f;
+    const x= Math.max(6,Math.min(w-6,v.x+dir*run)),y=Math.min(h-6,v.y+drop);
+    branches+='M'+fmt(v.x)+' '+fmt(v.y)+' L'+fmt(mix(v.x,x,.55))+' '+fmt(y)+' H'+fmt(x);
+    terminals.push({x,y,r:3.3*f});
+   }
+  }
+  return {ribbon,center:pathFor(center),colorField,pigment,node:pathFor(nodes)+'Z',branches,terminals,x:full.x,y:full.y,energy:envelope,travel,width:core};
  }
  // Route transition: a directional field of individual expanding/contracting ink cells.
  // At exactly 50% it is fully opaque, allowing the real router to swap behind it.
@@ -88,5 +115,5 @@
   }
   raf=requestAnimationFrame(frame);return job;
  }
- g.FieldScrollSeams=Object.freeze({progress,threadPath,colorStops,lightColor,threadProgress,cell,transition});
+ g.FieldScrollSeams=Object.freeze({progress,lightColor,seamProgress,ports,pose,cell,transition});
 })(globalThis);

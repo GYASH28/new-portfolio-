@@ -82,12 +82,16 @@ for(const width of [390,1440]){
   await page.goto(base+'/?intro=1',{waitUntil:'domcontentloaded'});
   const intro=page.locator('[data-test-intro]');await intro.waitFor({state:'attached'});
   assert.equal(await page.locator('.fn-contact-sheet .fn-specimen').count(),3,'editorial montage absent');
-  assert.equal(await page.locator('.fn-tear-curtain .fn-cut').count(),9,'paper tear missing');
+  assert.equal(await page.locator('.fn-contact-sheet').count(),1,'continuous paper scene missing');
+  assert.equal(await page.locator('.fn-tear-curtain').count(),0,'disconnected overlay strips reintroduced');
+  await page.waitForFunction(()=>document.querySelector('[data-test-intro]')?.hasAttribute('data-running'));
   const total=await intro.evaluate(el=>parseFloat(el.style.getPropertyValue('--intro-time')));
   assert(total<=(width===390?3000:4500),'intro duration exceeds budget');
   const start=Date.now();
-  for(const [label,fraction] of [['ignition',.20],['contact-sheet',.48],['paper-tear',.69],['hero',.90]]){
+  for(const [label,fraction] of [['ignition',.30],['contact-sheet',.60],['paper-tear',.76],['hero',.93]]){
    const remaining=start+total*fraction-Date.now();if(remaining>0)await page.waitForTimeout(remaining);
+   if(label==='contact-sheet'){const scene=await page.locator('.fn-contact-sheet').evaluate(el=>({opacity:Number(getComputedStyle(el).opacity),clip:getComputedStyle(el).clipPath}));assert(scene.opacity>.98&&scene.clip.startsWith('polygon('),'sheet lost coverage')}
+   if(label==='hero'){assert.equal(await page.locator('.fn-contact-sheet').evaluate(el=>Number(getComputedStyle(el).opacity)),0,'sheet remained over hero')}
    await page.screenshot({path:'docs/verification-artifacts/intro-'+width+'-'+label+'.png'});
   }
   await intro.waitFor({state:'detached',timeout:5500});assert.equal(await page.locator('html.fn-intro-playing').count(),0,'intro state retained');

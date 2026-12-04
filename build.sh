@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 node --check app.js
 node --check data.js
 node --check src/worlds.js
+node --check src/hero-scroll.js
 for f in src/*.mjs; do node --check "$f"; done
 rm -rf site
 mkdir -p site

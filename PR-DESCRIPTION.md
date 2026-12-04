@@ -1,12 +1,12 @@
-# Cinematic upgrade phases 0–1 (review checkpoint)
+# Field Notes: cinematic upgrade preview
 
-Base: `feat/transitions-and-case-studies` at `7dbbfb1`. Candidate: `feat/cinematic-upgrade`.
+**Base:** main / existing Field Notes. **Review branch:** `feat/cinematic-upgrade`.
 
-## Changes
-Captured the baseline; fixed the footer/dock geometry, gallery/palette runtime errors, world station selection, and sampled accessibility issues. Kept the approved original avatar assets and clip source byte-identical.
+## What changed
+Phase 1 footer/safety fixes, route choreography and inspectable slow motion, full-session intro and replay, full-screen Interview Mode, 13 case-study routes, command/search and archive interactions, SEO prerender and review CI. Original avatar files and clip renderer are unchanged. Project evidence gaps remain explicit in the UI and in `NEEDS_INPUT.md`.
 
-## Evidence
-See `AUDIT.md`, `docs/verification.md`, before/after screenshots, Lighthouse reports and SHA-256 proof. The footer geometry matrix and Chromium suites passed.
+## Verification
+See `AUDIT.md`, `docs/verification.md` and the separate review evidence pack. Chromium browser suites and footer geometry passed. Render builds the branch on a separate static preview; production remains on main.
 
-## Risks / not part of this checkpoint
-Rendering performance and full cross-browser QA are still open. This branch is not a release candidate. The brand-new transitions, opening sequence, Interview Mode, broader content and performance phases, and real contact delivery were not started here. No remote branch, PR, or deployment was created.
+## Before a production merge
+Resolve measured LCP, CLS and frame-pacing misses. Verify later Safari/Firefox results, field INP, and keyboard/contrast in real devices. Contact is a draft until a live delivery endpoint is supplied. Voice input and full immutable CDN filename/header migration were not implemented. Do not confuse preview noindex with a production SEO issue.

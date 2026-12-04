@@ -12,3 +12,12 @@
 - Repaired footer overlap/clipping, link alignment, measured dock clearance, mobile decoration, header progress placement and control contrast.
 - Fixed gallery/palette collection crashes, world station selection and first-load companion atlas fetch.
 - Preserved original avatar checksums; no production, intro or new route choreography changes.
+
+## Cinematic preview, Phases 2–8
+- Radial, case-linked, film-strip and sheet route animations; keyboard-safe fallback and Back; slow-motion inspector.
+- Skippable session opening and accessible replay, designed without a page-blocking loader or audio.
+- Full-viewport Interview Mode with local grounded retrieval, comparisons, and real route actions. Original avatar unchanged.
+- Case library enriched with world-specific chapter treatment, disclosures, image galleries and explicit gaps.
+- Ranked palette with session recents, FLIP archive motion, contact transport contract with draft fallback.
+- Static SEO build, route-specific markup, preview noindex, visual share outputs when build tools support them, font/image loading hints.
+- New browser/CI coverage and a Render preview isolated from production.

@@ -31,3 +31,23 @@ The candidate first visit did not fetch the 390,796-byte atlas. Lighthouse attri
 
 ## Reproduce
 Build with `bash build.sh` and serve the generated `site/`. Use `TEST_URL` for the running site and `CAPTURE_DIR` for the output (defaults are in the capture scripts). Install Python Playwright/Chromium for the two geometry capture scripts and Node Playwright and axe for the browser suites. All are test tooling, not site dependencies. Set `CHROMIUM_BIN` when using a system Chromium; omit it to use Playwright's installed browser.
+
+## Cinematic preview — Phases 2–8
+
+This is a review build, not a release-ready promotion. Local Chromium exercised the two layout widths and the nine-width footer matrix, intro lifetime and skip/replay, Home → Work, World → case, case → next/back, About/Contact, animation fallback, modal/focus, grounded project navigation, and comparisons. The existing Chromium route and upgrade suites passed with no reported errors or serious/critical axe violations in their samples. A separate axe sample checked 12 route/theme combinations. The Phase 5 agent’s isolated build additionally checked all 13 case pages at 390px and 1440px. Firefox/WebKit and field telemetry were not verified locally. Workflow configuration enables CI on the cinematic branch and PRs; do not infer that a CI run is green.
+
+| Mobile local lab | Phase 0 | Cinematic |
+|---|---:|---:|
+| Lighthouse Performance | 70 | 80 |
+| Accessibility | 96 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| LCP | 5.10 s | 4.43 s |
+| CLS | 0.0014 | 0.0656 |
+| TBT | 255 ms | 85 ms |
+| Scripted scroll frame interval p95 (4× CPU) | 33.4 ms | 50.0 ms |
+| Field INP | Not measured | Not measured |
+
+Lighthouse 13.7 local loopback nav, one sample each, no backend/production latency. The candidate indexable lab copy omits only preview noindex from the home response; the actual Render preview is intentionally non-indexable. A separate candidate preview sample reported CLS 0, so CLS varies; the indexable run missed the 0.05 threshold. The candidate also missed performance, LCP and p95 budgets. Reports and recorded Chromium paths are delivered with this review build.
+
+Contact works in validated mailto draft mode unless the site supplies a same-origin `POST` endpoint that accepts the form fields and returns `{"accepted":true}`; set its relative path in the `field-notes-contact-endpoint` meta tag once a real tested backend exists. Do not put service keys in the page. No external voice service/model has been enabled. Cache fingerprints apply to shell URLs, not immutable content-addressed filenames for the whole CDN.

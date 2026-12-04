@@ -21,3 +21,8 @@
 - Ranked palette with session recents, FLIP archive motion, contact transport contract with draft fallback.
 - Static SEO build, route-specific markup, preview noindex, visual share outputs when build tools support them, font/image loading hints.
 - New browser/CI coverage and a Render preview isolated from production.
+
+## Opening film v2
+- Replaced the logo/fade opening with drafting-grid ignition, drawn monogram, masked typography, layered editorial montage of existing hero captures, staggered paper strips and actual hero reveal.
+- 4.45s desktop / 2.85s mobile; 250ms reduced-motion veil; any key, pointer, wheel or touch scroll dismisses; no audio, dependencies or avatar changes.
+- Added stage screenshot and video capture tests; not a claim of new visual/performance validation.

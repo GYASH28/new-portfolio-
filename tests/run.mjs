@@ -19,6 +19,7 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
    assert.equal(await page.locator('h1').count(),1,'h1 count');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
    assert.equal(errors.length,0,errors.join('; '));
+   if(path.startsWith('/project/'))assert.doesNotMatch(await page.locator('main').innerText(),/TODO\(content\)/);
    if(path==='/projects/'){
     const map=page.locator('.atlas-hub');
     const chapters=map.locator('.atlas-chapter');
@@ -95,6 +96,32 @@ const mobileChat=await browser.newPage({viewport:{width:390,height:844},reducedM
  assert(await mobileChat.locator('#fn-panel canvas').isHidden(),'reduced motion avatar not static');
  await mobileChat.screenshot({path:'docs/verification-artifacts/chatbot-390.png'});
 }catch(e){failures.push('Mobile chat: '+e.message)}await mobileChat.close();
+
+/* Editorial paths: keyboard previews, precise jumps, and the motion-free world opening. */
+const editorial=await browser.newPage({viewport:{width:1440,height:900}});
+try{
+ await editorial.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+ await editorial.goto(base+'/');
+ await editorial.locator('.field-contents a[href="#selected"]').click();
+ await editorial.waitForFunction(()=>Math.abs(document.querySelector('#selected').getBoundingClientRect().top)<3);
+ await editorial.goto(base+'/projects/#archive');
+ await editorial.locator('.index-row[data-project="circuitforge"]').focus();
+ await editorial.locator('.archive-proof[data-project="circuitforge"]').waitFor();
+ await editorial.locator('#archive-search').fill('Lernio PostgreSQL');
+ assert.equal(await editorial.locator('.index-row').count(),1,'archive search must include project technologies');
+ await editorial.locator('#archive-search').fill('no-match-4c2c');
+ await editorial.locator('[data-reset]').click();
+ assert.equal(await editorial.locator('.index-row').count(),projects.length);
+ await editorial.goto(base+'/contact/');
+ await editorial.locator('.end-return').click();
+ await editorial.waitForFunction(()=>scrollY<3);
+ assert.equal(new URL(editorial.url()).pathname,'/contact/','return to top should stay on the current page');
+ await editorial.emulateMedia({reducedMotion:'reduce'});
+ await editorial.goto(base+'/world/education/');
+ const title=await editorial.locator('.sp-stage-top h1').boundingBox();
+ const scene=await editorial.locator('.atlas-world-set').boundingBox();
+ assert(title&&scene&&title.y<scene.y,'reduced-motion world title must precede the exhibit');
+}catch(e){failures.push('Editorial paths: '+e.message)}finally{await editorial.close()}
 
 /* Cinematic opening: real timeline samples, video and session/skip contracts. */
 for(const width of [390,1440]){

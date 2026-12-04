@@ -5,7 +5,7 @@
 .atlas-grid{position:absolute;z-index:-1;inset:-10%;pointer-events:none;background-image:linear-gradient(#5c68471c 1px,transparent 1px),linear-gradient(90deg,#5c68471c 1px,transparent 1px);background-size:clamp(36px,4.3vw,76px) clamp(36px,4.3vw,76px);mask-image:radial-gradient(ellipse at 64% 48%,#000 10%,transparent 77%);transform:translate3d(calc(var(--atlas-x)*-14px),calc(var(--atlas-y)*-14px),0) rotate(-9deg)}
 .atlas-heading{position:relative;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:3;min-width:0;padding-bottom:3vh}
 .atlas-kicker{font:10px/1.4 var(--mono,monospace);letter-spacing:.15em;color:#5f6454;margin-bottom:clamp(14px,3vh,32px)}
-.atlas-heading h1{font:800 clamp(42px,4.45vw,88px)/.97 var(--news,Georgia,serif);letter-spacing:-.048em;margin:0;overflow-wrap:normal;max-width:100%;color:var(--map-ink);text-wrap:balance}
+.atlas-heading h1{font:700 clamp(42px,4.45vw,88px)/.97 Georgia,serif;letter-spacing:-.048em;margin:0;overflow-wrap:normal;max-width:100%;color:var(--map-ink);text-wrap:balance}
 .atlas-heading h1 em{font:italic .95em/1.08 var(--news,Georgia,serif);font-weight:400;color:var(--map-accent);display:inline-block;margin-top:.08em;letter-spacing:-.04em}
 .atlas-heading p{font:clamp(15px,1.15vw,20px)/1.55 var(--body,Arial,sans-serif);max-width:24ch;margin:clamp(18px,3vh,36px) 0 0;padding-left:14px;border-left:2px solid #ad7333;color:#465246}
 .atlas-all{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;color:inherit;text-decoration:none;font:600 14px/1.2 var(--body,Arial,sans-serif);min-height:48px;border-bottom:1px solid var(--map-rule);margin-top:clamp(28px,7vh,76px);transition:border-color .24s ease}
@@ -22,7 +22,7 @@
 .atlas-rear{transform:translate(calc(var(--atlas-x)*4px),calc(var(--atlas-y)*3px))}.atlas-device{transform:translate(calc(var(--atlas-x)*10px),calc(var(--atlas-y)*7px))}.atlas-front{transform:translate(calc(var(--atlas-x)*16px),calc(var(--atlas-y)*10px))}
 .atlas-cast-shadow{transition:opacity .48s ease;opacity:.92}
 .atlas-label{position:relative;display:flex;align-items:center;gap:clamp(7px,1vw,14px);width:fit-content;max-width:96%;min-height:52px;flex:0 0 auto;margin-top:-4px;padding:8px clamp(9px,1vw,15px);border:1px solid var(--metal);border-radius:6px;background:linear-gradient(155deg,#274642,var(--plate));color:#fff1d7;box-shadow:0 4px 0 #172e2c28,0 9px 18px #302c2321;text-align:left;z-index:2;transform:translateY(0);transition:transform .48s cubic-bezier(.16,1,.3,1),background .24s ease}
-.atlas-label>div{display:grid;gap:3px;min-width:0}.atlas-label strong{display:block;font:600 clamp(17px,1.55vw,30px)/1.08 var(--news,Georgia,serif);letter-spacing:-.025em;white-space:nowrap}.atlas-label small{font:10px/1.2 var(--body,Arial,sans-serif);color:#f0e7d5;opacity:.84;white-space:normal}
+.atlas-label>div{display:grid;gap:3px;min-width:0}.atlas-label strong{display:block;font:600 clamp(17px,1.55vw,30px)/1.08 Georgia,serif;letter-spacing:-.025em;white-space:nowrap}.atlas-label small{font:10px/1.2 var(--body,Arial,sans-serif);color:#f0e7d5;opacity:.84;white-space:normal}
 .atlas-number{font:10px/1 var(--mono,monospace);color:var(--metal);align-self:center}
 .atlas-arrow{font:22px/1 var(--body,Arial,sans-serif);color:var(--metal);margin-left:2px;transition:transform .3s cubic-bezier(.16,1,.3,1)}
 .atlas-district:is(:hover,:focus-visible){z-index:5}
@@ -49,3 +49,7 @@ html[data-theme=paper] .atlas-hub{background:radial-gradient(ellipse at 76% 12%,
 @media(prefers-reduced-motion:reduce){.atlas-hub *{animation:none!important;transition:none!important}.atlas-camera,.atlas-grid,.atlas-district,.atlas-rear,.atlas-device,.atlas-front,.atlas-diorama-wrap,.atlas-label,.atlas-arrow{transform:none!important}}
 html.paused .atlas-hub *{animation-play-state:paused!important;transition:none!important}
 html.paused .atlas-camera,html.paused .atlas-grid,html.paused .atlas-district,html.paused .atlas-rear,html.paused .atlas-device,html.paused .atlas-front,html.paused .atlas-diorama-wrap,html.paused .atlas-label,html.paused .atlas-arrow{transform:none!important}
+
+/* Explicit grid tracks avoid an SVG intrinsic-size feedback loop at short desktop heights. */
+@media(min-width:901px){.atlas-district{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;justify-content:stretch}.atlas-diorama-wrap{height:100%;min-height:0}.atlas-diorama{height:100%;min-height:0;max-width:100%;object-fit:contain}}
+.atlas-hub.sheet::after{display:none}

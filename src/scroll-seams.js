@@ -1,70 +1,40 @@
-/* Field Notes: living pigment scroll narrative and independent route animation. */
+/* Field Notes: continuous color field and independent route animation. */
 (function(g){
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
  function hash(n){let x=(n|0)^0x9e3779b9;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296}
  function progress(top,y,h){return clamp((y+h-top)/Math.max(1,h))}
- // Living pigment. The geometry is local to each chapter connection, never a
- // viewport overlay. One object changes from a disc to a ribbon to a signal.
- const mix=(a,b,t)=>a+(b-a)*t, fmt=n=>Number(n.toFixed(2));
- function lightColor(color){const hex=/^#([0-9a-f]{6})$/i.exec(color);const rgb=hex?[0,2,4].map(i=>parseInt(hex[1].slice(i,i+2),16)):color.match(/\d+(?:\.\d+)?/g)?.slice(0,3).map(Number);if(!rgb||rgb.length<3)return false;return (.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>135}
- function seamProgress(top,y,h,height){return clamp((y+h*.86-top)/Math.max(1,height+h*.54))}
- function ports(index,w,origin=.72){
-  const gutter=Math.max(13,Math.min(36,w*.026));
-  return {from:index===0?clamp(origin)*w:index%2?gutter:w-gutter,to:index%2?w-gutter:gutter};
- }
- function shape(t,w,h,index,origin){
-  const {from,to}=ports(index,w,origin);
-  // Each connection has a unique rhythm, but matching ports across chapters.
-  // All centerlines stay monotonic in vertical space, with straight tangents.
-  const mode=index%3;
-  let s;
-  if(mode===1){s=ease(t)+.035*Math.sin(t*Math.PI*4)*Math.sin(t*Math.PI)**2}
-  else if(mode===2){s=ease(t);s+=Math.sin(Math.PI*t*2)*Math.sin(Math.PI*t)**2*.055}
-  else{s=ease(t)}
-  return {x:mix(from,to,clamp(s)),y:h*t};
- }
- function pathFor(points){return points.length?'M'+points.map(p=>fmt(p.x)+' '+fmt(p.y)).join('L'):''}
- function pose(p,w,h,index=0,origin=.72){
-  p=clamp(p);w=Math.max(1,w);h=Math.max(1,h);
-  const travel=ease(p),full=shape(travel,w,h,index,origin);
-  const envelope=Math.sin(Math.PI*p)**1.2;
-  const width=Math.min(w*.075,h*.16,80),core=2.1+width*envelope;
-  const extent=Math.max(.0001,travel);
-  const left=[],right=[],center=[];
-  const n=72;
-  for(let k=0;k<=n;k++){
-   const t=extent*k/n,z=shape(t,w,h,index,origin),f=shape(Math.min(1,t+.001),w,h,index,origin),g=shape(Math.max(0,t-.001),w,h,index,origin);
-   const dx=f.x-g.x,dy=f.y-g.y,l=Math.hypot(dx,dy)||1;
-   const wave=Math.sin(Math.PI*k/n)**1.65;
-   const margin=Math.max(1,Math.min(z.x,w-z.x));const thickness=Math.min(margin*.64,1.3+core*wave*(.80+.20*Math.cos(t*5.2+index*.6)));
-   left.push({x:z.x-dy/l*thickness,y:z.y+dx/l*thickness});
-   right.push({x:z.x+dy/l*thickness,y:z.y-dx/l*thickness});center.push(z);
+ // One continuous color field, behind the actual page content. All stops are
+ // deliberately light enough for a stable dark foreground (no contrast flip).
+ const palettes=['#ffffff','#efd1a0','#b9d6c7','#ebbcaa','#bcd3df','#d8cce7','#eed9b8','#f5e8d3','#f9f6ef'];
+ const alt=['#ffffff','#e7c79c','#c9dfd7','#f0c7b6','#c6dbea','#e1d3e9','#f2dfc3','#f4eadc','#fbf8f2'];
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
+ function blend(a,b,t){const A=rgb(a),B=rgb(b);return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('')}
+ function timeline(tops,h,heroHeight,origin){
+  h=Math.max(1,h);
+  const firstEnd=Math.max(h*.34,Math.min(h*.76,Math.max(0,heroHeight-h)*.90));
+  const events=[{start:h*.025,end:firstEnd,from:0,to:1,x:origin.x,y:origin.y}];
+  for(let i=1;i<tops.length;i++){
+   const prev=events.at(-1),start=Math.max(prev.end,tops[i]-h*.74),end=Math.max(start+h*.20,tops[i]+h*.10);
+   events.push({start,end,from:i,to:i+1,x:i%2?.26:.74,y:i%3===0?.31:.67});
   }
-  const ribbon=pathFor(left)+right.reverse().map(v=>'L'+fmt(v.x)+' '+fmt(v.y)).join('')+'Z';
-  // Destination pigment rises with the moving seed. Both ends always meet
-  // the adjoining chapter's true background; no gradient separator.
-  const front= h*(.90-.80*travel),amp=Math.min(h*.17,65)*(.20+.80*envelope);
-  const y1=Math.max(1,Math.min(h-1,front+Math.sin(index*1.9+.4)*amp));
-  const y2=Math.max(1,Math.min(h-1,front-Math.cos(index*1.2)*amp));
-  const colorField='M0 '+fmt(y1)+' C'+fmt(w*.30)+' '+fmt(front+amp*1.65)+' '+fmt(w*.67)+' '+fmt(front-amp*1.45)+' '+fmt(w)+' '+fmt(y2)+' V'+fmt(h)+' H0Z';
-  const pigment= 'M0 '+fmt(Math.max(0,y1-amp*.20))+' C'+fmt(w*.30)+' '+fmt(front+amp*1.27)+' '+fmt(w*.67)+' '+fmt(front-amp*1.73)+' '+fmt(w)+' '+fmt(Math.max(0,y2-amp*.20))+' L'+fmt(w)+' '+fmt(y2)+' C'+fmt(w*.67)+' '+fmt(front-amp*1.45)+' '+fmt(w*.30)+' '+fmt(front+amp*1.65)+' 0 '+fmt(y1)+'Z';
-  const nodeR=mix(Math.min(w*.035,h*.095,28),4.2,ease(p/.88));
-  const squareness=2+6*ease((p-.56)/.35),nodes=[];
-  for(let i=0;i<40;i++){const a=i/40*Math.PI*2,c=Math.cos(a),s=Math.sin(a);nodes.push({x:full.x+Math.sign(c)*Math.abs(c)**(2/squareness)*nodeR,y:Math.max(nodeR,Math.min(h-nodeR,full.y))+Math.sign(s)*Math.abs(s)**(2/squareness)*nodeR})}
-  // Small PCB branches emerge from the same stroke, rather than spawning
-  // unrelated particles. They never extend beyond this decorative seam.
-  let branches='';const terminals=[];
-  if(index>0){
-   for(let k=0;k<3;k++){
-    const at=.28+k*.19,v=shape(at,w,h,index,origin),f=ease((travel-at)/.13);
-    const dir=k%2?1:-1,run=Math.min(w*.105,108)*f,drop=Math.min(h*.10,25)*f;
-    const x= Math.max(6,Math.min(w-6,v.x+dir*run)),y=Math.min(h-6,v.y+drop);
-    branches+='M'+fmt(v.x)+' '+fmt(v.y)+' L'+fmt(mix(v.x,x,.55))+' '+fmt(y)+' H'+fmt(x);
-    terminals.push({x,y,r:3.3*f});
-   }
-  }
-  return {ribbon,center:pathFor(center),colorField,pigment,node:pathFor(nodes)+'Z',branches,terminals,x:full.x,y:full.y,energy:envelope,travel,width:core};
+  return events;
  }
+ function sample(y,w,h,events,paper=false,off=false){
+  const colors=paper?alt:palettes;
+  let e=events[0],p=0;
+  if(!e)return {base:colors[0],next:colors[0],wash:colors[0],radius:0,x:.5,y:.5,progress:0,chapter:0};
+  for(const event of events){if(y>=event.start)e=event;else break}
+  p=clamp((y-e.start)/Math.max(1,e.end-e.start));
+  const from=colors[Math.min(e.from,colors.length-1)],to=colors[Math.min(e.to,colors.length-1)];
+  const q=off?(p<.5?0:1):ease(p);
+  const x=e.x,y0=e.y,reach=Math.hypot(Math.max(x,1-x)*w,Math.max(y0,1-y0)*h);
+  // The radius starts at the actual sun center and finishes beyond all corners.
+  // A feathered edge avoids a hard circle or a separate decorative strip.
+  const radius=q===0?0:q===1?reach*1.92:reach*1.92*Math.pow(q,.88);
+  return {base:q===1?to:from,next:to,wash:blend(from,to,q),radius,x,y:y0,progress:q,chapter:e.to};
+ }
+ function luminance(hex){const r=rgb(hex).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*r[0]+.7152*r[1]+.0722*r[2]}
  // Route transition: a directional field of individual expanding/contracting ink cells.
  // At exactly 50% it is fully opaque, allowing the real router to swap behind it.
  function cell(i,x,y,cols,rows,p,reverse){
@@ -115,5 +85,5 @@
   }
   raf=requestAnimationFrame(frame);return job;
  }
- g.FieldScrollSeams=Object.freeze({progress,lightColor,seamProgress,ports,pose,cell,transition});
+ g.FieldScrollSeams=Object.freeze({progress,palettes,alt,blend,timeline,sample,luminance,cell,transition});
 })(globalThis);

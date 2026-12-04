@@ -1,30 +1,40 @@
-/* Living pigment — dedicated document-space scenes, no sticky handoff,
-   snapshot, page fade or scroll interception. Route transitions are separate. */
-html[data-route=home] main{position:relative;isolation:isolate}
-html[data-route=home] .fn-scroll-leaf{position:relative}
-html[data-route=home] .fn-scroll-shell{display:flow-root}
-html[data-route=home] .fn-living-seam{
- position:relative;height:clamp(180px,36svh,330px);isolation:isolate;
- overflow:hidden;pointer-events:none;
- background:var(--stitch-from,var(--base,#142b2c));
- --fn-pigment-energy:0;
+/* White opening / continuous chromatic field.
+   Actual page surfaces are transparent to a shared, fixed background.
+   No inserted separators, page wipes, color filters or content movement. */
+html[data-route=home] main.fn-color-story{position:relative;isolation:isolate;background:#fff;--fn-field-base:#fff;--fn-field-next:#fff;--fn-field-wash:#fff;--fn-field-radius:.01px;--fn-field-x:72%;--fn-field-y:48%;--fn-field-ink:#142b2c;--fn-field-accent:#91452e;--fn-field-rule:#142b2c42}
+html[data-route=home] .fn-page-pigment{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--fn-field-base);background-image:none}
+html[data-route=home] .fn-page-pigment[data-bloom-active]{background-image:radial-gradient(circle var(--fn-field-radius) at var(--fn-field-x) var(--fn-field-y),var(--fn-field-next) 0%,var(--fn-field-next) 56%,color-mix(in srgb,var(--fn-field-next) 82%,var(--fn-field-base)) 74%,color-mix(in srgb,var(--fn-field-next) 40%,var(--fn-field-base)) 88%,transparent 100%)}
+html[data-route=home] .fn-color-story .fn-scroll-leaf{position:relative;background:transparent}
+html[data-route=home] .fn-color-story .fn-scroll-face{
+ --base:var(--fn-field-wash);--fg:var(--fn-field-ink);--accent:var(--fn-field-accent);--rule:var(--fn-field-rule);
+ background-color:transparent;background-image:none;color:var(--fg);
+ transition:none;
 }
-.fn-living-art{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden}
-.fn-palette-next{fill:var(--stitch-to,var(--base,#142b2c))}
-.fn-palette-edge{fill:#bd633f;opacity:calc(.11 + var(--fn-pigment-energy)*.83)}
-.fn-living-shadow{fill:#091b1d;opacity:calc(.08 + var(--fn-pigment-energy)*.19);transform:translateY(5px)}
-.fn-living-ribbon{stroke:#a85e36;stroke-width:.65;stroke-linejoin:round}
-.fn-living-spine{fill:none;stroke:#f7dab0;stroke-width:1.25;opacity:calc(.22 + var(--fn-pigment-energy)*.46);stroke-linecap:round;stroke-linejoin:round}
-.fn-living-branches{fill:none;stroke:var(--stitch-ink,#eeb44c);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.84}
-.fn-living-terminals circle{fill:var(--stitch-ink,#eeb44c);stroke:var(--stitch-to,#142b2c);stroke-width:1}
-.fn-living-node{fill:#bd633f;stroke:#edbf83;stroke-width:1.1}
-.fn-living-seam::after{content:"";position:absolute;inset:0;background:url('/assets/img/grain.webp');opacity:.12;mix-blend-mode:multiply;pointer-events:none}
-.fn-signal-leaf::after{content:"";position:absolute;left:var(--fn-signal-x,20px);top:0;bottom:0;width:1px;background:var(--fn-signal-color,#eeb44c);opacity:.32;pointer-events:none;z-index:2}
-@media(max-width:760px){
- html[data-route=home] .fn-living-seam{height:clamp(126px,24svh,210px)}
- .fn-signal-leaf::after{opacity:.23}
-}
-@media(prefers-reduced-motion:reduce){.fn-living-shadow{display:none}}
-/* Preserve the existing click-navigation fallback. */
+html[data-route=home] .fn-color-story .fn-scroll-face::before{background-color:transparent}
+html[data-route=home] .fn-color-story .hero.cover{background:transparent;color:var(--fn-field-ink);--cover-paper:var(--fn-field-wash);--cover-ink:var(--fn-field-ink)}
+/* The cover paper is no longer a second opaque surface masking the color field.
+   The original portrait, sun, negative and original assets stay in place. */
+html[data-route=home] .fn-color-story .hero .cover-paper{background-color:transparent;background-image:none}
+html[data-route=home] .fn-color-story .hero .hero-top>span,html[data-route=home] .fn-color-story .hero .cover-ruler,html[data-route=home] .fn-color-story .hero .immersive-cue{color:var(--fn-field-ink)}
+html[data-route=home] .fn-color-story .hero .immersive-cue{background:transparent}
+html[data-route=home] .fn-color-story .hero .cover-orbit{color:#91452e}
+html[data-route=home] .fn-color-story .hero .cover-cta{background:#142b2c;color:#fff;border-color:#142b2c}
+html[data-route=home] .fn-color-story .hero .cover-cta:hover{color:#142b2c}
+html[data-route=home] .fn-color-story .fn-scroll-face:not(.hero) .btn{background:#142b2c;color:#fff;border-color:#142b2c}
+html[data-route=home] .fn-color-story #selected.exhibit-show{background:transparent;color:var(--fn-field-ink)}
+html[data-route=home] .fn-color-story #selected .exhibit-shot{--exhibit-ink:var(--fn-field-ink);--exhibit-bg:transparent;background:transparent;color:var(--fn-field-ink)}
+html[data-route=home] .fn-color-story #selected .exhibit-light{opacity:.12}
+html[data-route=home] .fn-color-story #selected .exhibit-shot::before{opacity:.06;background-image:linear-gradient(#142b2c44 1px,transparent 1px),linear-gradient(90deg,#142b2c44 1px,transparent 1px)}
+html[data-route=home] .fn-color-story #selected :is(.exhibit-category,.exhibit-link span){color:var(--fn-field-accent)}
+html[data-route=home] .fn-color-story #selected :is(.exhibit-copy p,.exhibit-link,.exhibit-count,.exhibit-next,.exhibit-all){color:var(--fn-field-ink);border-color:var(--fn-field-rule)}
+html[data-route=home] .fn-color-story #selected .exhibit-rail{background:linear-gradient(90deg,#91452e22,#91452e,#91452e22);box-shadow:none}
+html[data-route=home] .fn-color-story .compartment{background:#ffffff36}
+html[data-route=home] .fn-color-story .footer.end-cover{background:transparent;color:var(--fn-field-ink);--rule:var(--fn-field-rule)}
+html[data-route=home] .fn-color-story .end-cover :is(.end-title em,.end-copy>p,.end-trace){color:var(--fn-field-accent)}
+html[data-route=home] .fn-color-story .end-cover .end-name{color:var(--fn-field-ink)}
+html[data-route=home] .fn-color-story .end-cover .end-grain{opacity:.10}
+html[data-route=home] .fn-color-story .end-cover .end-email{border-color:var(--fn-field-accent)}
+html[data-route=home] .fn-color-story .end-cover .end-email:hover,html[data-route=home] .fn-color-story .end-cover .end-name span:hover{color:var(--fn-field-accent)}
+/* The existing click-navigation fallback remains separate. */
 .fn-route-particles{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;contain:strict;z-index:19}
 @media(prefers-reduced-motion:reduce){.fn-route-particles{display:none!important}}

@@ -48,3 +48,7 @@ Scope: current deployed Codex branch at 75623b4. This is a source-level audit pl
 | Open | Missing content evidence and delivery endpoint for contact. | See NEEDS_INPUT.md; retain honest mail draft fallback. |
 
 The audit is incremental. Do not interpret passing existing tests as proof that every visual anomaly has been eliminated.
+
+
+## Cleanup regression — restored design
+Owner reported lost core designs after e4e2f3d. Reverted all layout/style pruning and application refactoring to the pre-cleanup revision 75623b4, excluding only the rejected viewport distortion hooks and assets. The earlier cleanup claims are historical and superseded. No further design deletion is authorized by this restoration. Browser verification of the restored candidate remains necessary.

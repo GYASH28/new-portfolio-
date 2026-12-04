@@ -78,3 +78,7 @@ Supersedes the portrait-scoped optical camera implementation. Restored the previ
 
 ## Living-guide cleanup
 The prior optics implementation is intentionally removed. Source audit and previous successful Revamp CI run 47349669229 informed the cleanup. Removed unreachable panorama code and obsolete listeners, preserved active atlas/exhibit/guide, guarded canvas context and hero fallback, corrected focus, and pruned detached motion targets. Fresh candidate browser verification and budgets remain pending. Prior reports refer to their respective commits, not the cleanup revision.
+
+
+## Cleanup regression — restored design
+Owner reported lost core designs after e4e2f3d. Reverted all layout/style pruning and application refactoring to the pre-cleanup revision 75623b4, excluding only the rejected viewport distortion hooks and assets. The earlier cleanup claims are historical and superseded. No further design deletion is authorized by this restoration. Browser verification of the restored candidate remains necessary.

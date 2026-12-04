@@ -85,8 +85,8 @@ html:not(.paused) .about-opening-disc{animation:fn-disc-drift linear both;animat
 html:not(.paused) .compartment .part{animation:fn-tool-rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
 }
 @media(hover:hover) and (pointer:fine){
-html:not(.paused) .case-file .capture img{transition:scale .5s cubic-bezier(.16,1,.3,1)}
-html:not(.paused) .case-file:hover .capture img{scale:1.045}
+html:not(.paused) .case-file .capture img,html:not(.paused) .panorama-image img{transition:scale .5s cubic-bezier(.16,1,.3,1)}
+html:not(.paused) .case-file:hover .capture img,html:not(.paused) .panorama-slide[data-active=true]:hover .panorama-image img{scale:1.045}
 html:not(.paused) .textlink{transition:translate .3s cubic-bezier(.16,1,.3,1),color .2s}
 html:not(.paused) .textlink:hover{translate:3px -2px}
 html:not(.paused) .part{transition:scale .22s ease,background-color .2s}

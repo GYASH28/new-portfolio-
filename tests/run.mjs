@@ -71,6 +71,36 @@ const mobileChat=await browser.newPage({viewport:{width:390,height:844},reducedM
  assert(await mobileChat.locator('#fn-panel canvas').isHidden(),'reduced motion avatar not static');
  await mobileChat.screenshot({path:'docs/verification-artifacts/chatbot-390.png'});
 }catch(e){failures.push('Mobile chat: '+e.message)}await mobileChat.close();
+
+/* Cinematic opening: real timeline samples, video and session/skip contracts. */
+for(const width of [390,1440]){
+ const height=width===390?844:900;
+ const context=await browser.newContext({viewport:{width,height},recordVideo:{dir:'docs/verification-artifacts/intro-video',size:{width,height}}});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ try{
+  await page.goto(base+'/?intro=1',{waitUntil:'domcontentloaded'});
+  const intro=page.locator('[data-test-intro]');await intro.waitFor({state:'attached'});
+  assert.equal(await page.locator('.fn-contact-sheet .fn-specimen').count(),3,'editorial montage absent');
+  assert.equal(await page.locator('.fn-tear-curtain .fn-cut').count(),9,'paper tear missing');
+  const total=await intro.evaluate(el=>parseFloat(el.style.getPropertyValue('--intro-time')));
+  assert(total<=(width===390?3000:4500),'intro duration exceeds budget');
+  const start=Date.now();
+  for(const [label,fraction] of [['ignition',.20],['contact-sheet',.48],['paper-tear',.69],['hero',.90]]){
+   const remaining=start+total*fraction-Date.now();if(remaining>0)await page.waitForTimeout(remaining);
+   await page.screenshot({path:'docs/verification-artifacts/intro-'+width+'-'+label+'.png'});
+  }
+  await intro.waitFor({state:'detached',timeout:5500});assert.equal(await page.locator('html.fn-intro-playing').count(),0,'intro state retained');
+  await page.goto(base+'/');await page.waitForTimeout(450);assert.equal(await intro.count(),0,'intro replayed in same session');
+  await page.goto(base+'/?intro=1');await intro.waitFor({state:'attached'});await page.keyboard.press('Escape');await intro.waitFor({state:'detached'});
+  await page.goto(base+'/?intro=1');await intro.waitFor({state:'attached'});await page.locator('.fn-intro-skip').click();await intro.waitFor({state:'detached'});
+  assert.equal(await page.locator('main h1').count(),1,'underlying hero missing');
+  assert.equal(errors.length,0,errors.join('; '));
+ }catch(e){failures.push('Intro '+width+': '+e.message)}finally{await context.close()}
+}
+const reducedIntro=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+try{await reducedIntro.goto(base+'/?intro=1',{waitUntil:'domcontentloaded'});await reducedIntro.waitForTimeout(450);assert.equal(await reducedIntro.locator('[data-test-intro]').count(),0,'reduced intro persists');assert.equal(await reducedIntro.locator('.fn-contact-sheet').count(),0,'reduced motion showed moving montage')}catch(e){failures.push('Reduced intro: '+e.message)}finally{await reducedIntro.close()}
+
 await browser.close();
 fs.writeFileSync('docs/verification-artifacts/results.json',JSON.stringify({failures},null,2));
 if(failures.length){console.error(failures);process.exitCode=1}else console.log('Route, width, station scroll and reduced-motion checks passed');

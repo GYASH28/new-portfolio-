@@ -43,9 +43,9 @@ html[data-route=home] .hero-pin>.hero.cover{position:sticky;top:0;height:var(--h
 .hero-pin .cover .immersive-cue{left:max(var(--edge),56px);bottom:14px;opacity:1;min-height:44px;color:#142b2c}
 .hero-pin .cover .immersive-cue svg{height:28px}
 .hero-trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
-.hero-trace path,.hero-handoff-bridge path{fill:none;stroke:#ad5338;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--hero-trace-progress,0));vector-effect:non-scaling-stroke}
-.hero-handoff-bridge{position:relative;height:0;z-index:4;pointer-events:none}.hero-handoff-bridge svg{display:block;position:absolute;top:0;left:0;width:100%;overflow:visible;pointer-events:none}
-.hero-handoff-bridge+.type-band{border:0}
+.hero-trace path{fill:none;stroke:#ad5338;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--hero-trace-progress,0));vector-effect:non-scaling-stroke}
+
+
 .hero-static-links{display:none}
 @media(max-width:1000px) and (min-width:761px){.hero-pin .cover .hero-copy h1{font-size:clamp(43px,7.6vw,90px)}.hero-pin .cover .cover-project{width:48%;right:8%}}
 @media(max-width:760px){
@@ -74,12 +74,12 @@ html.paused .hero-pin,html.hero-lite .hero-pin{height:auto}
 html[data-route=home].paused .hero-pin>.hero.cover,html[data-route=home].hero-lite .hero-pin>.hero.cover{position:relative;height:auto;min-height:0;overflow:hidden;padding-bottom:80px;grid-template-rows:auto auto}
 html.paused .hero-pin .hero-body,html.hero-lite .hero-pin .hero-body{height:auto;min-height:clamp(350px,67vh,680px)}
 html.paused .hero-static-links,html.hero-lite .hero-static-links{display:grid}
-html.paused .hero-beat-rail,html.hero-lite .hero-beat-rail,html.paused .hero-trace,html.hero-lite .hero-trace,html.paused .hero-handoff-bridge,html.hero-lite .hero-handoff-bridge{display:none}
+html.paused .hero-beat-rail,html.hero-lite .hero-beat-rail,html.paused .hero-trace,html.hero-lite .hero-trace,html.paused .hero-handoff-bridge,html.hero-lite 
 .hero-static-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:9;padding:10px 0 20px}
 .hero-static-links a{display:grid;min-height:54px;align-content:center;gap:3px;padding:9px 12px;background:#f1e2c5;color:#142b2c;text-decoration:none;border:1px solid #bca984}
 .hero-static-links span{font:11px/1.3 var(--mono)}.hero-static-links strong{font:600 14px/1.3 var(--body)}
 @media(max-width:760px){html.paused .hero-pin .hero-body,html.hero-lite .hero-pin .hero-body{min-height:0;display:flex;flex-direction:column}.hero-pin .hero-static-links{grid-template-columns:1fr}.hero-pin .hero-static-links a{min-height:48px}html.paused .hero-pin .portrait-stage,html.hero-lite .hero-pin .portrait-stage{height:clamp(240px,70vw,450px)}html[data-route=home].paused .hero-pin>.hero.cover,html[data-route=home].hero-lite .hero-pin>.hero.cover{padding-bottom:120px}}
-@media(prefers-reduced-motion:reduce){.hero-pin{height:auto}html[data-route=home] .hero-pin>.hero.cover{position:relative;height:auto;min-height:0;overflow:hidden;grid-template-rows:auto auto;padding-bottom:110px}.hero-pin .hero-body{min-height:clamp(350px,67vh,680px)}.hero-static-links{display:grid}.hero-beat-rail,.hero-trace,.hero-handoff-bridge{display:none}.hero-pin *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.hero-pin{height:auto}html[data-route=home] .hero-pin>.hero.cover{position:relative;height:auto;min-height:0;overflow:hidden;grid-template-rows:auto auto;padding-bottom:110px}.hero-pin .hero-body{min-height:clamp(350px,67vh,680px)}.hero-static-links{display:grid}.hero-beat-rail,.hero-trace,.hero-pin *{animation:none!important;transition:none!important}}
 
 .hero-beat-detail{display:none}
 @media(max-width:760px){html[data-route=home] .hero-pin>.hero.cover{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}.hero-beat-rail{display:grid;grid-template-columns:auto minmax(20px,1fr) auto;row-gap:4px;bottom:calc(100px + env(safe-area-inset-bottom,0px));min-height:38px}.hero-beat-detail{display:block;grid-column:1/-1;font:11px/1.25 var(--body);letter-spacing:0;white-space:normal;min-height:1.25em;color:#f7ead1}}

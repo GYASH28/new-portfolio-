@@ -41,3 +41,9 @@
 
 ## Hero scroll integration on Codex branch
 Ported reversible hero timeline and corrected plural scene/image selectors onto companion/living-guide. Preserved Codex's world art, guide, editorial navigation and Selected Work-first sequence. Browser evidence pending.
+
+## Living-guide cleanup
+- Remove all fisheye runtime assets and related tests; restore normal scrolling.
+- Remove unreachable panorama carousel and associated selectors/listeners; preserve current worlds and exhibition.
+- Harden hero fallback, canvas context checks, anchor focus and motion target lifecycle.
+- Refresh active branch/deployment documentation and audit findings.

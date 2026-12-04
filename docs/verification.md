@@ -75,3 +75,6 @@ Native sticky desktop (300svh total; 200svh travel) and mobile (195svh total; 95
 
 ## Peripheral viewport optics correction
 Supersedes the portrait-scoped optical camera implementation. Restored the previous collage proportions and native sticky choreography, then attached a pointer-transparent, scroll-velocity-dependent SVG backdrop displacement overlay to the viewport outside main. The map is neutral across the central 62% of both dimensions; edge displacement is bounded and disabled on pause/reduced motion/dialogs/intro. Existing route and guide architecture untouched. An isolated Chromium grid fixture verified changed edge pixels and an unchanged central rectangle. Full deployed browser and performance tests remain pending. Unsupported backdrop SVG implementations fall back to native undistorted scrolling.
+
+## Living-guide cleanup
+The prior optics implementation is intentionally removed. Source audit and previous successful Revamp CI run 47349669229 informed the cleanup. Removed unreachable panorama code and obsolete listeners, preserved active atlas/exhibit/guide, guarded canvas context and hero fallback, corrected focus, and pruned detached motion targets. Fresh candidate browser verification and budgets remain pending. Prior reports refer to their respective commits, not the cleanup revision.

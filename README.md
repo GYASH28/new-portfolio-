@@ -1,11 +1,20 @@
-# Field Notes — Live Notebook / Immersive Cover
+# Field Notes — Live Notebook
 
-Current portfolio source. No legacy split release or patch archives. Run `bash build.sh` to build `site/`, or serve this directory locally with a static server. Render publishes `site/`. The homepage uses a full-viewport cover with a compact overlay dock, independently animated collage layers and a minimal scroll cue. Project records, hanging gallery, panorama and folders come from the Hanging Edition. Old deep URLs redirect to corresponding hash routes. The previous codebase remains in Git history.
+Active development and automatic preview deployment: `companion/living-guide`.
 
-## Source
-- index.html: document shell
-- styles.css: shared presentation
-- immersive.css: fullscreen cover and dock
-- app.js: views, routing, interactions
-- data.js: authentic project registry
-- assets/: original photographs, project captures and fonts
+- Preview: https://field-notes-living-guide.onrender.com/
+- Production: https://yash-ganesh-portfolio-new.onrender.com/ (main; promote only after approval).
+- Build: `bash build.sh && node scripts/check-prerender.cjs`. Render serves `site/`.
+- The site has native scroll, pinned narrative scenes, an editorial home, a four-world exhibition using original ray-traced artwork, 13 project records, and a local grounded portfolio guide.
+- Canonical routes are real paths; legacy hash routes and /work aliases remain compatible.
+
+## Structure
+- index.html, app.js, data.js: shell, routing, view rendering, motion, project registry.
+- styles.css, immersive.css, src/editorial.css: shared layout and editorial layers.
+- src/hero-scroll.*: scroll narrative; src/worlds.*, src/atlas.css: spatial project worlds.
+- src/guide*.mjs, src/guide.css: companion, actions, local knowledge and interaction.
+- assets/avatar/* and src/avatar.mjs: protected original avatar.
+- art/worlds, scripts/render-worlds.py: original scene authoring.
+- tests/, .github/workflows/: verification. See AUDIT.md and docs/verification.md for limitations.
+
+Do not reintroduce viewport or portrait fisheye effects. Preserve native scrolling and reduced motion. Do not remove compatibility fallbacks without proving they are unreachable. Use the active branch, not earlier cinematic or companion previews.

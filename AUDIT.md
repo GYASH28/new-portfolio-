@@ -24,3 +24,27 @@
 - Route samples: main heading count, distinct document titles, minimum control sizes, image alt attribute presence, failed responses, console errors/warnings, and horizontal overflow. Baseline/candidate reports record the actual sample rather than claiming an exhaustive audit.
 - Footer regression test: nine widths × two themes × two reduced-motion settings × three forced scroll-progress values; checks text boxes, alignment, dock containment, guide visibility and document width.
 - Global listeners, canvas lifecycle and focus remain part of cross-browser QA. No claim that automated checks prove WCAG compliance or expose every leak.
+
+
+## December 4 — living-guide cleanup audit
+
+Scope: current deployed Codex branch at 75623b4. This is a source-level audit plus review of actual CI logs from run 47349669229, not a fresh visual inspection of every viewport. The prior run passed the build, route/width/station/reduced-motion checks and companion tests. The separate quality-gate run 47349669194 was still running at audit time.
+
+| Priority | Finding | Resolution / status |
+|---|---|---|
+| High | User rejected both localized and viewport optical distortion. | Removed the viewport filter assets, references, tests and scheduler hooks. Portrait filter already removed in previous revision. Native scroll retained. |
+| High | Hero timeline initialization/frame exception could leave an empty pinned area. | Static hero fallback on error, reset progress and request layout refresh. |
+| High | Canvas context can be unavailable. | Guard canvas resize/context setup. |
+| Medium | Old panorama carousel has no call site or rendered deck; superseded by Codex atlas and selected-work exhibit. | Deleted renderer, state, update routine, seven global listeners and dedicated selectors. Kept actual exhibit, world fallback and archive. |
+| Medium | Legacy work-pin keyboard handler targets unreachable case-file children. | Removed; active exhibit's own keyboard handler remains. |
+| Medium | Dead boot timer and visibility flags never activated; unused per-frame variable. | Removed dead state. Intro module remains authoritative. |
+| Medium | Short-height static hero still performed ambient camera and canvas work. | Stop hero ambient loop in lite mode, preserve global scheduler. |
+| Medium | Route changes and archive redraw could leave stale motion target references. | Prune disconnected nodes during measurement; skip detached targets during updates. |
+| Medium | Debug layout query discarded by canonical routing. | Preserve debug alongside existing performance/slow-motion flags. |
+| Medium | Anchor links did not transfer focus consistently. | Focus destination without scroll before existing measured scroll logic; ignore modified clicks. |
+| Low | README described old hash-only routes and older gallery. | Updated current source and live preview instructions. |
+| Open | CSS cascade contains multiple historical layout layers. | Remove only confirmed dead panorama selectors; retain shared and fallback selectors until browser coverage confirms safe removal. |
+| Open | Current mobile LCP, CLS, INP, frame timing, actual visual collisions and cross-browser behavior. | Await fresh browser/quality reports; no release-ready claim. |
+| Open | Missing content evidence and delivery endpoint for contact. | See NEEDS_INPUT.md; retain honest mail draft fallback. |
+
+The audit is incremental. Do not interpret passing existing tests as proof that every visual anomaly has been eliminated.

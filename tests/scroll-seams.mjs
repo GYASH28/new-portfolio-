@@ -5,8 +5,7 @@ import vm from 'node:vm';
 const context=vm.createContext({});vm.runInContext(fs.readFileSync('src/scroll-seams.js','utf8'),context);
 const model=context.FieldScrollSeams;
 assert.equal(model.progress(2000,1100,900),0);assert.equal(model.progress(2000,1550,900),.5);assert.equal(model.progress(2000,2000,900),1);
-assert.equal(model.pose(0,1).a,0);assert(Math.abs(model.pose(1,1).a)<1e-8);
-assert(model.pose(.5,1).a>35);assert(model.pose(.5,2).b>35);
+assert.equal(model.pose(0).band,0);assert.equal(model.pose(1).band,0);assert.equal(model.pose(.5).band,188);assert.deepEqual(model.grain(100,.5,1,1440),model.grain(100,.5,1,1440));const tex=model.texture();assert.equal(tex[3],0);assert.equal(tex.at(-1),255);assert(tex.some((v,i)=>i%4===3&&v===0));
 assert.equal(model.depart(0),0);assert.equal(model.depart(1),1);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
 const base=process.env.TEST_URL||'http://127.0.0.1:4173';
@@ -27,17 +26,17 @@ for(let i=1;i<leaves.length;i++){
  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
  await page.waitForTimeout(220);
  const a=await outgoing.locator('.fn-scroll-face').evaluate(e=>e.getBoundingClientRect().toJSON());
- const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),clip:getComputedStyle(e).clipPath}));
+ const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),mask:getComputedStyle(e).maskImage}));
  assert(b.box.top>400&&b.box.top<500,'incoming not at seam midpoint');
  assert(a.bottom>=b.box.top,'outgoing and incoming separated by gap');
- assert(b.clip!=='none','no geometric seam');
+ assert(b.mask!=='none','granular reveal missing');const grain=await page.locator('.fn-seam-grains').evaluate(c=>({visible:!c.hidden,count:Number(c.dataset.particles),alpha:c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)}));assert(grain.visible&&grain.count>100&&grain.alpha,'particle field did not render');
  await page.screenshot({path:out+'/'+i+'-midpoint.png'});
  reports.push({i,y,outgoing:a,incoming:b});
 }
 await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(350);
-assert.equal(await page.locator('[data-seam-active]').count(),0,'reverse scroll left stale seam');
+assert.equal(await page.locator('[data-seam-active]').count(),0,'reverse scroll left stale seam');assert(await page.locator('.fn-seam-grains').evaluate(c=>c.hidden),'grain remains after rewind');
 await page.locator('.dock nav a[href="/projects/"]').click();
-await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-scroll-leaf').count(),0,'effect leaked to projects');
+await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-scroll-leaf').count(),0,'effect leaked to projects');assert.equal(await page.locator('.fn-seam-grains').count(),0,'particle canvas leaked to projects');
 assert.equal(errors.length,0,errors.join('; '));await page.close();
 for(const reducedMotion of ['no-preference','reduce']){
  const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion});

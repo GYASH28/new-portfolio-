@@ -13,32 +13,21 @@ function heroScrollCleanup(){
 }
 function mountHeroScroll(){
  const pin=$('.hero-pin');if(!pin)return;if(!globalThis.FieldHeroScroll){pin.classList.add('hero-fallback');return;}
- const state={pin,note:$('.cover-note',pin),rail:$('.hero-beat-name',pin),number:$('.hero-beat-number',pin),lastStep:null,lastBeat:null,lastP:-1};
+ const state={pin,lastP:-1};
  heroScrollState=state;if(new URLSearchParams(location.search).get('debug')==='layout'||(typeof launchQuery!=='undefined'&&launchQuery.get('debug')==='layout'))root.dataset.heroDebug='';
  updateHeroScroll(pin,0,motionOff());
 }
 function updateHeroScroll(pin,p,off){
  const h=heroScrollState;if(!h||h.pin!==pin)return;
- p=off?0:p;if(Math.abs(h.lastP-p)<.0001&&p!==0&&p!==1)return;if(h.lastP===p)return;h.lastP=p;
- const f=FieldHeroScroll.sample(p),shot=FieldHeroScroll.cinema(p),process=FieldHeroScroll.process(p);
- const props={'--b1':f.b1,'--b2':f.b2,'--b3':f.b3,'--b4':f.b4,'--ink-progress':f.ink,'--card-lift':f.lift,'--flip':f.flip,'--face0':f.weights[0],'--face1':f.weights[1],'--face2':f.weights[2],'--cut1':f.cuts[0],'--cut2':f.cuts[1],'--hero-trace-progress':f.trace,'--proj':f.project,'--hero-progress':p};
- for(const [name,v] of Object.entries({...props,...Object.fromEntries(Object.entries(shot).map(([key,value])=>['--shot-'+key,value]))}))pin.style.setProperty(name,v.toFixed(4));
- for(const [name,v] of Object.entries(process))pin.style.setProperty('--process-'+name,v.toFixed(4));
- if(h.lastStep!==f.step){h.lastStep=f.step;pin.dataset.step=f.step;$('.hero-beat-detail',pin).textContent=f.note;}
- if(h.lastBeat!==f.beat){h.lastBeat=f.beat;pin.dataset.beat=f.beat;const n=['idle','ideas','build','systems','handoff'].indexOf(f.beat);h.rail.textContent=['FIELD NOTES','QUESTION / SKETCH','BUILD','TEST / REFINE','HANDOFF'][n];h.number.textContent=String(n).padStart(2,'0')+' / 04';pin.style.setProperty('--beat',String(n));if(f.beat==='ideas'||f.beat==='systems')flashAt=performance.now();}
-
+ p=off?0:p;if(Math.abs(h.lastP-p)<.0001)return;h.lastP=p;
+ const f=FieldHeroScroll.sample(p);
+ pin.style.setProperty('--hero-progress',p.toFixed(4));
+ pin.style.setProperty('--portrait-settle',FieldHeroScroll.cinema(p).release.toFixed(4));
+ pin.dataset.beat=f.beat;pin.dataset.step=f.step;
 }
-function measureHeroTrace(){
- const h=heroScrollState;if(!h)return;
- const hero=$('.hero',h.pin),trace=$('.hero-trace',hero),endpoint=$('.hero-process-end',hero);
- if(!hero||!trace||!endpoint)return;
- const box=hero.getBoundingClientRect(),e=endpoint.getBoundingClientRect(),w=Math.max(1,box.width),height=Math.max(1,box.height);
- const x=clamp(e.left+e.width/2-box.left,10,w-10),y=clamp(e.top+e.height/2-box.top,0,height);
- trace.setAttribute('viewBox','0 0 '+w+' '+height);
- $('path',trace).setAttribute('d','M'+Math.round(x)+' '+Math.round(y)+' V'+Math.round(height));
-}
+function measureHeroTrace(){}
 
-function hero(){const records=heroProjects();return `<div class="hero-pin" data-scene><section class="hero blueprint cover" id="hero" data-sheet="01"><div class="cover-paper" aria-hidden="true"></div><canvas class="network" aria-hidden="true"></canvas><div class="hero-top mono"><span>FIELD NOTES / PUNE, INDIA</span><span id="clock" aria-label="Time in Pune">IST</span><span class="status"><i class="live-dot"></i><span aria-hidden="true">LIVE</span></span></div><div class="hero-body"><div class="hero-copy"><div class="cover-kicker mono"><i></i> Developer / Designer / Builder</div><h1 tabindex="-1" aria-label="I build ideas into living systems."><span class="line" style="--n:0"><span>I build ideas</span></span><span class="line" style="--n:1"><span>into <em class="living">${[...'living'].map(c=>`<b aria-hidden="true">${c}</b>`).join('')}</em></span></span><span class="line" style="--n:2"><span>systems.</span></span></h1><p class="hero-subline"><span data-phrase="brace">AI workspaces</span>, <span data-phrase="lernio-ai">learning tools</span> and <span data-phrase="circuitforge">circuits</span>. Built from curiosity, refined through iteration.</p><div class="hero-actions"><a class="btn cover-cta" href="#projects">Explore my work <span>↗</span></a><a class="textlink" href="#about">About me ↗</a></div></div><figure class="portrait-stage"><div class="cover-scene"><div class="cover-orbit" aria-hidden="true"><i></i></div><div class="cover-sun" aria-hidden="true"></div><div class="cover-negative" aria-hidden="true"><div> ${img('assets/img/portrait-ink.webp','','')}</div><span>CONTACT / 01</span></div><div class="cover-portrait-shadow" aria-hidden="true">${img('assets/img/portrait-lens.webp','','')}</div><div class="portrait-frame" aria-label="Move pointer to reveal the original photograph">${img('assets/img/portrait-lens.webp','Portrait of Yash Ganesh','class="cover-photo" fetchpriority="high"')}${img('assets/img/portrait-ink.webp','','class="cover-print" aria-hidden="true"')}${img('assets/img/portrait-lens.webp','','class="photo" aria-hidden="true"')}<div class="lens-ring" aria-hidden="true"></div></div><div class="hero-process" aria-label="My process: question, sketch, build, test" aria-hidden="true"><div class="hero-process-heading"><span class="mono">FROM IDEA TO SYSTEM</span><strong>How I work.</strong></div><ol class="hero-process-steps"><li class="hero-process-step" data-process-step="0" style="--step-index:0;--step-progress:var(--process-1,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M8 8h32v25H24l-8 7v-7H8z M21 16q0-5 6-5t6 5q0 4-6 6v3m0 4v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">01</span><strong>Question</strong><small>Find the problem</small></span></li><li class="hero-process-step" data-process-step="1" style="--step-index:1;--step-progress:var(--process-2,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M7 7h34v34H7z M13 15h22M13 22h9v13h-9zM27 22h8M27 28h8M27 34h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">02</span><strong>Sketch</strong><small>Explore a direction</small></span></li><li class="hero-process-step" data-process-step="2" style="--step-index:2;--step-progress:var(--process-3,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M16 14h16v20H16z M16 20H6V9M16 28H6v11M32 20h10V9M32 28h10v11M21 14V5M27 34v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">03</span><strong>Build</strong><small>Connect the pieces</small></span></li><li class="hero-process-step" data-process-step="3" style="--step-index:3;--step-progress:var(--process-4,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M38 15a17 17 0 1 0 2 14M38 6v9h-9M16 24l6 6 12-13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">04</span><strong>Test</strong><small>Learn and refine</small></span></li></ol><span class="hero-process-end" aria-hidden="true"></span></div><div class="cover-note" aria-hidden="true">Always in the making.</div><div class="cover-ruler mono" aria-hidden="true">FIG. 01 <i></i> PUNE / IN</div></div><figcaption class="portrait-caption sr-only">Yash Ganesh, editorial portrait</figcaption></figure></div><svg class="hero-trace" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M0 0"/></svg><div class="hero-beat-rail" aria-hidden="true"><span class="hero-beat-name">FIELD NOTES</span><span class="hero-beat-meter"><i></i></span><span class="hero-beat-number">00 / 04</span><span class="hero-beat-detail">Always in the making.</span></div><div class="hero-static-links" aria-label="Explore the projects featured in the hero">${records.map((p,i)=>`<a href="${link(p)}"><span>${['AI workspaces','Learning tools','Circuits'][i]}</span><strong>${E(p.name)} ↗</strong></a>`).join('')}</div><a class="immersive-cue" data-anchor="selected" href="#selected" aria-label="Skip introduction and go to selected work"><svg viewBox="0 0 18 36" aria-hidden="true"><path d="M9 4V32M5 28l4 4 4-4" stroke="currentColor" fill="none"/><circle cx="9" cy="5" r="3" fill="currentColor"/></svg><span>SCROLL TO EXPLORE · SKIP ↓</span></a></section></div>`}
+function hero(){const records=heroProjects();return `<div class="hero-pin" data-scene><section class="hero blueprint cover" id="hero" data-sheet="01"><div class="cover-paper" aria-hidden="true"></div><canvas class="network" aria-hidden="true"></canvas><div class="hero-top mono"><span>FIELD NOTES / PUNE, INDIA</span><span id="clock" aria-label="Time in Pune">IST</span><span class="status"><i class="live-dot"></i><span aria-hidden="true">LIVE</span></span></div><div class="hero-body"><div class="hero-copy"><div class="cover-kicker mono"><i></i> Developer / Designer / Builder</div><h1 tabindex="-1" aria-label="I build ideas into living systems."><span class="line" style="--n:0"><span>I build ideas</span></span><span class="line" style="--n:1"><span>into <em class="living">${[...'living'].map(c=>`<b aria-hidden="true">${c}</b>`).join('')}</em></span></span><span class="line" style="--n:2"><span>systems.</span></span></h1><p class="hero-subline"><span data-phrase="brace">AI workspaces</span>, <span data-phrase="lernio-ai">learning tools</span> and <span data-phrase="circuitforge">circuits</span>. Built from curiosity, refined through iteration.</p><div class="hero-actions"><a class="btn cover-cta" href="#projects">Explore my work <span>↗</span></a><a class="textlink" href="#about">About me ↗</a></div></div><figure class="portrait-stage"><div class="cover-scene"><div class="cover-orbit" aria-hidden="true"><i></i></div><div class="cover-sun" aria-hidden="true"></div><div class="cover-negative" aria-hidden="true"><div> ${img('assets/img/portrait-ink.webp','','')}</div><span>CONTACT / 01</span></div><div class="cover-portrait-shadow" aria-hidden="true">${img('assets/img/portrait-lens.webp','','')}</div><div class="portrait-frame" aria-label="Move pointer to reveal the original photograph">${img('assets/img/portrait-lens.webp','Portrait of Yash Ganesh','class="cover-photo" fetchpriority="high"')}${img('assets/img/portrait-ink.webp','','class="cover-print" aria-hidden="true"')}${img('assets/img/portrait-lens.webp','','class="photo" aria-hidden="true"')}<div class="lens-ring" aria-hidden="true"></div></div><div class="cover-note" aria-hidden="true">Always in the making.</div><div class="cover-ruler mono" aria-hidden="true">FIG. 01 <i></i> PUNE / IN</div></div><figcaption class="portrait-caption sr-only">Yash Ganesh, editorial portrait</figcaption></figure></div><div class="hero-static-links" aria-label="Explore the projects featured in the hero">${records.map((p,i)=>`<a href="${link(p)}"><span>${['AI workspaces','Learning tools','Circuits'][i]}</span><strong>${E(p.name)} ↗</strong></a>`).join('')}</div><a class="immersive-cue" data-anchor="selected" href="#selected" aria-label="Skip introduction and go to selected work"><svg viewBox="0 0 18 36" aria-hidden="true"><path d="M9 4V32M5 28l4 4 4-4" stroke="currentColor" fill="none"/><circle cx="9" cy="5" r="3" fill="currentColor"/></svg><span>SCROLL TO EXPLORE · SKIP ↓</span></a></section></div>`}
 const stages=[['Question','brace','What should an assistant understand?','<circle cx="32" cy="28" r="19"/><path d="M27 21q0-10 10-7t1 14l-5 4v5m0 5v2"/>'],['Sketch','merit-os','Make contribution records visible.','<path d="M5 8h54v42H5zM5 18h54M12 26h17v15H12zM35 26h17m-17 8h17m-17 8h12"/>'],['Build','circuitforge','Turn a circuit description into a builder.','<rect x="19" y="14" width="28" height="28"/><path d="M26 4v10m14-10v10M26 42v10m14-10v10M8 22h11M8 34h11M47 22h11M47 34h11"/>'],['Test','lernio-ai','Connect practice to the learner’s context.','<path d="M4 51h56M9 43l15-18 12 9 20-25m-10 0h10v10"/><circle cx="24" cy="25" r="3"/><circle cx="36" cy="34" r="3"/>']];
 function exhibitionShot(p,i){
  const im=p.images?.[0],group=p.archive?.group||'web',w=WORLDS[group];
@@ -160,7 +149,7 @@ function notFound(){return `<section class="sheet blueprint not-found"><span cla
 let coverDepth={x:0,y:0};
 let route='',motionY=null,motionRoute='',navToken=0,transition=null,filter={group:'all',view:'index',query:''},paused=false,sceneEls=[],heroEl=null,frameEl=null,canvas=null,ctx=null,rect=null,paths=[],lastDraw=0,raf=0,lastTime=0,lastY=0,velocity=0,dirty=true,pointer={x:0,y:0,active:false},lens={x:.54,y:.39},flashAt=-1,lastClock='',hoverSlug='',selectedPalette=0,bootAt=0,bootDone=false,visible=true,scrollMax=1,heroRect=null,navHeight=76,sheetRects=[],chapterRects=[],lastClockTick=0,clockFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}),preview=$('#hover-preview');
 function motionOff(){return paused||reduce.matches}function setStage(){root.classList.toggle('hero-lite',innerHeight<600||(navigator.deviceMemory!==undefined&&navigator.deviceMemory<=2));root.style.setProperty('--stage',`${Math.max(320,innerHeight-parseFloat(getComputedStyle(root).getPropertyValue('--nav')||76))}px`);dirty=true;wake()}let oldWidth=innerWidth,oldHeight=innerHeight;addEventListener('resize',()=>{if(innerWidth!==oldWidth||innerHeight!==oldHeight){oldWidth=innerWidth;oldHeight=innerHeight;setStage()}trailSize();dirty=true;wake()},{passive:true});
-function syncMotion(){if(motionOff()){cancelSwap();stopMicroAnimations()}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
+function syncMotion(){if(motionOff()){cancelSwap();stopMicroAnimations();window.FieldScrollSeams?.paint(null,false)}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
 function navActive(){let target=route.startsWith('project/')||route.startsWith('world/')?'projects':route;$$('.dock nav a').forEach(a=>{const yes=routeHref(a.getAttribute('href'))===routeHref('#'+target);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});let a=$('.dock nav a[aria-current]');if(a){$('.nav-line').style.width=a.offsetWidth+'px';$('.nav-line').style.transform=`translateX(${a.offsetLeft}px)`}}
 // Adapted from the original MIT Glass Folder Cards by Kedhareswer Naidu:
 // separate rear, hinged front, fanSlot-derived sheet positions; no React runtime.
@@ -250,7 +239,7 @@ function drawArchive(){
  if(before)archiveShift(dest,before);
  dirty=true;wake()
 }
-function cleanup(){scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
+function cleanup(){window.FieldScrollSeams?.dispose();scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
 // Keep footer clearance tied to the rendered dock and rebind the footer on SPA routes.
 const footerIntersection=new IntersectionObserver(([entry])=>{
  if(entry?.target.isConnected)root.toggleAttribute('data-footer-visible',entry.isIntersecting);
@@ -293,6 +282,7 @@ function mountScrollLeaves(){
 function measureScrollLeaves(){
  if(!scrollLeaves.length)return;
  const h=innerHeight;
+ globalThis.FieldScrollSeams?.prepare(main,innerWidth,h);
  // Read dimensions once; sticky faces may already be held during resize.
  for(const o of scrollLeaves){
   const r=o.leaf.getBoundingClientRect();
@@ -304,19 +294,21 @@ function measureScrollLeaves(){
 }
 function updateScrollLeaves(y,h,off){
  const model=globalThis.FieldScrollSeams;if(!model)return;
+ const enabled=!off&&scrollLeaves.length>1;
+ let active=null;
  for(let i=0;i<scrollLeaves.length;i++){
   const o=scrollLeaves[i],next=scrollLeaves[i+1];
-  const q=off?1:i===0?1:model.progress(o.top,y,h);
-  const out=off||!next||o.hold<=0?0:model.progress(next.top,y,h);
-  if(Math.abs(q-o.lastIn)>.001){o.lastIn=q;
-   const p=model.pose(q,o.index);
-   o.leaf.style.setProperty('--fn-seam-edge-a',p.a.toFixed(3)+'px');
-   o.leaf.style.setProperty('--fn-seam-edge-b',p.b.toFixed(3)+'px');
-   o.leaf.style.setProperty('--fn-seam-arrive',p.arrive.toFixed(4));
-   o.leaf.toggleAttribute('data-seam-active',q>0&&q<1);
+  const q=!enabled||i===0?1:model.progress(o.top,y,h);
+  const out=!enabled||!next||o.hold<=0?0:model.progress(next.top,y,h);
+  if(Math.abs(q-o.lastIn)>.001){
+   o.lastIn=q;const p=model.pose(q,o.index);
+   o.leaf.style.setProperty('--fn-seam-band',Math.round(p.band*(scrollLeaves[i-1]?.hold>0?1:.38))+'px');
+   o.leaf.toggleAttribute('data-seam-active',p.active);
   }
   if(Math.abs(out-o.lastOut)>.001){o.lastOut=out;o.leaf.style.setProperty('--fn-seam-depart',model.depart(out).toFixed(4));}
+  if(i>0&&q>.035&&q<.965&&(!active||Math.abs(q-.5)<Math.abs(active.q-.5)))active={q,index:i,top:o.top-y,paper:o.visual.matches('.paper')||root.dataset.theme==='paper',hold:scrollLeaves[i-1].hold>0};
  }
+ try{model.paint(active,enabled)}catch(err){model.dispose();}
 }
 function leafNaturalTop(el){
  const o=scrollLeaves.find(o=>o.visual===el);

@@ -1,0 +1,30 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const baseline=process.argv.includes('--baseline'),dir=baseline?'docs/baseline-hero':'docs/verification-artifacts/hero';
+fs.mkdirSync(dir,{recursive:true});
+const base=process.env.TEST_URL||'http://127.0.0.1:4173', browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
+const reports=[],failures=[];
+for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[768,1024],[430,932],[390,844],[360,740]]){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:width<=768,isMobile:width<=768,deviceScaleFactor:1});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))errors.push(m.text())});
+ try{
+ await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+ await page.goto(base+'/');await page.locator('.hero-pin').waitFor();
+ const info=await page.locator('.hero-pin').evaluate(el=>({height:el.getBoundingClientRect().height,stage:el.firstElementChild.getBoundingClientRect().height,top:el.getBoundingClientRect().top+scrollY}));
+ const travel=Math.max(0,info.height-info.stage),samples=[];
+ async function sample(y){await page.evaluate(y=>scrollTo(0,y),Math.round(y));await page.waitForTimeout(440);return page.evaluate(()=>{
+ const q=s=>document.querySelector(s),box=e=>e?e.getBoundingClientRect().toJSON():null,pin=q('.hero-pin'),card=q('.cover-project');
+ return {y:scrollY,p:Number(getComputedStyle(pin).getPropertyValue('--p')),beat:pin.dataset.beat,step:pin.dataset.step,project:card?.dataset.project,href:card?.getAttribute('href'),caption:card?.querySelector('.hero-card-name')?.textContent,note:q('.cover-note')?.textContent,opacity:Math.min(...[...document.querySelectorAll('.hero h1 .line>span')].map(e=>Number(getComputedStyle(e).opacity))),overflow:document.documentElement.scrollWidth>innerWidth+1,h1:box(q('.hero h1')),kicker:box(q('.cover-kicker')),card:box(card),cue:box(q('.immersive-cue')),noteBox:box(q('.cover-note')),launcher:box(q('#fn-launch')),viewport:{w:innerWidth,h:innerHeight}};
+ })}
+ samples.push(await sample(info.top));samples.push(await sample(info.top+Math.min(20,travel)));
+ for(let i=1;i<=40;i++){const state=await sample(info.top+travel*i/40);samples.push(state);if([4,11,20,28,38].includes(i))await page.screenshot({path:dir+'/'+width+'-'+i+'.png'});}
+ const first=samples[0],second=samples[1],projects=[...new Set(samples.map(s=>s.project))],beats=[...new Set(samples.map(s=>s.beat))],windows=[];
+ for(let i=0;i<10;i++){const a=samples[2+4*i],b=samples[Math.min(samples.length-1,5+4*i)];windows.push(a.step!==b.step||a.project!==b.project||a.beat!==b.beat)}
+ const report={width,height,travel,firstResponse:second.p!==first.p||second.step!==first.step,projects,beats,windows,opacityMin:Math.min(...samples.map(x=>x.opacity)),overflow:samples.some(s=>s.overflow),errors,samples};reports.push(report);
+ if(!baseline){assert(travel>0,'no pin travel');assert(report.firstResponse,'no response in first 20px');assert.equal(projects.length,3,'missing project');assert(beats.includes('ideas')&&beats.includes('build')&&beats.includes('systems')&&beats.includes('handoff'),'missing beat');assert(report.opacityMin>=.9,'headline fade');assert(!report.overflow,'overflow');assert(!errors.length,errors.join('; '));for(const s of samples){assert(s.h1.x>=-1&&s.h1.right<=width+1,'headline exceeds viewport');if(s.project)assert(s.href?.includes('/project/'+s.project+'/'),'link/capture mismatch')}}
+ if(!baseline){await page.locator('.immersive-cue').focus();await page.keyboard.press('Enter');await page.waitForTimeout(900);assert(await page.evaluate(()=>document.activeElement?.id==='process'||document.activeElement?.closest('#process')!==null),'skip focus not handed to story');}
+ }catch(e){failures.push(width+': '+e.message)}finally{await page.close()}
+}
+if(!baseline){for(const mode of ['reduced','paused']){const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:mode==='reduced'?'reduce':'no-preference'});try{await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));await page.goto(base+'/');if(mode==='paused')await page.locator('#motion').click();assert(await page.locator('.hero-static-links').isVisible(),'content-equivalent links missing');assert.equal(await page.locator('.hero-static-links a').count(),3);assert(await page.locator('.hero-pin').evaluate(el=>getComputedStyle(el.firstElementChild).position!=='sticky'),'pin remains in '+mode)}catch(e){failures.push(mode+': '+e.message)}finally{await page.close()}}}
+await browser.close();fs.writeFileSync(dir+'/report.json',JSON.stringify({baseline,reports,failures},null,2));console.log(JSON.stringify({baseline,viewports:reports.length,failures}));if(failures.length)process.exitCode=1;

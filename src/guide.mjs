@@ -183,10 +183,15 @@ function initialize(){
     if(request.type==='openBench')tools.showBench(feature,catalog,request.slugs||[],back);
     else tools.showDossier(feature,catalog,request.audience,[...seen],window.FieldNotesGuideSite?.email,back);
   }
+  function showLatest(){
+    const last=log.querySelector('.fn-message:last-of-type');
+    if(!last||!panel.open)return;
+    log.scrollTop+=last.getBoundingClientRect().top-log.getBoundingClientRect().top-8;
+  }
   function render(item){
     log.append(makeCard(item,{email:window.FieldNotesGuideSite?.email,run:action.request,gesture:pulse}));
     while(log.children.length>26)log.firstElementChild.remove();
-    log.scrollTop=log.scrollHeight;
+    showLatest();
   }
   function addMessage(item){
     transcript.push(item);
@@ -248,7 +253,7 @@ function initialize(){
     document.documentElement.classList.add('fn-interview-open');
     launch.setAttribute('aria-expanded','true');host.classList.add('fn-open');
     mini.close();portrait.open();initializeExpressions();pulse('greeting',false);
-    refresh(true);log.scrollTop=log.scrollHeight;
+    refresh(true);showLatest();
     (fine.matches?input:$('#fn-close')).focus({preventScroll:true});
     if(canMove()){
       panelAnimation?.cancel();

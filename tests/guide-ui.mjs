@@ -166,6 +166,11 @@ try {
         .filter(([,rect])=>rect.left<bounds.left||rect.right>bounds.right).map(([selector])=>selector);
     });
     assert.deepEqual(clipped,[],'guide controls or answer card clipped after filling the transcript');
+    assert(await phone.locator('#fn-log').evaluate(log=>{
+      const latest=log.querySelector('.fn-guide:last-child h3').getBoundingClientRect();
+      const viewport=log.getBoundingClientRect();
+      return latest.top>=viewport.top-1&&latest.bottom<=viewport.bottom+1;
+    }),'new answer headline scrolled out of the phone viewport');
     if(width===390)await phone.screenshot({path:output+'/paper-phone.png'});
     await ask(phone,'Show me AI projects');
     await phone.waitForURL(base+'/world/ai/');

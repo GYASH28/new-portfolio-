@@ -278,7 +278,8 @@ html[data-theme=paper] #fn-panel { background:var(--fn-bg); }
   .fn-character-copy {justify-items:start;gap:4px;}
   #fn-recommendation {display:none;}
   .fn-character-copy>p {font-size:12px;text-align:left;}
-  .fn-answer-facts {grid-template-columns:minmax(65px,.9fr) minmax(0,2fr);gap:6px 8px;}
+  .fn-answer-facts {grid-template-columns:minmax(106px,.9fr) minmax(0,2fr);gap:6px 8px;}
+  .fn-answer-facts dt {font-size:13px;}
   .fn-footer {flex-wrap:nowrap;}
   .fn-footer>div {gap:3px;}
   #fn-privacy-state {font-size:10px;}

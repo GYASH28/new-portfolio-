@@ -62,7 +62,7 @@
   align-items: center;
   min-height: calc(100svh - var(--nav) - var(--rail-height));
   padding: clamp(24px,5.2vh,70px) var(--edge);
-  scroll-margin-top: var(--rail-height);
+  scroll-margin-top: calc(var(--rail-height) - 12px);
   border-bottom: 1px solid var(--exhibit-rule);
   color: var(--exhibit-ink);
   background: radial-gradient(ellipse at 68% 36%, var(--exhibit-light), var(--exhibit-paper) 76%);

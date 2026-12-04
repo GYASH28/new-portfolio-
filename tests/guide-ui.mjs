@@ -159,6 +159,13 @@ try {
     await phone.locator('#theme').click();
     await phone.locator('#fn-launch').click();
     await ask(phone,'How was Lernio AI built?');
+    const clipped=await panel.evaluate(el=>{
+      const bounds=el.getBoundingClientRect();
+      return ['.fn-head','#fn-close','.fn-stage','#fn-form button','.fn-message.fn-guide:last-child']
+        .map(selector=>[selector,el.querySelector(selector).getBoundingClientRect()])
+        .filter(([,rect])=>rect.left<bounds.left||rect.right>bounds.right).map(([selector])=>selector);
+    });
+    assert.deepEqual(clipped,[],'guide controls or answer card clipped after filling the transcript');
     if(width===390)await phone.screenshot({path:output+'/paper-phone.png'});
     await ask(phone,'Show me AI projects');
     await phone.waitForURL(base+'/world/ai/');

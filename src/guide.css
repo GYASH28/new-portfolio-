@@ -136,10 +136,12 @@ html.paused #fn-assistant,html.paused #fn-assistant *{animation:none!important;t
 #fn-panel {
   --fn-pad:clamp(18px,4.2vw,74px);
   background:var(--fn-bg);
+  grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto minmax(0,1fr) auto;
 }
 html[data-theme=paper] #fn-panel { background:var(--fn-bg); }
 .fn-head h2 {font-size:clamp(31px,4.1vw,66px);}
+.fn-head,.fn-head-actions,.fn-command,.fn-conversation {min-width:0;}
 .fn-stage {grid-template-columns:minmax(192px,.62fr) minmax(0,1.38fr);gap:clamp(20px,4vw,72px);}
 .fn-character {justify-content:center; gap:10px;}
 .fn-character::before {display:none;}
@@ -247,12 +249,15 @@ html[data-theme=paper] #fn-panel { background:var(--fn-bg); }
   border:1px solid #ebce9b;background:#142b2c;color:#f7edda;cursor:pointer;
 }
 .fn-scene-badge img {border-radius:50%;display:block; width:34px;}
+.atlas-stage>.fn-scene-badge {right:auto;left:0;bottom:-8px;}
+.atlas-stage:has(>.fn-scene-badge) figcaption {padding-left:52px;}
 .sp-station-info>.fn-scene-badge {right:0;bottom:100%;margin-bottom:6px;}
 .fn-scene-bubble {
   position:absolute;z-index:15;right:52px;bottom:4px;
   width:min(215px,65vw);display:grid;gap:4px;padding:9px;
   border:1px solid #f0cc8f;background:#142b2c;color:#f7edda;box-shadow:0 5px 16px #0d15154f;
 }
+.atlas-stage>.fn-scene-bubble {left:0;right:auto;bottom:42px;}
 .sp-station-info>.fn-scene-bubble {bottom:100%;}
 .fn-scene-bubble button {min-height:44px;text-align:left;background:#1b3939;color:#f7edda;border:1px solid #e4b56a90;cursor:pointer;}
 .fn-spotlight {outline:3px solid #bf792d;outline-offset:-4px;animation:fn-spotlight 1.2s ease-in-out 2;}

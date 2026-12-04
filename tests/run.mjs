@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const base=process.env.TEST_URL||'http://127.0.0.1:4173';
 const projects=vm.runInNewContext(fs.readFileSync('data.js','utf8')+'\nPROJECTS');
 const paths=['/','/projects/','/work/','/about/','/contact/',...['web','education','engineering','ai'].map(k=>'/world/'+k+'/'),...projects.flatMap(p=>['/project/'+p.slug+'/','/work/'+p.slug+'/'])];
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
 fs.mkdirSync('docs/verification-artifacts',{recursive:true});
 const failures=[];
 for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){

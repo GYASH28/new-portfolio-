@@ -1,18 +1,26 @@
-# Source audit — Field Notes
-Baseline: main b7f80ea26ffc5f75b0cb81b7d9cdd00811ccd9f9. Source findings only; browser findings pending.
+# Field Notes — cinematic upgrade audit, Phases 0–1
 
-| Severity | Finding | Evidence / repair |
+**Baseline:** pre-change development revision `7dbbfb1619a6429a669537367553a4e712f1547c` from `feat/transitions-and-case-studies`. Production `b7f80ea` is distinct and was not changed. The development baseline already has a history router and native transitions, so the prompt's full-reload diagnosis applies to the older production snapshot, not uniformly to this branch. No transition choreography was started in this checkpoint.
+
+| Severity | Finding | Phase 1 change / evidence |
 |---|---|---|
-| Critical | Route navigation reloads | app.js openRoute uses location.assign; global click interception only handles hash links. Replace with one history router. |
-| Critical | Atlas also reloads | src/worlds.js mountAtlas uses delayed location.assign; remove competing click handler. |
-| Major | Dead transition implementation | beginMosaic is never called; updateMosaic runs in tick; remove and use native transitions. |
-| Major | Fragment/history conflict | parseHash treats unknown fragments as routes and both popstate/hashchange rerender. Preserve local anchors, canonicalize legacy hashes, deduplicate events. |
-| Major | Focus and route cleanup | render only focuses h1 if already focusable; contact h1 lacks tabindex. Reset gesture and frame state; inspect atlas cleanup and guide persistence. |
-| Major | Case evidence incomplete | 6 null caseStudy records; five lack images. Keep real descriptions and explicitly identify missing evidence. |
-| Major | No meaningful initial HTML | build-routes only changes canonical; index main contains one-line noscript. Render semantic route content and metadata. |
-| Major | CI gate incomplete | Existing verification document reports unsupported runner and unmeasured budgets. Run PR CI on supported image. |
-| Major | Contact endpoint absent | Mailto only. Implement validated draft fallback; do not claim delivery until endpoint configured. |
-| Major | Palette and lightbox keyboard support incomplete | Existing palette selected class has no active-descendant; lightbox has no gallery navigation. |
-| Pending | Console, contrast, tap targets, image dimensions, overflow, screen readers, leaks, p95 frames | Require actual browser/axe/trace evidence at 360–2560px; no blanket pass asserted. |
+| Critical | Lightbox threw when treating a single DOM element as a collection in two places. | Use the collection selector for both unique gallery items and gallery buttons. Existing keyboard check exercises the gallery. |
+| Critical | Command palette's selection code threw on non-collection and lost active option. | Use the result collection, preserving arrow/Enter behavior and active descendant. |
+| Major | F1: footer italic word moved into the email; 390px forced mid-motion overlapping text boxes reproduced. | Stable text line boxes, isolated email, bounded desktop-only reveal. |
+| Major | F2: footer name clipped and split against opposite edges. | Remove clipping, keep both words left-aligned in normal flow; wrap whole words if needed. |
+| Major | F3: third link inherited the wrong indentation; some tap targets were below 48px. | Equal padding and row heights, measured at narrow widths. |
+| Major | F4: dock clearance was a guessed padding value; roaming guide could move over controls. | ResizeObserver measures dock geometry; account for safe area, avoid the dock in roam placement and suppress the closed, unfocused guide as the footer enters. An open guide remains usable; keyboard focus is not forcibly stolen if a user scrolls while focused on its launcher. |
+| Major | F5: trace and large return seal competed with mobile text and email. | Remove mobile trace, use a compact 48px return control, restrict desktop trace to the badge side. |
+| Major | F6: progress bar lived under the transparent fixed header and crossed content at y=52 on mobile. | Put progress physically inside the dock's navigation, independent of its layout mode. |
+| Major | F7: fixed header and short targets on world/case routes. | Measured document scroll clearance; 44px dock controls and world back button. Check top heading and header bounding boxes in the audit sample. |
+| Minor | F8: viewport-sized mobile footer produced dead space unrelated to safe-area clearance. | Let mobile footer follow contents and use shared spacing/clearance tokens. Desktop retains a deliberate full-screen ending. |
+| Major | World station selection could be overwritten by intermediate scroll positions before a station jump completed. | Preserve requested station during bounded smooth travel; release on completion or manual interruption. Abort pointer listeners on route teardown. |
+| Major | Axe flagged invalid semantic names, mismatched visible/accessible control labels, and low-contrast case/contact accents. | Name the hero heading rather than its emphasis fragment; align launcher and return labels; darken the relevant marks and improve the paper-theme CTA. |
+| Major | The first ambient guide update downloaded the 390KB avatar atlas on a fresh visit. | Keep the static avatar initially; later route changes and user interaction retain reactions. No edits to avatar art, manifest or clip code. |
+| Major, open | Mobile Lighthouse and motion smoothness release budgets, full WCAG review and cross-browser evidence. | Record measured results. This is not a release or Phase 2 checkpoint approval. |
+| Major, separate scope | Sparse project evidence, interface redesign, intro, SEO delivery improvements and contact transport. | See existing `NEEDS_INPUT.md` and the later phases. Contact still prepares a mail draft; no endpoint or secrets added. |
 
-No production changes authorized by this audit. No new dependency in runtime.
+## Other audit coverage
+- Route samples: main heading count, distinct document titles, minimum control sizes, image alt attribute presence, failed responses, console errors/warnings, and horizontal overflow. Baseline/candidate reports record the actual sample rather than claiming an exhaustive audit.
+- Footer regression test: nine widths × two themes × two reduced-motion settings × three forced scroll-progress values; checks text boxes, alignment, dock containment, guide visibility and document width.
+- Global listeners, canvas lifecycle and focus remain part of cross-browser QA. No claim that automated checks prove WCAG compliance or expose every leak.

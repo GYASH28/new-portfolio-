@@ -1,0 +1,109 @@
+/* Phase 1: editorial footer geometry, measured dock and clear focus targets. */
+:root {
+  --fn-header-height: var(--nav);
+  --fn-nav-height: 50px;
+  --fn-dock-offset: 0px;
+  --fn-dock-clearance: 0px;
+  --fn-footer-space: clamp(16px, 2.5vw, 36px);
+  scroll-padding-block-start: calc(var(--fn-header-height) + 12px);
+}
+.dock nav { --fn-progress-track: #eeb44c; }
+.dock nav #dock-progress {
+  position: absolute;
+  inset: auto 7px 0;
+  block-size: 2px;
+  background: var(--fn-progress-track);
+}
+.dock-tools button { min-inline-size: 44px; min-block-size: 44px; }
+.sp-back { min-inline-size: 44px; min-block-size: 44px; flex: 0 0 auto; }
+html[data-footer-visible] #fn-assistant:not(.fn-open):not(:focus-within) { visibility: hidden; }
+html[data-footer-visible] #fn-assistant:not(.fn-open):focus-within {
+  /* Preserve keyboard focus without covering footer content. */
+  transform: none;
+}
+html[data-footer-visible] #fn-assistant:not(.fn-open):focus-visible { outline: 2px solid currentColor; }
+.end-cover.footer {
+  min-block-size: 0;
+  padding-block: max(var(--fn-header-height), var(--fn-footer-space))
+    calc(var(--fn-footer-space) + var(--fn-dock-clearance));
+}
+.end-cover .end-title {
+  line-height: 1;
+  margin-block: 0 clamp(20px, 3vw, 38px);
+  padding-block-end: .09em;
+  align-items: baseline;
+}
+.end-cover .end-title em { line-height: 1; }
+html .end-cover .end-title > span,
+html .end-cover .end-title > span:nth-child(2),
+html .end-cover .end-name > span,
+html .end-cover .end-name > span:nth-child(2) {
+  translate: none;
+  rotate: none;
+  transform: none;
+  transition: none;
+}
+.end-cover .end-email { min-block-size: 44px; max-inline-size: 100%; overflow-wrap: anywhere; }
+.end-cover .end-trace { inline-size: 26%; block-size: 48%; opacity: .24; }
+.end-cover .end-links a,
+.end-cover .end-links a:not(:first-child) {
+  min-block-size: 48px;
+  padding-inline: clamp(8px, 1.1vw, 14px);
+  animation: none;
+  translate: none;
+}
+.end-cover .end-links a:focus-visible,
+.end-cover .end-email:focus-visible,
+.end-cover .end-return:focus-visible { outline: 2px solid #f7ead1; outline-offset: -3px; }
+.end-cover .end-name {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  overflow: visible;
+  line-height: 1;
+  font-size: clamp(30px, 11.8vw, 192px);
+  gap: .14em;
+  padding-block: .04em .07em;
+  margin-block: var(--fn-footer-space) calc(var(--fn-footer-space) * .65);
+}
+@media (max-width:760px) {
+  :root {
+    --fn-dock-offset: max(8px,env(safe-area-inset-bottom, 0px));
+    --fn-dock-clearance: calc(var(--fn-nav-height) + var(--fn-dock-offset));
+    scroll-padding-block-end: calc(var(--fn-dock-clearance) + 8px);
+  }
+  .dock nav .dock-tab { min-block-size: 44px; }
+  .dock nav .nav-line { display: none; }
+  html[data-route=home] .end-cover.footer { min-block-size: 0; padding-block-start: calc(var(--fn-header-height) + 10px); }
+  .end-cover.footer .end-main { grid-template-columns:minmax(0,1fr) 48px; align-items:end; }
+  .end-cover .end-return { inline-size:48px; min-block-size:48px; align-self:end; transform:none; }
+  .end-cover .end-rotor,.end-cover .end-trace { display:none; }
+  .end-cover .end-name { font-size: clamp(32px, 10.7vw, 78px); }
+  .end-cover .end-copy > p { margin-block-end: 12px; }
+  #fn-assistant:not(.fn-open) { bottom:calc(var(--fn-dock-clearance) + 10px); }
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:761px) {
+ html:not(.paused) .end-cover .end-title > span,
+ html:not(.paused) .end-cover .end-title > span:nth-child(2) {
+   translate:0 calc((1 - var(--p,1)) * 7px);
+   opacity: calc(.8 + .2 * var(--p,1));
+ }
+}
+
+/* Widen contrast in the audited light case controls, keeping the same ink/paper palette. */
+.dossier-nav a > span { color: #623412; }
+.chapter-heading .chapter-ordinal {
+  color: #6d5435;
+  opacity: 1;
+}
+html[data-theme=paper] #contact .btn {
+  color: #142b2c;
+  background: #f4cc79;
+  border-color: #573d22;
+  opacity: 1;
+}
+html[data-theme=paper] #contact .btn:hover,
+html[data-theme=paper] #contact .btn:focus-visible { background: #fff0d1; }
+@media (prefers-reduced-motion:reduce) {
+  #contact .btn { transition: none; }
+}
+html.paused #contact .btn { transition: none; }

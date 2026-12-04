@@ -110,3 +110,9 @@ html[data-theme=blueprint] #fn-panel .fn-character{background:radial-gradient(el
 @media(max-width:760px){#fn-launch{min-height:52px;max-width:60px}.fn-launch-art{width:56px;height:56px}#fn-launch img{width:56px;height:56px}#fn-panel,#fn-assistant.fn-expanded #fn-panel{position:fixed;left:8px;right:8px;bottom:calc(130px + env(safe-area-inset-bottom));width:auto;height:min(690px,calc(100dvh - 146px - env(safe-area-inset-bottom)))}#fn-assistant.fn-expanded .fn-character-art{width:94px;height:94px}#fn-assistant.fn-expanded .fn-character{min-height:100px}#fn-roam{padding:0 6px}}
 html.paused #fn-assistant,html.paused #fn-assistant *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#fn-assistant{transform:none!important;transition:none!important}}
+
+/* Keep the visible label as the accessible name, including on compact launcher layouts. */
+@media(max-width:760px) {
+ #fn-launch .fn-launch-copy { display:block;position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0; }
+}
+#fn-assistant.fn-tips-off #fn-launch .fn-launch-copy { display:block;position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0; }

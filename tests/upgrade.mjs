@@ -6,9 +6,13 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4173';
 const dir='docs/verification-artifacts';
 fs.mkdirSync(dir,{recursive:true});
 const results=[];
-for(const [name,type] of Object.entries({chromium,firefox,webkit})){
- const browser=await type.launch({headless:true});
- const page=await browser.newPage({viewport:{width:1440,height:900}});
+const engines={chromium,firefox,webkit};
+const requested=process.env.TEST_BROWSERS?.split(',')||Object.keys(engines);
+for(const name of requested){
+ const type=engines[name];assert(type,'Unknown browser '+name);
+ const executablePath=name==='chromium'?(process.env.CHROMIUM_BIN||undefined):undefined;
+ const browser=await type.launch({headless:true,executablePath});
+ const context=await browser.newContext({viewport:{width:1440,height:900}});const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))errors.push(m.type()+': '+m.text())});
  try{
  await page.goto(base+'/');await page.locator('#main h1').waitFor();await page.evaluate(()=>window.__fnIdentity=crypto.randomUUID());const identity=await page.evaluate(()=>window.__fnIdentity);

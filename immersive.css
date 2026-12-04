@@ -74,15 +74,12 @@ html:not(.paused) .method-track>span:nth-child(3){--method-lag:.32}
 html:not(.paused) .method .trace-path{stroke-dashoffset:calc(1 - var(--p,1))}
 html:not(.paused) .chapter-ordinal{translate:0 calc((1 - var(--p,1))*38px)}
 html:not(.paused) .chapter-exhibit{translate:0 calc((1 - var(--p,1))*15px)}
-html:not(.paused) .end-cover .end-title>span{translate:0 calc((1 - var(--p,1))*28px)}
-html:not(.paused) .end-cover .end-title>span:nth-child(2){translate:0 calc((1 - var(--p,1))*58px)}
-html:not(.paused) .end-name span:nth-child(2){translate:0 calc((1 - var(--p,1))*22px)}
 @supports (animation-timeline:view()){
 @keyframes fn-panel-rise{from{translate:0 28px;opacity:.75}to{translate:0 0;opacity:1}}
 @keyframes fn-photo-drift{from{translate:0 24px;scale:.98}to{translate:0 -6px;scale:1}}
 @keyframes fn-disc-drift{from{translate:-24px 22px;rotate:-12deg}to{translate:18px -16px;rotate:14deg}}
 @keyframes fn-tool-rise{from{translate:0 14px}to{translate:0 0}}
-html:not(.paused) :is(.decision-register .point,.flow-stop,.dossier-photo,.title-block>div,.experiment-copy p,.end-links>a){animation:fn-panel-rise linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+html:not(.paused) :is(.decision-register .point,.flow-stop,.dossier-photo,.title-block>div,.experiment-copy p){animation:fn-panel-rise linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
 html:not(.paused) .about-opening-art img{animation:fn-photo-drift linear both;animation-timeline:view();animation-range:entry 0% cover 75%}
 html:not(.paused) .about-opening-disc{animation:fn-disc-drift linear both;animation-timeline:view();animation-range:entry 0% cover 75%}
 html:not(.paused) .compartment .part{animation:fn-tool-rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}

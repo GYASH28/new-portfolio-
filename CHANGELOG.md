@@ -26,3 +26,9 @@
 - Replaced the logo/fade opening with drafting-grid ignition, drawn monogram, masked typography, layered editorial montage of existing hero captures, staggered paper strips and actual hero reveal.
 - 4.45s desktop / 2.85s mobile; 250ms reduced-motion veil; any key, pointer, wheel or touch scroll dismisses; no audio, dependencies or avatar changes.
 - Added stage screenshot and video capture tests; not a claim of new visual/performance validation.
+
+## Projects exhibition
+
+- Built four scrolling rooms with authored 3D models and real captures of BrayroAI, Lernio, CircuitForge and B.R.A.C.E.
+- Added an active chapter index, damped depth motion, responsive compositions and a shared artwork transition into the world routes.
+- Added poster fallbacks for reduced motion, data saving and failed layer requests. Updated browser checks for the four full-width chapters.

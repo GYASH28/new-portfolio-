@@ -223,6 +223,9 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
  const prevSlug=previous.startsWith('project/')?previous.slice(8):null;
  const nextSlug=r.startsWith('project/')?r.slice(8):null;
  const reverseCase=back&&prevSlug&&!nextSlug;
+ const exhibitImage=previous==='projects'&&r.startsWith('world/')
+  ? source?.closest('.atlas-chapter')?.querySelector('.atlas-diorama')
+  : null;
  const kind=(r==='projects'&&previous==='home'||back&&r==='home'&&previous==='projects')?'radial':
    nextSlug&&prevSlug?'wipe':nextSlug||reverseCase?'case':r==='about'||r==='contact'||back&&['about','contact'].includes(previous)?'sheet':'fade';
  const native=animate&&!motionOff()&&typeof document.startViewTransition==='function';
@@ -236,6 +239,7 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
   else if(a)document.getElementById(a)?.scrollIntoView({behavior:'instant'});
   else scrollTo(0,0);
   if(mode==='pop'&&!a)scrollTo({top:restore,behavior:'instant'});
+  if(native&&exhibitImage)shared($('.atlas-world-set .atlas-diorama',main),'fn-world-arrival');
   if(native&&source&&nextSlug)for(const [el,n] of caseHero(nextSlug))shared(el,n);
   if(native&&reverseCase)for(const [el,n] of caseSource(findCaseSource(prevSlug),prevSlug))shared(el,n);
  };
@@ -246,6 +250,7 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
  const run=()=>{
   if(token!==navToken)return;
   if(native){
+   if(exhibitImage)shared(exhibitImage,'fn-world-arrival');
    if(source&&nextSlug)for(const [el,n] of caseSource(source,nextSlug))shared(el,n);
    if(reverseCase)for(const [el,n] of caseHero(prevSlug))shared(el,n);
    try{const vt=document.startViewTransition(commit);transition=vt;

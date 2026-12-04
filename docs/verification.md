@@ -60,3 +60,9 @@ Source audit identified an uncovered interval between paper-scene opacity remova
 
 ## Practice map v3
 Replaced flat rotated project tiles with four hand-authored SVG dioramas, real project image references from data.js, shared projection/lighting, independent depth layers, damped pointer parallax, responsive layout and scene entrance links. Node-compatible source parse and pure markup render checked: 4 scenes, 4 capture URLs, 4 world routes, no duplicate SVG IDs. New Chromium assertions cover capture requests, 44px minimum labels, no label intersections, desktop fullscreen geometry and screenshots at 390/1440. Browser and visual checks are not yet measured for this revision; the earlier generated image is an art direction reference, not a screenshot of the implementation. No avatar changes, no main changes, no new runtime dependencies.
+
+## Projects exhibition
+
+The local preview renders four full-width chapters from original ray-traced WebP assets. The layered artwork was checked at 320 × 640, 390 × 844 and 1440 × 900. Chromium, Firefox and WebKit exercised chapter navigation, keyboard and touch activation, the AI world station selector, history restoration, and the reduced-motion layout at desktop and phone widths. Chromium also verified pointer settling and poster fallback with a blocked foreground image. The scroll recording measured 9.74 CSS pixels of relative movement between the two depth layers. Frame timings during screen capture are recording-dependent.
+
+The static build passed the prerender contract for all 35 route files. All four rooms use uncropped screenshot textures and share the same camera. The initial poster is about 66 KB, and the complete four-room artwork set is about 580 KB. The browser requests the passes near the viewport.

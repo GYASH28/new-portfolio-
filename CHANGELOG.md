@@ -38,3 +38,6 @@
 - Added grounded intent scoring, technology proofs, sourced answer cards, answer lenses and project comparison.
 - Added cancellable site actions, catalog-driven tours, printable visitor dossiers, contextual hints and opt-in passport storage.
 - Kept the approved avatar artwork and player. Added desktop and phone guide coverage, storage-blocked verification, and a mock expression-pack test.
+
+## Hero scroll integration on Codex branch
+Ported reversible hero timeline and corrected plural scene/image selectors onto companion/living-guide. Preserved Codex's world art, guide, editorial navigation and Selected Work-first sequence. Browser evidence pending.

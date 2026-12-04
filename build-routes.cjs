@@ -154,7 +154,8 @@ function renderPage(route) {
   } else if (route === 'about') {
     content = '<p>Working across software, interfaces and practical systems.</p><p><a href="https://github.com/GYASH28">View work on GitHub</a></p>';
   } else {
-    content = (world ? '' : '<section><h2>Explore the worlds</h2>' + worlds() + '</section>') +
+    const heroEquivalents = !route ? '<section><h2>Ideas become systems</h2><p>AI workspaces, learning tools and circuits.</p><ul>'+['brace','lernio-ai','circuitforge'].map((slug,i)=>{const p=projects.find(x=>x.slug===slug);return '<li><a href="/project/'+slug+'/">'+['AI workspaces','Learning tools','Circuits'][i]+' — '+escape(p.name)+'</a></li>'}).join('')+'</ul></section>' : '';
+    content = heroEquivalents + (world ? '' : '<section><h2>Explore the worlds</h2>' + worlds() + '</section>') +
       '<section id="archive"><h2>Project index</h2>' + projectList(world ? projects.filter(p => p.archive?.group === world) : projects) + '</section>';
   }
   const graph = { '@context': 'https://schema.org', '@graph': [person, project

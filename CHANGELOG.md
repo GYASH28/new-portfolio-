@@ -26,3 +26,7 @@
 - Replaced the logo/fade opening with drafting-grid ignition, drawn monogram, masked typography, layered editorial montage of existing hero captures, staggered paper strips and actual hero reveal.
 - 4.45s desktop / 2.85s mobile; 250ms reduced-motion veil; any key, pointer, wheel or touch scroll dismisses; no audio, dependencies or avatar changes.
 - Added stage screenshot and video capture tests; not a claim of new visual/performance validation.
+
+## Hero scroll — Ideas Become Systems
+- Reversible four-beat timeline, real project proof flips, phrase highlights, portrait ink development, stable headline, scroll-synced annotation and connecting story trace.
+- Dedicated mobile pin, reduced-motion/lite equivalents, safe-area launcher, skip link, no-JS project links and browser audit harness.

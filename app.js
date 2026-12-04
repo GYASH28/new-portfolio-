@@ -374,7 +374,7 @@ function cancelSwap(){
  navToken++;
  transition?.skipTransition?.();transition?.cancel?.();transition=null;
  for(const el of $$('[data-fn-shared]')){el.style.removeProperty('view-transition-name');delete el.dataset.fnShared}
- delete root.dataset.swap;delete root.dataset.swapDirection;
+ delete root.dataset.swap;delete root.dataset.swapDirection;delete root.dataset.routeStudy;
 }
 function shared(el,name){
  if(el?.getClientRects().length){el.style.viewTransitionName=name;el.dataset.fnShared=''}
@@ -418,9 +418,11 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
   if(mode==='pop'&&!a)scrollTo({top:restore,behavior:'instant'});
  };
  if(same||!animate||motionOff()||document.hidden||!window.FieldScrollSeams?.transition){commit();return}
- root.dataset.swap='particle';root.dataset.swapDirection=back?'back':'forward';
+ const effect=window.FieldRouteStudies?.choose(previous,r,back)||'liquid';
+ root.dataset.swap='study';root.dataset.swapDirection=back?'back':'forward';root.dataset.routeStudy=effect;
  try{
-  const job=window.FieldScrollSeams.transition(commit,{reverse:back,paper:root.dataset.theme==='paper',slow:slowmo});
+  const opts={effect,reverse:back,paper:root.dataset.theme==='paper',slow:slowmo};
+  const job=window.FieldRouteStudies?.transition(commit,opts)||window.FieldScrollSeams.transition(commit,opts);
   if(job){transition=job;job.finished.finally(()=>{if(token===navToken)cancelSwap()});return}
  }catch{}
  commit();cancelSwap();

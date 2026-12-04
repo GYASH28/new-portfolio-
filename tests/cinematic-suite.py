@@ -43,7 +43,7 @@ with sync_playwright() as pw:
  ctx=browser.new_context(viewport={'width':1440,'height':900})
  page=ctx.new_page();err=[]
  page.on('pageerror',lambda e:err.append(str(e)))
- page.add_init_script("""window.__documentMark=Math.random();window.__transitionKinds=[];new MutationObserver(()=>{const r=document.documentElement;if(r.dataset.swap==='particle')window.__transitionKinds.push([r.dataset.swap,r.dataset.swapDirection]);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-swap','data-swap-direction']});""")
+ page.add_init_script("""window.__documentMark=Math.random();window.__transitionKinds=[];new MutationObserver(()=>{const r=document.documentElement;if(r.dataset.swap==='study')window.__transitionKinds.push([r.dataset.swap,r.dataset.swapDirection]);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-swap','data-swap-direction']});""")
  records(page,lambda:page.goto(root+'/?intro=1'),"1440-intro",4570)
  expect(page.locator('[data-test-intro]')).to_have_count(0,timeout=5000)
  page.reload();expect(page.locator('.fn-intro-skip')).to_be_visible()
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
  assert page.locator('#fn-assistant').evaluate('(e,first)=>e===first',first)
  assert page.evaluate('window.__documentMark')==mark
  kinds=page.evaluate("window.__transitionKinds")
- assert ['particle','forward'] in kinds and ['particle','back'] in kinds,kinds
+ assert ['study','forward'] in kinds and ['study','back'] in kinds,kinds
  assert not err,err
  ctx.close()
  tiny=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)

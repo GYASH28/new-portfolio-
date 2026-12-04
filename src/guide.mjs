@@ -1,15 +1,39 @@
 import {NotebookAvatar} from './avatar.mjs';
 import {answer} from './guide-engine.mjs';
-import {expressionReady} from './expression-config.mjs';
 const catalog=typeof PROJECTS!=='undefined'?PROJECTS:[];
 if(catalog.length&&!document.getElementById('fn-assistant'))initialize().catch(e=>console.error('Portfolio companion:',e));
 async function initialize(){
  const host=document.createElement('aside');host.id='fn-assistant';host.setAttribute('aria-label','Portfolio guide');
- host.innerHTML='<button id="fn-launch" type="button" aria-controls="fn-panel" aria-expanded="false"><span class="fn-launch-art"><img src="/assets/avatar/badge.webp" alt="" width="48" height="48"><canvas width="192" height="192" aria-hidden="true" hidden></canvas><span class="fn-sr" id="fn-mini-state" aria-hidden="true"></span></span><span class="fn-launch-copy"><strong id="fn-companion-label">Explore with me</strong><small id="fn-companion-hint">Find something interesting</small></span><span aria-hidden="true" class="fn-launch-arrow"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></button><section id="fn-panel" aria-label="Archive guide" hidden><header class="fn-head"><div class="fn-head-title"><strong>Your companion.</strong><span class="fn-mark" id="fn-context-title">Field Notes</span></div><div class="fn-head-actions"><button id="fn-reset" type="button" aria-label="Start a new conversation" title="New conversation">↺</button><button id="fn-close" type="button" aria-label="Close guide">×</button></div></header><div class="fn-character"><button type="button" class="fn-character-art" aria-label="Interact with the companion"><img src="/assets/avatar/idle.webp" alt="" width="192" height="192"><canvas width="192" height="192" aria-hidden="true" hidden></canvas></button><div class="fn-character-copy"><span class="fn-state" id="fn-state">Ready</span><p id="fn-context-copy">Let’s explore the work.</p><button type="button" id="fn-context-action">Explore this page ↗</button></div></div><div id="fn-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div><div class="fn-suggestions" aria-label="Suggested questions"></div><form id="fn-form"><label class="fn-sr" for="fn-input">Ask about the portfolio</label><textarea id="fn-input" placeholder="Ask about a project…" maxlength="500" rows="1" required></textarea><button type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form><footer class="fn-footer"><span>Answers from the portfolio records</span><button id="fn-hints" type="button" aria-pressed="true" title="Toggle companion tips">Tips on</button></footer></section>';
+ host.innerHTML=`
+<button id="fn-launch" type="button" aria-controls="fn-panel" aria-expanded="false" aria-haspopup="dialog">
+ <span class="fn-launch-art"><img src="/assets/avatar/badge.webp" alt="" width="48" height="48"><canvas width="192" height="192" aria-hidden="true" hidden></canvas><span class="fn-sr" id="fn-mini-state" aria-hidden="true"></span></span>
+ <span class="fn-launch-copy"><strong id="fn-companion-label">Explore with me</strong><small id="fn-companion-hint">Find something interesting</small></span>
+</button>
+<dialog id="fn-panel" aria-labelledby="fn-interview-title" hidden>
+ <header class="fn-head">
+  <div class="fn-head-title"><p class="fn-mark">Field Notes / Dialogue</p><h2 id="fn-interview-title">Interview Mode</h2></div>
+  <div class="fn-head-actions"><button id="fn-reset" type="button" aria-label="Reset conversation" title="New conversation">Reset</button><button id="fn-close" type="button" aria-label="Close interview">Close <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor"/></svg></button></div>
+ </header>
+ <div class="fn-stage">
+  <div class="fn-character">
+   <div class="fn-character-art"><img src="/assets/avatar/idle.webp" alt="" width="192" height="192"><canvas width="192" height="192" aria-hidden="true" hidden></canvas></div>
+   <div class="fn-character-copy"><span class="fn-state" id="fn-state">Ready</span><span class="fn-mark" id="fn-context-title">Field Notes</span><button type="button" id="fn-context-action">Explore this page</button></div>
+  </div>
+  <section class="fn-conversation" aria-label="Conversation">
+   <div class="fn-spoken" aria-hidden="true"><span class="fn-mark">On the record</span><p id="fn-spoken-copy"></p></div>
+   <div id="fn-log" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Interview transcript"></div>
+  </section>
+ </div>
+ <div class="fn-command">
+  <div class="fn-suggestions" aria-label="Suggested questions"></div>
+  <form id="fn-form"><label class="fn-sr" for="fn-input">Ask about the portfolio</label><textarea id="fn-input" placeholder="Ask about a project…" maxlength="500" rows="1" required></textarea><button type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
+  <footer class="fn-footer"><span>Answers from the portfolio records</span><button id="fn-hints" type="button" aria-pressed="true" title="Toggle companion tips">Tips on</button></footer>
+ </div>
+</dialog>`;
  document.body.append(host);
  host.dataset.roam='true';host.dataset.gesture='idle';
  const roamToggle=document.createElement('button');roamToggle.type='button';roamToggle.id='fn-roam';roamToggle.textContent='Roam on';roamToggle.setAttribute('aria-pressed','true');host.querySelector('.fn-head-actions').prepend(roamToggle);
- const expand=document.createElement('button');expand.type='button';expand.id='fn-expand';expand.textContent='⤢';expand.setAttribute('aria-label','Expand companion');expand.setAttribute('aria-pressed','false');host.querySelector('.fn-head-actions').prepend(expand);
+ const expand=document.createElement('button');expand.type='button';expand.id='fn-expand';expand.textContent='Focus';expand.setAttribute('aria-label','Focus interview on transcript');expand.setAttribute('aria-pressed','false');host.querySelector('.fn-head-actions').prepend(expand);
  const stage=document.createElement('span');stage.className='fn-companion-trail';stage.setAttribute('aria-hidden','true');host.prepend(stage);
  let roaming=true,gestureTimer=0,roamFrame=0,positionKey='',lastMove=0,moveTimer=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,25 +56,30 @@ async function initialize(){
  }
  function scheduleRoam(force=false){clearTimeout(moveTimer);moveTimer=setTimeout(()=>{if(!roamFrame)roamFrame=requestAnimationFrame(()=>{roamFrame=0;place(force)})},force?80:300)}
  roamToggle.addEventListener('click',()=>{roaming=!roaming;host.dataset.roam=String(roaming);roamToggle.textContent=roaming?'Roam on':'Roam off';roamToggle.setAttribute('aria-pressed',String(roaming));if(!roaming)homePosition();else scheduleRoam(true)});
- expand.addEventListener('click',()=>{const on=host.classList.toggle('fn-expanded');expand.setAttribute('aria-pressed',String(on));expand.setAttribute('aria-label',on?'Compact companion':'Expand companion');gesture('proud')});
+ expand.addEventListener('click',()=>{const on=host.classList.toggle('fn-expanded');expand.setAttribute('aria-pressed',String(on));expand.textContent=on?'Stage':'Focus';expand.setAttribute('aria-label',on?'Stage view':'Focus interview on transcript');gesture('proud')});
  addEventListener('resize',()=>scheduleRoam(true),{passive:true});addEventListener('scroll',()=>scheduleRoam(),{passive:true});reduced.addEventListener('change',()=>{homePosition();scheduleRoam(true)});
  
  const $=s=>host.querySelector(s),panel=$('#fn-panel'),launch=$('#fn-launch'),input=$('#fn-input'),log=$('#fn-log'),chips=$('.fn-suggestions'),form=$('#fn-form');
- let avatar,expressions=null,mini=null,miniTimer=0;
- const art=$('.fn-character-art'),status=$('#fn-state'),launchImg=$('#fn-launch img');
- if(expressionReady){try{const pack=await import('/assets/guide-expressions/avatar.mjs');const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='/assets/guide-expressions/avatar-motion.css';document.head.append(sheet);art.setAttribute('data-guide-avatar','');art.querySelector('img').src='/assets/guide-expressions/assets/avatar-idle.webp';launchImg.src='/assets/guide-expressions/assets/avatar-badge.webp';expressions=pack.mountAvatar(art);expressions.event('closed');const miniArt=$('.fn-launch-art');miniArt.setAttribute('data-guide-avatar','');mini=pack.mountAvatar(miniArt,{look:true});mini.event('closed');}catch(e){console.warn('Expression pack unavailable',e)}}
- if(expressions){const pose=(event,label)=>{status.textContent=label;expressions.event(event)};avatar={open(){pose('opened','Ready');expressions.preload()},close(){pose('closed','Ready')},submitted(){pose('submitted','Finding the record')},received(){pose('finished','Found it')},failed(){pose('rejected','Could not read the record')},preference(){if(document.documentElement.classList.contains('paused'))expressions.pause();else expressions.resume()}}}else avatar=new NotebookAvatar({canvas:art.querySelector('canvas'),status,widget:host});
- if(!mini)mini=new NotebookAvatar({canvas:$('.fn-launch-art canvas'),status:$('#fn-mini-state'),widget:launch});
- function miniRest(){clearTimeout(miniTimer);if(expressions)mini.event('closed');else mini.close()}
- function miniReact(){if(!panel.hidden||document.hidden||document.documentElement.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;clearTimeout(miniTimer);if(expressions){mini.event('opened');mini.event('discovered')}else mini.open();miniTimer=setTimeout(miniRest,1900)}
+ let miniTimer=0, transition=[], closing=false;
+ const art=$('.fn-character-art'),status=$('#fn-state'),caption=$('#fn-spoken-copy');
+ const avatar=new NotebookAvatar({canvas:art.querySelector('canvas'),status,widget:art});
+ const mini=new NotebookAvatar({canvas:$('.fn-launch-art canvas'),status:$('#fn-mini-state'),widget:launch});
+ function miniRest(){clearTimeout(miniTimer);mini.close()}
+ function miniReact(){if(panel.open||document.hidden||!motionAllowed())return;clearTimeout(miniTimer);mini.open();miniTimer=setTimeout(miniRest,1900)}
  launch.addEventListener('pointerenter',()=>{miniReact();gesture('curious')});launch.addEventListener('pointerleave',()=>gesture('idle'));document.addEventListener('visibilitychange',()=>{if(document.hidden)miniRest()});
- art.addEventListener('click',()=>{gesture('delight');if(expressions)expressions.play('wink');else if(!panel.hidden){avatar.close();avatar.open()}});
-
+ function syncViewport(){
+  const viewport=window.visualViewport;
+  if(!viewport||viewport.scale!==1){panel.style.removeProperty('--fn-visible-height');panel.style.removeProperty('--fn-visible-top');return}
+  panel.style.setProperty('--fn-visible-height',viewport.height+'px');
+  panel.style.setProperty('--fn-visible-top',viewport.offsetTop+'px');
+ }
+ window.visualViewport?.addEventListener('resize',()=>panel.open&&syncViewport());
+ window.visualViewport?.addEventListener('scroll',()=>panel.open&&syncViewport());
  let history=[],state={},request=0;const key='fn-guide-v2';let currentContext=null,hints=true;try{hints=sessionStorage.getItem('fn-companion-tips')!=='off'}catch{}
  try{let saved=JSON.parse(sessionStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.history)){history=saved.history.slice(-24);state={last:typeof saved.last==='string'?saved.last:null}}}catch{}
  function save(){try{sessionStorage.setItem(key,JSON.stringify({history:history.slice(-24),last:state.last}))}catch{}}
- function safeUrl(h){try{let u=new URL(h,location.origin);return u.origin===location.origin||u.protocol==='https:'?u.href:null}catch{return null}}
- function renderMessage(item){const row=document.createElement('article');row.className='fn-message '+(item.user?'fn-user':'fn-guide');const label=document.createElement('span');label.className='fn-message-label';label.textContent=item.user?'YOU':'FIELD NOTES';row.append(label);const text=document.createElement('p');text.textContent=item.text;row.append(text);if(Array.isArray(item.links)&&item.links.length){const list=document.createElement('div');list.className='fn-links';for(const l of item.links){const url=safeUrl(l.href);if(!url)continue;const a=document.createElement('a');a.href=url;a.className='fn-result';if(new URL(url).origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer'}const p=catalog.find(p=>p.slug===l.project);if(p?.images?.[0]?.src){const im=document.createElement('img');im.src='/'+p.images[0].src.replace(/^\//,'');im.alt='';im.loading='lazy';a.append(im)}const copy=document.createElement('span');const title=document.createElement('strong');title.textContent=l.label;copy.append(title);if(p){let note=document.createElement('small');note.textContent=p.category;copy.append(note)}a.append(copy);const arrow=document.createElement('i');arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';a.append(arrow);list.append(a)}row.append(list)}if(!item.user){const copy=document.createElement('button');copy.type='button';copy.className='fn-copy';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(item.text);copy.textContent='Copied';expressions?.event('copied')}catch{copy.textContent='Copy unavailable'}});row.append(copy)}log.append(row);while(log.children.length>26)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
+ function safeUrl(h){try{let u=new URL(h,location.origin);return (u.protocol==='http:'||u.protocol==='https:')&&(u.origin===location.origin||u.protocol==='https:')?u.href:null}catch{return null}}
+ function renderMessage(item){if(!item.user)caption.textContent=item.compare?item.links.map(l=>l.label).join(' versus '):String(item.text).split(/\n+/,1)[0].slice(0,210);const row=document.createElement('article');row.className='fn-message '+(item.user?'fn-user':'fn-guide');const label=document.createElement('span');label.className='fn-message-label';label.textContent=item.user?'YOU':'FIELD NOTES';row.append(label);const text=document.createElement('p');text.textContent=item.text;row.append(text);if(Array.isArray(item.links)&&item.links.length){const list=document.createElement('div');list.className='fn-links'+(item.compare?' fn-compare-links':'');for(const l of item.links){const url=safeUrl(l.href);if(!url)continue;const a=document.createElement('a');a.href=url;a.className='fn-result';if(new URL(url).origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer'}const p=catalog.find(p=>p.slug===l.project);if(p?.images?.[0]?.src){const im=document.createElement('img');im.src='/'+p.images[0].src.replace(/^\//,'');im.alt='';im.loading='lazy';a.append(im)}const copy=document.createElement('span');const title=document.createElement('strong');title.textContent=l.label;copy.append(title);if(p){let note=document.createElement('small');note.textContent=p.category;copy.append(note);if(item.compare){const desc=document.createElement('small');desc.textContent=p.desc||p.tagline||'';copy.append(desc)}}a.append(copy);const arrow=document.createElement('i');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';a.append(arrow);list.append(a)}row.append(list)}if(!item.user){const copy=document.createElement('button');copy.type='button';copy.className='fn-copy';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(item.text);copy.textContent='Copied';gesture('delight')}catch{copy.textContent='Copy unavailable'}});row.append(copy)}log.append(row);while(log.children.length>26)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
  function suggestions(list){chips.replaceChildren();for(const s of list.slice(0,3)){const b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',()=>submit(s));chips.append(b)}}
  function getContext(){
  const route=document.documentElement.dataset.route||'home';
@@ -64,7 +93,7 @@ async function initialize(){
  const pin=document.querySelector('.exhibit-pin'),rect=pin?.getBoundingClientRect();if(rect&&rect.top<=innerHeight*.15&&rect.bottom>=innerHeight*.8){let active=pin.querySelector('[data-exhibit-jump][aria-pressed=true]');let i=Number(active?.dataset.exhibitJump||0),name=pin.querySelector('[data-exhibit-index="'+i+'"] h3')?.textContent,p=catalog.find(x=>x.name===name);if(p)return {title:p.name,hint:'Get the story behind it',copy:'Curious about '+p.name+'? I can walk you through the record.',question:'Tell me about '+p.name,slug:p.slug};}
  return {title:'Field Notes',hint:'Explore the work together',copy:'Find a project, compare ideas, or discover a world.',question:'Explore all projects'};
  }
- function refreshContext(){const c=getContext();if(currentContext?.title===c.title&&currentContext?.hint===c.hint)return;const hadContext=currentContext!==null;currentContext=c;scheduleRoam(true);gesture('discover');$('#fn-context-title').textContent=c.title;$('#fn-context-copy').textContent=c.copy;$('#fn-context-action').textContent=c.slug?'Ask about '+c.title+' ↗':'Explore this page ↗';$('#fn-companion-label').textContent='Explore with me';$('#fn-companion-hint').textContent=c.hint;if(!panel.hidden&&expressions)expressions.event('discovered');else if(hadContext)miniReact()}
+ function refreshContext(){const c=getContext();if(currentContext?.title===c.title&&currentContext?.hint===c.hint)return;const hadContext=currentContext!==null;currentContext=c;scheduleRoam(true);gesture('discover');$('#fn-context-title').textContent=c.title;$('#fn-context-action').textContent=c.slug?'Ask about '+c.title:'Explore this page';$('#fn-companion-label').textContent='Explore with me';$('#fn-companion-hint').textContent=c.hint;if(!panel.open&&hadContext)miniReact()}
  function syncHints(){host.classList.toggle('fn-tips-off',!hints);$('#fn-hints').textContent=hints?'Tips on':'Tips off';$('#fn-hints').setAttribute('aria-pressed',String(hints));try{sessionStorage.setItem('fn-companion-tips',hints?'on':'off')}catch{}}
  let queued=false;function scheduleContext(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshContext()})}
  addEventListener('scroll',scheduleContext,{passive:true});addEventListener('pageshow',scheduleContext);addEventListener('popstate',scheduleContext);const routeObserver=new MutationObserver(scheduleContext);routeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-route']});const mainNode=document.querySelector('main');if(mainNode)routeObserver.observe(mainNode,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
@@ -73,11 +102,75 @@ async function initialize(){
  refreshContext();syncHints();
  function welcome(){let project=catalog.find(p=>location.pathname.replace(/^\/|\/$/g,'')==='project/'+p.slug);return {text:project?'You’re viewing '+project.name+'. Want to know how it works, what was built, or what the record says about its status?':'Hey! I’m your guide to Field Notes. Ask me about Yash’s projects, compare two ideas, or find something relevant to what you’re looking for.',links:[],suggestions:project?['Tell me about this project','How was it built?','What is its status?']:['Explore all projects','Find work for a recruiter','Show AI projects']}}
  function reset(){history=[];state={};log.replaceChildren();let item=welcome();history.push(item);renderMessage(item);suggestions(item.suggestions);save()}
- function toggle(open){homePosition();gesture(open?'greeting':'farewell');panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));host.classList.toggle('fn-open',open);if(open){miniRest();refreshContext();avatar.open();log.scrollTop=log.scrollHeight;if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});else $('#fn-close').focus({preventScroll:true})}else{avatar.close();host.classList.remove('fn-expanded');expand.setAttribute('aria-pressed','false');launch.focus({preventScroll:true});scheduleRoam(true)}}
- function submit(q){q=String(q||'').trim().slice(0,500);if(!q){expressions?.event('empty');return}let user={text:q,user:true};history.push(user);renderMessage(user);input.value='';input.style.height='';const id=++request;avatar.submitted(id);gesture('thinking');try{let result=/^(thanks|thank you|thx)[!. ]*$/i.test(q)?{text:'You’re welcome! I’m here whenever you want to explore more.',links:[],suggestions:['Explore all projects','Contact Yash'],last:state.last}:answer(q,catalog,state,location.pathname);state.last=result.last;history.push(result);renderMessage(result);suggestions(result.suggestions||[]);save();avatar.received(id);gesture(/^(thanks|thank you|thx)/i.test(q)?'delight':'reply');if(/^(thanks|thank you|thx)[!. ]*$/i.test(q))expressions?.event('thanked')}catch{let result={text:'I couldn’t read that project record. You can still browse the complete archive.',links:[{label:'All projects',href:'/projects/'}]};history.push(result);renderMessage(result);save();avatar.failed(id);gesture('puzzled')}}
+ function stopTransition(){transition.forEach(a=>a.cancel());transition=[]}
+ function origin(rect){const d=panel.getBoundingClientRect();return [rect.left+rect.width/2-d.left,rect.top+rect.height/2-d.top]}
+ function toggle(open,options={}){
+  if(open){
+   if(panel.open)return true;
+   const trigger=$('.fn-launch-art').getBoundingClientRect();stopTransition();closing=false;homePosition();gesture('stage');panel.hidden=false;
+   if(typeof panel.showModal!=='function'){panel.hidden=true;return false}
+   panel.showModal();document.documentElement.classList.add('fn-interview-open');launch.setAttribute('aria-expanded','true');host.classList.add('fn-open');
+   syncViewport();miniRest();refreshContext();avatar.open();log.scrollTop=log.scrollHeight;
+   (matchMedia('(pointer:fine)').matches?input:$('#fn-close')).focus({preventScroll:true});
+   if(motionAllowed()&&typeof panel.animate==='function'){
+    const [x,y]=origin(trigger),r=art.getBoundingClientRect(),sx=trigger.width/Math.max(r.width,1),dx=(trigger.left+trigger.width/2)-(r.left+r.width/2),dy=(trigger.top+trigger.height/2)-(r.top+r.height/2);
+    transition.push(panel.animate([{clipPath:`circle(34px at ${x}px ${y}px)`,opacity:.55},{clipPath:`circle(150vmax at ${x}px ${y}px)`,opacity:1}],{duration:470,easing:'cubic-bezier(.16,.75,.22,1)'}));
+    transition.push(art.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`,opacity:.8},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:500,easing:'cubic-bezier(.16,.75,.22,1)'}));
+   }
+   return true;
+  }
+  if(!panel.open||closing&&!options.immediate)return;
+  closing=true;stopTransition();
+  const finish=()=>{if(!closing)return;closing=false;stopTransition();avatar.close();panel.close();panel.hidden=true;launch.setAttribute('aria-expanded','false');host.classList.remove('fn-open','fn-expanded');document.documentElement.classList.remove('fn-interview-open');expand.setAttribute('aria-pressed','false');expand.textContent='Focus';expand.setAttribute('aria-label','Focus interview on transcript');if(options.restore!==false){const target=launch.getClientRects().length&&getComputedStyle(host).visibility!=='hidden'?launch:document.querySelector('main');target?.focus({preventScroll:true})}scheduleRoam(true)};
+  if(motionAllowed()&&!options.immediate&&typeof panel.animate==='function'){
+   const [x,y]=origin($('.fn-launch-art').getBoundingClientRect());
+   const a=panel.animate([{clipPath:`circle(150vmax at ${x}px ${y}px)`,opacity:1},{clipPath:`circle(32px at ${x}px ${y}px)`,opacity:.4}],{duration:230,easing:'ease-in'});transition.push(a);a.finished.then(finish,()=>{});
+  }else finish();
+ }
+ let actionTimer=0,recallIndex=-1,recallDraft='';
+ function seeRecord(q,result){
+  const explicit=/^\s*(?:open|take me to|go to)\b/i.test(q);
+  const world=/^\s*(?:show me|take me to|open)\s+.*\b(?:work|world|projects?)\b/i.test(q);
+  if(result.compare||(!explicit&&!world))return;
+  const l=result.links?.find(item=>world?/^\/world\//.test(item.href):item.project&&/^\/project\//.test(item.href));
+  if(!l||!safeUrl(l.href))return;
+  const a=[...log.lastElementChild?.querySelectorAll('a.fn-result')||[]].find(el=>el.href===safeUrl(l.href));
+  if(a)actionTimer=setTimeout(()=>{if(panel.open&&!closing)a.click()},motionAllowed()?740:0);
+ }
+ function submit(q){
+  clearTimeout(actionTimer);q=String(q||'').trim().slice(0,500);if(!q)return;
+  const user={text:q,user:true};history.push(user);renderMessage(user);input.value='';input.style.height='';recallIndex=-1;const id=++request;avatar.submitted(id);gesture('thinking');
+  try{
+   const result=/^(thanks|thank you|thx)[!. ]*$/i.test(q)?{text:'You’re welcome! I’m here whenever you want to explore more.',links:[],suggestions:['Explore all projects','Contact Yash'],last:state.last}:answer(q,catalog,state,location.pathname);
+   result.compare=/\b(compare|versus|vs|difference)\b/i.test(q)&&result.links?.length===2&&result.links.every(l=>l.project);
+   if(/^\s*(?:open|take me to|go to)\b/i.test(q)&&result.links?.[0]?.project){const p=catalog.find(p=>p.slug===result.links[0].project);if(p)result.text=p.name+' — '+(p.tagline||p.desc||'Project record');}
+   state.last=result.last;history.push(result);renderMessage(result);suggestions(result.suggestions||[]);save();avatar.received(id);gesture(/^(thanks|thank you|thx)/i.test(q)?'delight':'reply');seeRecord(q,result);
+  }catch{const result={text:'I couldn’t read that project record. You can still browse the complete archive.',links:[{label:'All projects',href:'/projects/'}]};history.push(result);renderMessage(result);save();avatar.failed(id);gesture('puzzled')}
+ }
  if(history.length){for(const item of history)if(typeof item.text==='string')renderMessage(item);suggestions(history.at(-1)?.suggestions||welcome().suggestions)}else reset();
- launch.addEventListener('click',()=>toggle(panel.hidden));$('#fn-close').addEventListener('click',()=>toggle(false));$('#fn-reset').addEventListener('click',()=>{reset();input.focus({preventScroll:true})});
- form.addEventListener('submit',e=>{e.preventDefault();submit(input.value)});input.addEventListener('focus',()=>expressions?.event('input'));input.addEventListener('input',()=>{expressions?.event(input.value.trim()?'input':'cleared');input.style.height='auto';input.style.height=Math.min(96,input.scrollHeight)+'px'});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}});
- host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();toggle(false)}});log.addEventListener('click',e=>{if(e.target.closest('a')&&!e.ctrlKey&&!e.metaKey)toggle(false)});
- let wasPaused=document.documentElement.classList.contains('paused');const observer=new MutationObserver(()=>{let paused=document.documentElement.classList.contains('paused');if(paused===wasPaused)return;wasPaused=paused;if(paused){miniRest();homePosition()}else scheduleRoam(true);if(!panel.hidden)avatar.preference()});observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ launch.addEventListener('click',()=>toggle(true));$('#fn-close').addEventListener('click',()=>{clearTimeout(actionTimer);toggle(false)});
+ $('#fn-reset').addEventListener('click',()=>{clearTimeout(actionTimer);reset();input.focus({preventScroll:true})});
+ form.addEventListener('submit',e=>{e.preventDefault();submit(input.value)});
+ input.addEventListener('input',()=>{clearTimeout(actionTimer);recallIndex=-1;input.style.height='auto';input.style.height=Math.min(90,input.scrollHeight)+'px'});
+ input.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopPropagation();form.requestSubmit();return}
+  if(!['ArrowUp','ArrowDown'].includes(e.key)||(input.value&&recallIndex<0))return;
+  const questions=history.filter(item=>item.user).map(item=>item.text);if(!questions.length)return;
+  if(recallIndex<0){if(e.key==='ArrowDown')return;recallIndex=questions.length;recallDraft=input.value}
+  e.preventDefault();recallIndex=Math.min(questions.length,Math.max(0,recallIndex+(e.key==='ArrowUp'?-1:1)));input.value=questions[recallIndex]??recallDraft;
+ });
+ panel.addEventListener('cancel',e=>{e.preventDefault();clearTimeout(actionTimer);toggle(false)});
+ panel.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(actionTimer);toggle(false);return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();input.focus({preventScroll:true});return}
+  if(e.key!=='Tab')return;
+  const controls=[...panel.querySelectorAll('a[href],button:not([disabled]),textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible');
+  const first=controls[0],last=controls.at(-1);if(!first)return;
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ });
+ log.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0&&new URL(a.href).origin===location.origin){clearTimeout(actionTimer);toggle(false,{immediate:true,restore:false})}});
+ addEventListener('popstate',()=>{if(panel.open){clearTimeout(actionTimer);toggle(false,{immediate:true,restore:false})}});
+ let wasPaused=document.documentElement.classList.contains('paused');const observer=new MutationObserver(()=>{let paused=document.documentElement.classList.contains('paused');if(paused===wasPaused)return;wasPaused=paused;if(paused){miniRest();homePosition();if(closing)toggle(false,{immediate:true});else stopTransition()}else scheduleRoam(true);if(!panel.hidden)avatar.preference()});observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 }

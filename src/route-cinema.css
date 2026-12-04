@@ -1,27 +1,98 @@
-/* The browser choreographs document and selected project snapshots, not a second DOM. */
-:root { --fn-debug-factor: 1; }
-html[data-swap]::view-transition-group(*) { animation-duration: calc(560ms * var(--fn-debug-factor)); }
-html[data-swap]::view-transition-old(root) { animation-duration:calc(380ms * var(--fn-debug-factor)); }
-html[data-swap]::view-transition-new(root) { animation-duration:calc(560ms * var(--fn-debug-factor)); }
-html[data-swap=case]::view-transition-new(root) { animation-name:fn-case-arrive; }
-html[data-swap=radial]::view-transition-new(root) { animation-name:fn-radial-ink; }
-html[data-swap=wipe]::view-transition-new(root) { animation-name:fn-film-forward; }
-html[data-swap=sheet]::view-transition-new(root) { animation-name:fn-paper-fold; }
-html[data-swap=radial][data-swap-direction=back]::view-transition-old(root) { animation-name:fn-radial-ink; animation-direction:reverse;z-index:3; }
-html[data-swap=radial][data-swap-direction=back]::view-transition-new(root) { animation-name:fn-case-arrive; }
-html[data-swap=wipe][data-swap-direction=back]::view-transition-new(root) { animation-name:fn-film-back; }
-html[data-swap=sheet][data-swap-direction=back]::view-transition-new(root) { animation-name:fn-paper-unfold; }
-@keyframes fn-case-arrive { from { opacity:.35; } to { opacity:1; } }
-@keyframes fn-radial-ink { from { clip-path:circle(0 at var(--swap-x,50%) var(--swap-y,50%)); } to { clip-path:circle(150vmax at var(--swap-x,50%) var(--swap-y,50%)); } }
-@keyframes fn-film-forward { from { clip-path:inset(0 0 0 100%);transform:translateX(12px); } to { clip-path:inset(0);transform:none; } }
-@keyframes fn-film-back { from { clip-path:inset(0 100% 0 0);transform:translateX(-12px); } to { clip-path:inset(0);transform:none; } }
-@keyframes fn-paper-fold { from { clip-path:polygon(0 0,0 0,0 0,0 0);opacity:.8; } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:1; } }
-@keyframes fn-paper-unfold { from { clip-path:polygon(100% 100%,100% 100%,100% 100%,100% 100%);opacity:.8; } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:1; } }
-@media (prefers-reduced-motion:reduce) {
- html[data-swap]::view-transition-group(*),html[data-swap]::view-transition-old(*),html[data-swap]::view-transition-new(*){animation-duration:0ms}
+/* Field Notes / editorial match-cut system.
+   Snapshot the actual outgoing and incoming pages. No fake loading screen.
+   Stable navigation stays above the moving compositions. */
+:root{--fn-debug-factor:1}
+html[data-swap]{
+ --fn-turn:calc(720ms * var(--fn-debug-factor));
+ --fn-match:calc(820ms * var(--fn-debug-factor));
+ --fn-cut:cubic-bezier(.76,0,.18,1);
+ --fn-settle:cubic-bezier(.22,.72,.16,1);
 }
-
-.textlink:not(.btn) { text-decoration-thickness:1px;text-underline-offset:.23em; }
-.textlink:not(.btn):is(:hover,:focus-visible) { text-decoration-thickness:2px; }
-html:not(.paused) .filterbar button:active { transform:scale(.98); }
+html[data-swap=world]{--fn-turn:calc(780ms * var(--fn-debug-factor));--fn-match:calc(880ms * var(--fn-debug-factor))}
+html[data-swap=index]{--fn-turn:calc(600ms * var(--fn-debug-factor))}
+html[data-swap]::view-transition{pointer-events:none;background:var(--base,#142b2c)}
+html[data-swap]::view-transition-group(root){animation:none;z-index:0}
+html[data-swap]::view-transition-image-pair(root){isolation:isolate}
+html[data-swap]::view-transition-old(root),html[data-swap]::view-transition-new(root){
+ mix-blend-mode:normal;opacity:1;
+ animation-duration:var(--fn-turn);
+ animation-timing-function:var(--fn-cut);
+ animation-fill-mode:both;
+ transform-origin:50% 50%;
+}
+html[data-swap]::view-transition-old(root){animation-name:fn-folio-recede;z-index:0}
+html[data-swap]::view-transition-new(root){animation-name:fn-folio-enter;z-index:1}
+html[data-swap][data-swap-direction=back]::view-transition-old(root){animation-name:fn-folio-recede-back}
+html[data-swap][data-swap-direction=back]::view-transition-new(root){animation-name:fn-folio-enter-back}
+@keyframes fn-folio-recede{
+ 0%{transform:none}100%{transform:translate3d(-4.5%,0,0) scale(.97)}
+}
+@keyframes fn-folio-recede-back{
+ 0%{transform:none}100%{transform:translate3d(4.5%,0,0) scale(.97)}
+}
+/* Angled leading edge straightens while the page settles: a physical editorial sheet. */
+@keyframes fn-folio-enter{
+ 0%{clip-path:polygon(112% 0,100% 0,100% 100%,100% 100%);transform:translate3d(7%,0,0)}
+ 58%{clip-path:polygon(31% 0,100% 0,100% 100%,22% 100%);transform:translate3d(2%,0,0)}
+ 100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}
+}
+@keyframes fn-folio-enter-back{
+ 0%{clip-path:polygon(0 0,-12% 0,0 100%,0 100%);transform:translate3d(-7%,0,0)}
+ 58%{clip-path:polygon(0 0,69% 0,78% 100%,0 100%);transform:translate3d(-2%,0,0)}
+ 100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}
+}
+/* Enter a case or a world by lifting the actual composition, not a black curtain. */
+html:is([data-swap=case],[data-swap=world])::view-transition-old(root){animation-name:fn-gallery-recede}
+html:is([data-swap=case],[data-swap=world])::view-transition-new(root){animation-name:fn-gallery-enter}
+html:is([data-swap=case],[data-swap=world])[data-swap-direction=back]::view-transition-old(root){animation-name:fn-gallery-recede-back}
+html:is([data-swap=case],[data-swap=world])[data-swap-direction=back]::view-transition-new(root){animation-name:fn-gallery-enter-back}
+@keyframes fn-gallery-recede{from{transform:none}to{transform:translateY(-5%) scale(.96)}}
+@keyframes fn-gallery-recede-back{from{transform:none}to{transform:translateY(5%) scale(.96)}}
+@keyframes fn-gallery-enter{
+ 0%{clip-path:polygon(0 112%,100% 100%,100% 100%,0 100%);transform:translateY(5%)}
+ 55%{clip-path:polygon(0 26%,100% 17%,100% 100%,0 100%);transform:translateY(1.5%)}
+ 100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}
+}
+@keyframes fn-gallery-enter-back{
+ 0%{clip-path:polygon(0 0,100% 0,100% 0,0 -12%);transform:translateY(-5%)}
+ 55%{clip-path:polygon(0 0,100% 0,100% 83%,0 74%);transform:translateY(-1.5%)}
+ 100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}
+}
+/* One shared visual plus at most one shared title. Browser interpolates real bounds. */
+html[data-swap]::view-transition-group(fn-cinema-media){
+ z-index:3;animation-duration:var(--fn-match);animation-timing-function:var(--fn-settle);
+}
+html[data-swap]::view-transition-image-pair(fn-cinema-media){isolation:isolate;overflow:hidden}
+html[data-swap]::view-transition-old(fn-cinema-media),html[data-swap]::view-transition-new(fn-cinema-media){
+ width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;
+ animation-duration:var(--fn-match);animation-timing-function:var(--fn-settle);
+}
+html[data-swap]::view-transition-old(fn-cinema-media){animation-name:fn-match-old}
+html[data-swap]::view-transition-new(fn-cinema-media){animation-name:fn-match-new}
+@keyframes fn-match-old{0%,30%{opacity:1}75%,100%{opacity:0}}
+@keyframes fn-match-new{0%,30%{opacity:0}75%,100%{opacity:1}}
+html[data-swap]::view-transition-group(fn-cinema-title){z-index:4;animation-duration:var(--fn-match);animation-timing-function:var(--fn-settle)}
+html[data-swap]::view-transition-old(fn-cinema-title),html[data-swap]::view-transition-new(fn-cinema-title){mix-blend-mode:normal;animation-duration:var(--fn-match)}
+html[data-swap]::view-transition-old(fn-cinema-title){animation-name:fn-match-old}
+html[data-swap]::view-transition-new(fn-cinema-title){animation-name:fn-match-new}
+/* Navigation and the companion are anchors, not paper to be swept away. */
+html[data-swap]:not(.paused) #fn-assistant:not(.fn-open){view-transition-name:fn-cinema-guide}
+html[data-swap]::view-transition-group(field-brand),
+html[data-swap]::view-transition-group(field-nav),
+html[data-swap]::view-transition-group(fn-cinema-guide){z-index:8;animation-duration:var(--fn-turn);animation-timing-function:var(--fn-settle)}
+html[data-swap]::view-transition-old(field-brand),html[data-swap]::view-transition-old(field-nav),html[data-swap]::view-transition-old(fn-cinema-guide){animation:none;opacity:0}
+html[data-swap]::view-transition-new(field-brand),html[data-swap]::view-transition-new(field-nav),html[data-swap]::view-transition-new(fn-cinema-guide){animation:none;opacity:1}
+html[data-swap] .route-heading{animation:none}
+@media(max-width:760px){
+ html[data-swap]{--fn-turn:calc(530ms * var(--fn-debug-factor));--fn-match:calc(630ms * var(--fn-debug-factor))}
+ html[data-swap=world]{--fn-turn:calc(580ms * var(--fn-debug-factor));--fn-match:calc(680ms * var(--fn-debug-factor))}
+ html[data-swap=index]{--fn-turn:calc(480ms * var(--fn-debug-factor))}
+}
+html.paused::view-transition-group(*),html.paused::view-transition-old(*),html.paused::view-transition-new(*){animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+.textlink:not(.btn){text-decoration-thickness:1px;text-underline-offset:.23em}
+.textlink:not(.btn):is(:hover,:focus-visible){text-decoration-thickness:2px}
+html:not(.paused) .filterbar button:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.filterbar button:active{transform:none}}

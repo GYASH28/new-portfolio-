@@ -13,7 +13,7 @@ function heroScrollCleanup(){
 }
 function mountHeroScroll(){
  const pin=$('.hero-pin');if(!pin)return;if(!globalThis.FieldHeroScroll){pin.classList.add('hero-fallback');return;}
- const state={pin,note:$('.cover-note',pin),rail:$('.hero-beat-name',pin),number:$('.hero-beat-number',pin),bridge:$('.hero-handoff-bridge'),lastStep:null,lastBeat:null,lastP:-1};
+ const state={pin,note:$('.cover-note',pin),rail:$('.hero-beat-name',pin),number:$('.hero-beat-number',pin),lastStep:null,lastBeat:null,lastP:-1};
  heroScrollState=state;if(new URLSearchParams(location.search).get('debug')==='layout'||(typeof launchQuery!=='undefined'&&launchQuery.get('debug')==='layout'))root.dataset.heroDebug='';
  updateHeroScroll(pin,0,motionOff());
 }
@@ -24,29 +24,27 @@ function updateHeroScroll(pin,p,off){
  const props={'--b1':f.b1,'--b2':f.b2,'--b3':f.b3,'--b4':f.b4,'--ink-progress':f.ink,'--card-lift':f.lift,'--flip':f.flip,'--face0':f.weights[0],'--face1':f.weights[1],'--face2':f.weights[2],'--cut1':f.cuts[0],'--cut2':f.cuts[1],'--hero-trace-progress':f.trace,'--proj':f.project,'--hero-progress':p};
  for(const [name,v] of Object.entries({...props,...Object.fromEntries(Object.entries(shot).map(([key,value])=>['--shot-'+key,value]))}))pin.style.setProperty(name,v.toFixed(4));
  for(const [name,v] of Object.entries(process))pin.style.setProperty('--process-'+name,v.toFixed(4));
- if(h.bridge)h.bridge.style.setProperty('--hero-trace-progress',f.trace.toFixed(4));
  if(h.lastStep!==f.step){h.lastStep=f.step;pin.dataset.step=f.step;$('.hero-beat-detail',pin).textContent=f.note;}
  if(h.lastBeat!==f.beat){h.lastBeat=f.beat;pin.dataset.beat=f.beat;const n=['idle','ideas','build','systems','handoff'].indexOf(f.beat);h.rail.textContent=['FIELD NOTES','QUESTION / SKETCH','BUILD','TEST / REFINE','HANDOFF'][n];h.number.textContent=String(n).padStart(2,'0')+' / 04';pin.style.setProperty('--beat',String(n));if(f.beat==='ideas'||f.beat==='systems')flashAt=performance.now();}
 
 }
 function measureHeroTrace(){
- const h=heroScrollState;if(!h)return;const hero=$('.hero',h.pin),bridge=h.bridge,map=$('.story-map>svg'),trace=$('.hero-trace',hero);if(!hero||!bridge||!map||!trace)return;
- const box=hero.getBoundingClientRect(),m=map.getBoundingClientRect();const x=clamp(m.left,14,innerWidth-14),height=Math.max(1,box.height),w=Math.max(1,box.width);
+ const h=heroScrollState;if(!h)return;
+ const hero=$('.hero',h.pin),trace=$('.hero-trace',hero),endpoint=$('.hero-process-end',hero);
+ if(!hero||!trace||!endpoint)return;
+ const box=hero.getBoundingClientRect(),e=endpoint.getBoundingClientRect(),w=Math.max(1,box.width),height=Math.max(1,box.height);
+ const x=clamp(e.left+e.width/2-box.left,10,w-10),y=clamp(e.top+e.height/2-box.top,0,height);
  trace.setAttribute('viewBox','0 0 '+w+' '+height);
- const endpoint=$('.hero-process-end',hero)?.getBoundingClientRect();const sx=endpoint?clamp(endpoint.left+endpoint.width/2-box.left,10,w-10):w*.79,sy=endpoint?clamp(endpoint.top+endpoint.height/2-box.top,0,height):height*.68;const bend=Math.max(sy,Math.min(height-10,height*.87));
- $('.hero-trace path',hero).setAttribute('d','M'+Math.round(sx)+' '+Math.round(sy)+' V'+Math.round(bend)+' H'+Math.round(x)+' V'+Math.round(height));
- const start=bridge.getBoundingClientRect().top;const story=$('#process'),storyPin=$('.story-pin');const end=(story&&storyPin?storyPin.getBoundingClientRect().top+(m.top-story.getBoundingClientRect().top):m.top)+m.height*100/450;const span=Math.max(1,end-start);
- const svg=$('svg',bridge);svg.setAttribute('viewBox','0 0 '+innerWidth+' '+span);svg.style.height=span+'px';$('path',svg).setAttribute('d','M'+x+' 0 V'+span);
+ $('path',trace).setAttribute('d','M'+Math.round(x)+' '+Math.round(y)+' V'+Math.round(height));
 }
 
-function hero(){const records=heroProjects();return `<div class="hero-pin" data-scene><section class="hero blueprint cover" id="hero" data-sheet="01"><div class="cover-paper" aria-hidden="true"></div><canvas class="network" aria-hidden="true"></canvas><div class="hero-top mono"><span>FIELD NOTES / PUNE, INDIA</span><span id="clock" aria-label="Time in Pune">IST</span><span class="status"><i class="live-dot"></i><span aria-hidden="true">LIVE</span></span></div><div class="hero-body"><div class="hero-copy"><div class="cover-kicker mono"><i></i> Developer / Designer / Builder</div><h1 tabindex="-1" aria-label="I build ideas into living systems."><span class="line" style="--n:0"><span>I build ideas</span></span><span class="line" style="--n:1"><span>into <em class="living">${[...'living'].map(c=>`<b aria-hidden="true">${c}</b>`).join('')}</em></span></span><span class="line" style="--n:2"><span>systems.</span></span></h1><p class="hero-subline"><span data-phrase="brace">AI workspaces</span>, <span data-phrase="lernio-ai">learning tools</span> and <span data-phrase="circuitforge">circuits</span>. Built from curiosity, refined through iteration.</p><div class="hero-actions"><a class="btn cover-cta" href="#projects">Explore my work <span>↗</span></a><a class="textlink" href="#about">About me ↗</a></div></div><figure class="portrait-stage"><div class="cover-scene"><div class="cover-orbit" aria-hidden="true"><i></i></div><div class="cover-sun" aria-hidden="true"></div><div class="cover-negative" aria-hidden="true"><div> ${img('assets/img/portrait-ink.webp','','')}</div><span>CONTACT / 01</span></div><div class="cover-portrait-shadow" aria-hidden="true">${img('assets/img/portrait-lens.webp','','')}</div><div class="portrait-frame" aria-label="Move pointer to reveal the original photograph">${img('assets/img/portrait-lens.webp','Portrait of Yash Ganesh','class="cover-photo" fetchpriority="high"')}${img('assets/img/portrait-ink.webp','','class="cover-print" aria-hidden="true"')}${img('assets/img/portrait-lens.webp','','class="photo" aria-hidden="true"')}<div class="lens-ring" aria-hidden="true"></div></div><div class="hero-process" aria-label="My process: question, sketch, build, test" aria-hidden="true"><div class="hero-process-heading"><span class="mono">FROM IDEA TO SYSTEM</span><strong>How I work.</strong></div><ol class="hero-process-steps"><li class="hero-process-step" data-process-step="0" style="--step-index:0;--step-progress:var(--process-1,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M8 8h32v25H24l-8 7v-7H8z M21 16q0-5 6-5t6 5q0 4-6 6v3m0 4v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">01</span><strong>Question</strong><small>Find the problem</small></span></li><li class="hero-process-step" data-process-step="1" style="--step-index:1;--step-progress:var(--process-2,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M7 7h34v34H7z M13 15h22M13 22h9v13h-9zM27 22h8M27 28h8M27 34h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">02</span><strong>Sketch</strong><small>Explore a direction</small></span></li><li class="hero-process-step" data-process-step="2" style="--step-index:2;--step-progress:var(--process-3,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M16 14h16v20H16z M16 20H6V9M16 28H6v11M32 20h10V9M32 28h10v11M21 14V5M27 34v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">03</span><strong>Build</strong><small>Connect the pieces</small></span></li><li class="hero-process-step" data-process-step="3" style="--step-index:3;--step-progress:var(--process-4,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M38 15a17 17 0 1 0 2 14M38 6v9h-9M16 24l6 6 12-13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">04</span><strong>Test</strong><small>Learn and refine</small></span></li></ol><span class="hero-process-end" aria-hidden="true"></span></div><div class="cover-note" aria-hidden="true">Always in the making.</div><div class="cover-ruler mono" aria-hidden="true">FIG. 01 <i></i> PUNE / IN</div></div><figcaption class="portrait-caption sr-only">Yash Ganesh, editorial portrait</figcaption></figure></div><svg class="hero-trace" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M0 0"/></svg><div class="hero-beat-rail" aria-hidden="true"><span class="hero-beat-name">FIELD NOTES</span><span class="hero-beat-meter"><i></i></span><span class="hero-beat-number">00 / 04</span><span class="hero-beat-detail">Always in the making.</span></div><div class="hero-static-links" aria-label="Explore the projects featured in the hero">${records.map((p,i)=>`<a href="${link(p)}"><span>${['AI workspaces','Learning tools','Circuits'][i]}</span><strong>${E(p.name)} ↗</strong></a>`).join('')}</div><a class="immersive-cue" data-anchor="process" href="#process" aria-label="Skip introduction and go to An idea in motion"><svg viewBox="0 0 18 36" aria-hidden="true"><path d="M9 4V32M5 28l4 4 4-4" stroke="currentColor" fill="none"/><circle cx="9" cy="5" r="3" fill="currentColor"/></svg><span>SCROLL TO EXPLORE · SKIP ↓</span></a></section></div>`}
+function hero(){const records=heroProjects();return `<div class="hero-pin" data-scene><section class="hero blueprint cover" id="hero" data-sheet="01"><div class="cover-paper" aria-hidden="true"></div><canvas class="network" aria-hidden="true"></canvas><div class="hero-top mono"><span>FIELD NOTES / PUNE, INDIA</span><span id="clock" aria-label="Time in Pune">IST</span><span class="status"><i class="live-dot"></i><span aria-hidden="true">LIVE</span></span></div><div class="hero-body"><div class="hero-copy"><div class="cover-kicker mono"><i></i> Developer / Designer / Builder</div><h1 tabindex="-1" aria-label="I build ideas into living systems."><span class="line" style="--n:0"><span>I build ideas</span></span><span class="line" style="--n:1"><span>into <em class="living">${[...'living'].map(c=>`<b aria-hidden="true">${c}</b>`).join('')}</em></span></span><span class="line" style="--n:2"><span>systems.</span></span></h1><p class="hero-subline"><span data-phrase="brace">AI workspaces</span>, <span data-phrase="lernio-ai">learning tools</span> and <span data-phrase="circuitforge">circuits</span>. Built from curiosity, refined through iteration.</p><div class="hero-actions"><a class="btn cover-cta" href="#projects">Explore my work <span>↗</span></a><a class="textlink" href="#about">About me ↗</a></div></div><figure class="portrait-stage"><div class="cover-scene"><div class="cover-orbit" aria-hidden="true"><i></i></div><div class="cover-sun" aria-hidden="true"></div><div class="cover-negative" aria-hidden="true"><div> ${img('assets/img/portrait-ink.webp','','')}</div><span>CONTACT / 01</span></div><div class="cover-portrait-shadow" aria-hidden="true">${img('assets/img/portrait-lens.webp','','')}</div><div class="portrait-frame" aria-label="Move pointer to reveal the original photograph">${img('assets/img/portrait-lens.webp','Portrait of Yash Ganesh','class="cover-photo" fetchpriority="high"')}${img('assets/img/portrait-ink.webp','','class="cover-print" aria-hidden="true"')}${img('assets/img/portrait-lens.webp','','class="photo" aria-hidden="true"')}<div class="lens-ring" aria-hidden="true"></div></div><div class="hero-process" aria-label="My process: question, sketch, build, test" aria-hidden="true"><div class="hero-process-heading"><span class="mono">FROM IDEA TO SYSTEM</span><strong>How I work.</strong></div><ol class="hero-process-steps"><li class="hero-process-step" data-process-step="0" style="--step-index:0;--step-progress:var(--process-1,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M8 8h32v25H24l-8 7v-7H8z M21 16q0-5 6-5t6 5q0 4-6 6v3m0 4v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">01</span><strong>Question</strong><small>Find the problem</small></span></li><li class="hero-process-step" data-process-step="1" style="--step-index:1;--step-progress:var(--process-2,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M7 7h34v34H7z M13 15h22M13 22h9v13h-9zM27 22h8M27 28h8M27 34h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">02</span><strong>Sketch</strong><small>Explore a direction</small></span></li><li class="hero-process-step" data-process-step="2" style="--step-index:2;--step-progress:var(--process-3,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M16 14h16v20H16z M16 20H6V9M16 28H6v11M32 20h10V9M32 28h10v11M21 14V5M27 34v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">03</span><strong>Build</strong><small>Connect the pieces</small></span></li><li class="hero-process-step" data-process-step="3" style="--step-index:3;--step-progress:var(--process-4,0)"><span class="hero-process-glyph"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path pathLength="1" d="M38 15a17 17 0 1 0 2 14M38 6v9h-9M16 24l6 6 12-13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hero-process-copy"><span class="mono hero-process-no">04</span><strong>Test</strong><small>Learn and refine</small></span></li></ol><span class="hero-process-end" aria-hidden="true"></span></div><div class="cover-note" aria-hidden="true">Always in the making.</div><div class="cover-ruler mono" aria-hidden="true">FIG. 01 <i></i> PUNE / IN</div></div><figcaption class="portrait-caption sr-only">Yash Ganesh, editorial portrait</figcaption></figure></div><svg class="hero-trace" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M0 0"/></svg><div class="hero-beat-rail" aria-hidden="true"><span class="hero-beat-name">FIELD NOTES</span><span class="hero-beat-meter"><i></i></span><span class="hero-beat-number">00 / 04</span><span class="hero-beat-detail">Always in the making.</span></div><div class="hero-static-links" aria-label="Explore the projects featured in the hero">${records.map((p,i)=>`<a href="${link(p)}"><span>${['AI workspaces','Learning tools','Circuits'][i]}</span><strong>${E(p.name)} ↗</strong></a>`).join('')}</div><a class="immersive-cue" data-anchor="selected" href="#selected" aria-label="Skip introduction and go to selected work"><svg viewBox="0 0 18 36" aria-hidden="true"><path d="M9 4V32M5 28l4 4 4-4" stroke="currentColor" fill="none"/><circle cx="9" cy="5" r="3" fill="currentColor"/></svg><span>SCROLL TO EXPLORE · SKIP ↓</span></a></section></div>`}
 const stages=[['Question','brace','What should an assistant understand?','<circle cx="32" cy="28" r="19"/><path d="M27 21q0-10 10-7t1 14l-5 4v5m0 5v2"/>'],['Sketch','merit-os','Make contribution records visible.','<path d="M5 8h54v42H5zM5 18h54M12 26h17v15H12zM35 26h17m-17 8h17m-17 8h12"/>'],['Build','circuitforge','Turn a circuit description into a builder.','<rect x="19" y="14" width="28" height="28"/><path d="M26 4v10m14-10v10M26 42v10m14-10v10M8 22h11M8 34h11M47 22h11M47 34h11"/>'],['Test','lernio-ai','Connect practice to the learner’s context.','<path d="M4 51h56M9 43l15-18 12 9 20-25m-10 0h10v10"/><circle cx="24" cy="25" r="3"/><circle cx="36" cy="34" r="3"/>']];
-function story(){return `<div class="story-pin" data-scene><section id="process" tabindex="-1" data-sheet="02" class="sheet paper story">${stamp('02','SIGNAL PATH','FROM INK TO EXECUTION')}<div class="story-layout"><div class="story-copy"><h2>An idea<br>in <em>motion.</em></h2><p>From question to working system.</p><a class="textlink" href="#projects">Read the project files ↗</a></div><div class="story-map"><svg viewBox="0 0 600 450" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100H150V40H450V300H150V410H600" fill="none" stroke="currentColor" opacity=".22" stroke-width="2"/><path class="trace-path" pathLength="1" d="M0 100H150V40H450V300H150V410H600"/></svg>${stages.map(([t,s,d,svg],i)=>`<a class="stage-node" href="#project/${s}"><span class="mono">0${i+1} <span>↗</span></span><svg viewBox="0 0 64 56" aria-hidden="true">${svg}</svg><strong>${t}</strong><p>${d}</p></a>`).join('')}</div></div></section></div>`}
 function exhibitionShot(p,i){
  const im=p.images?.[0],group=p.archive?.group||'web',w=WORLDS[group];
  return '<article class="exhibit-shot" data-exhibit-index="'+i+'" data-world="'+E(group)+'" style="--slide:'+i+';--distance:'+i+'"><div class="exhibit-light" aria-hidden="true"></div><div class="exhibit-ghost" aria-hidden="true">'+pad(i+1)+'</div><div class="exhibit-copy"><span class="exhibit-category mono">'+E(w?.label||p.category)+'</span><h3>'+E(p.name)+'</h3><p>'+E(p.tagline||p.desc)+'</p><a class="exhibit-link" href="'+link(p)+'">View project <span aria-hidden="true">↗</span></a></div><div class="exhibit-visual"><div class="exhibit-suspension" aria-hidden="true"><i></i><b></b><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M50 0L4 40M50 0L96 40" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></div><a class="exhibit-object" href="'+link(p)+'" aria-label="Explore '+E(p.name)+'" data-probe="OPEN"><span class="exhibit-screen">'+(im?img(im.src,im.label||p.name,'loading="lazy" decoding="async"'):noImage(p))+'</span><span class="exhibit-corner" aria-hidden="true">↗</span></a><div class="exhibit-floor-shadow" aria-hidden="true"></div></div><span class="exhibit-evidence mono">'+E(p.evidence||p.archive?.meta||'Project record')+'</span></article>'
 }
-function selected(){return '<div class="work-pin exhibit-pin" data-scene><section class="sheet blueprint exhibit-show" id="selected" data-sheet="03" aria-label="Selected project exhibition"><header class="exhibit-header"><h2>Work on <em>the line.</em></h2><a href="#projects" class="exhibit-all">All projects ↗</a></header><div class="exhibit-rail" aria-hidden="true"><i></i></div><div class="feature-window exhibit-window"><div class="feature-layout exhibit-track">'+feat.map(exhibitionShot).join('')+'</div></div><nav class="exhibit-controls" aria-label="Featured project navigation"><span id="film-index" class="exhibit-count mono">01 / '+pad(feat.length)+'</span><div class="exhibit-stops">'+feat.map((p,i)=>'<button type="button" data-exhibit-jump="'+i+'" aria-label="Show '+E(p.name)+'" title="'+E(p.name)+'" aria-pressed="'+(i===0)+'"><span></span></button>').join('')+'</div><button class="exhibit-next" type="button" data-exhibit-next aria-label="Next featured project">→</button></nav></section></div>'}
+function selected(){return '<div class="work-pin exhibit-pin" data-scene><section class="sheet blueprint exhibit-show" id="selected" tabindex="-1" data-sheet="03" aria-label="Selected project exhibition"><header class="exhibit-header"><h2>Work on <em>the line.</em></h2><a href="#projects" class="exhibit-all">All projects ↗</a></header><div class="exhibit-rail" aria-hidden="true"><i></i></div><div class="feature-window exhibit-window"><div class="feature-layout exhibit-track">'+feat.map(exhibitionShot).join('')+'</div></div><nav class="exhibit-controls" aria-label="Featured project navigation"><span id="film-index" class="exhibit-count mono">01 / '+pad(feat.length)+'</span><div class="exhibit-stops">'+feat.map((p,i)=>'<button type="button" data-exhibit-jump="'+i+'" aria-label="Show '+E(p.name)+'" title="'+E(p.name)+'" aria-pressed="'+(i===0)+'"><span></span></button>').join('')+'</div><button class="exhibit-next" type="button" data-exhibit-next aria-label="Next featured project">→</button></nav></section></div>'}
 function updateExhibition(pin,p,off){
  if(!pin.classList.contains('exhibit-pin'))return;
  const q=off?0:motionPhase(p,.035,.965),index=q*Math.max(0,feat.length-1),active=Math.round(index);
@@ -93,7 +91,7 @@ document.addEventListener('submit',async e=>{
 });
 
 function footer(){return `<footer class="footer end-cover" data-scene><div class="end-grain" aria-hidden="true"></div><div class="foot-top mono"><span><i class="live-dot"></i> FIELD NOTES / END OF FILE</span><span>PUNE, INDIA · 2026</span></div><div class="end-main"><div class="end-copy"><p class="mono">ONE MORE QUESTION.</p><div class="end-title"><span>What’s</span><span><em>next?</em></span></div><a class="end-email" href="mailto:${mail}">${mail}<span aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a></div><a class="end-return" href="#home" data-top aria-label="Return to top"><svg viewBox="0 0 180 180" aria-hidden="true"><defs><path id="endcircle" d="M90 90m-70 0a70 70 0 1 1 140 0a70 70 0 1 1 -140 0"/></defs><g class="end-rotor"><text><textPath href="#endcircle">RETURN TO TOP</textPath></text><circle cx="90" cy="90" r="57" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="2 6"/></g><path class="end-arrow" d="M90 126V52M65 77l25-25 25 25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg></a><svg class="end-trace" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 180 H160 L220 120 H380 L440 60 H600"/><circle cx="160" cy="180" r="4"/><circle cx="440" cy="60" r="4"/></svg></div><div class="end-links"><a href="#home">01 <span>Home</span> ↗</a><a href="#projects">02 <span>Work</span> ↗</a><a href="#about">03 <span>About</span> ↗</a><a href="https://github.com/GYASH28" target="_blank" rel="noopener">04 <span>GitHub</span> ↗</a></div><div class="end-name"><span>YASH</span><span>GANESH.</span></div><div class="foot-bottom mono"><span>DESIGN · ENGINEERING · SYSTEMS</span><button class="fn-replay" type="button" data-intro-replay>Replay intro</button><span>FIELD NOTES / 2026</span></div></footer>`}
-function home(){return hero()+`<div class="hero-handoff-bridge" aria-hidden="true"><svg preserveAspectRatio="none"><path pathLength="1" d="M0 0"/></svg></div><div class="type-band" aria-hidden="true"><span>${Array(3).fill('QUESTION / SKETCH / BUILD / TEST / ').join('')}</span></div>`+story()+selected()+method()+toolbox()+experiments()+aboutSpread()+contact()+footer()}
+function home(){return hero()+`<div class="type-band" aria-hidden="true"><span>${Array(3).fill('QUESTION / SKETCH / BUILD / TEST / ').join('')}</span></div>`+selected()+method()+toolbox()+experiments()+aboutSpread()+contact()+footer()}
 const exhibitionProjects=['brace','lernio-ai','circuitforge','brayro-ai','merit-os'].map(project).filter(Boolean);
 let exhibitionIndex=0,deckGesture=null,deckIgnoreClickUntil=0;
 function exhibition(){return `<section class="sheet blueprint panorama" data-sheet="01" aria-label="Featured project exhibition"><header class="panorama-head"><div><p class="mono panorama-kicker">Selected work / ${pad(exhibitionProjects.length)} files</p><h1 tabindex="-1">The <em>works.</em></h1></div><a href="#archive" data-anchor="archive" class="panorama-archive">Explore archive <span>↓</span></a></header><div class="dossier-stage panorama-stage" role="region" aria-roledescription="carousel" aria-label="Featured projects, drag or use arrow keys" tabindex="0" data-probe="DRAG"><div class="panorama-horizon" aria-hidden="true"></div><div class="panorama-track">${exhibitionProjects.map((p,i)=>`<button class="panorama-slide" data-deck-card="${i}" style="--offset:${i};--distance:${i}" type="button" aria-label="${E('Preview '+p.name)}"><span class="panorama-film"><span class="mono">${pad(i+1)} / ${E(p.name)}</span><span aria-hidden="true">+</span></span><span class="panorama-image">${img(p.images[0].src,p.images[0].label||p.name,'draggable="false"')}</span><span class="panorama-film panorama-bottom"><span class="mono">${E(p.evidence||'Project record')}</span><span aria-hidden="true">↗</span></span></button>`).join('')}</div></div><div class="panorama-caption" aria-live="polite" aria-atomic="true"><div class="panorama-index mono"><strong id="deck-number">01</strong><span>/ ${pad(exhibitionProjects.length)}</span></div><div class="dossier-current"><span class="mono" id="deck-category">${E(exhibitionProjects[0].category)}</span><h2 id="deck-name">${E(exhibitionProjects[0].name)}</h2></div><div class="panorama-description"><p id="deck-desc">${E(exhibitionProjects[0].tagline||exhibitionProjects[0].desc)}</p><span id="deck-evidence" class="mono">${E(exhibitionProjects[0].evidence||'Project record')}</span></div><a class="panorama-open" id="deck-open" href="${link(exhibitionProjects[0])}" data-probe="OPEN">Read case study <span>↗</span></a></div><div class="dossier-transport panorama-controls"><div class="panorama-tabs" aria-label="Choose project">${exhibitionProjects.map((p,i)=>`<button type="button" data-deck-select="${i}" aria-pressed="${i===0}"><span>${pad(i+1)}</span><strong>${E(p.name)}</strong></button>`).join('')}</div><div class="panorama-arrows"><button type="button" data-deck-step="-1" aria-label="Previous project">←</button><button type="button" data-deck-step="1" aria-label="Next project">→</button></div></div></section>`}
@@ -285,7 +283,7 @@ function normalizeRouteLinks(scope){for(const a of scope.querySelectorAll('a[hre
 function parseHash(h=location.href){
  const u=new URL(h,location.href),fragment=u.hash.slice(1),path=u.pathname.replace(/^\/+|\/+$/g,'');
  if(['home','projects','about','contact'].includes(fragment)||/^(project|world)\/[a-z0-9-]+$/.test(fragment))return [fragment,''];
- if(['process','selected','toolbox'].includes(fragment))return ['home',fragment];
+ if(!path&&['process','selected','toolbox'].includes(fragment))return ['home',fragment==='process'?'selected':fragment];
  const r=path==='work'?'projects':path.startsWith('work/')?'project/'+path.slice(5):path||'home';
  return [r,fragment];
 }
@@ -318,43 +316,68 @@ function cancelSwap(){
  for(const el of $$('[data-fn-shared]')){el.style.removeProperty('view-transition-name');delete el.dataset.fnShared}
  delete root.dataset.swap;delete root.dataset.swapDirection;
 }
+function onScreen(el){
+ if(!el?.isConnected||!el.getClientRects().length)return false;
+ const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+ return r.width>2&&r.height>2&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight&&s.visibility!=='hidden'&&Number(s.opacity)>.01;
+}
 function shared(el,name){
- if(el?.getClientRects().length){el.style.viewTransitionName=name;el.dataset.fnShared=''}
+ if(onScreen(el)){el.style.viewTransitionName=name;el.dataset.fnShared='';return true}
+ return false;
+}
+function sameCapture(el,slug){
+ const src=project(slug)?.images?.[0]?.src;
+ return !!src&&el?.naturalWidth>0&&new URL(el.currentSrc||el.src,location.href).pathname===new URL(asset(src),location.href).pathname;
 }
 function caseHero(slug){
- return [
-  [$('.case-hero img',main),'fn-image-'+slug],
-  [$('h1',main),'fn-title-'+slug],
-  [$('.fn-case-file-number',main),'fn-number-'+slug]
- ];
+ const image=$('.case-hero img',main);
+ return [[image,'fn-cinema-media'],[$('.dossier-type h1',main),'fn-cinema-title']];
 }
 function caseSource(link,slug){
- return [
-  [link?.querySelector('img'),'fn-image-'+slug],
-  [link?.querySelector('h2,h3,.sp-object-name,strong,.exhibit-name'),'fn-title-'+slug],
-  [link?.querySelector('.file-no,.file-tab,.exhibit-number,.sp-object-no'),'fn-number-'+slug]
- ];
+ if(!link)return [];
+ const scope=link.closest('.exhibit-shot,.sp-object,.case-file,.index-row')||link;
+ let image=$$('img',scope).find(el=>sameCapture(el,slug)&&onScreen(el));
+ if(!image){const proof=$('.archive-proof',main);if(proof?.dataset.project===slug)image=$$('img',proof).find(el=>sameCapture(el,slug)&&onScreen(el))}
+ const title=$('h2,h3,.sp-object-name,.index-record strong',scope);
+ return [[image,'fn-cinema-media'],[title,'fn-cinema-title']];
 }
 function findCaseSource(slug){
  const href='/project/'+slug+'/';
- return $$('a[href]',main).find(el=>routeHref(el.getAttribute('href'))===href&&el.querySelector('img')&&el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight);
+ return $$('a[href]',main).find(el=>routeHref(el.getAttribute('href'))===href&&onScreen(el)&&caseSource(el,slug).some(([e])=>onScreen(e)));
 }
-function clickOrigin(source,point){
- if(point)return point;
- const rect=source?.getBoundingClientRect();
- return rect?.width&&rect?.height?{x:clamp(rect.left+rect.width/2,0,innerWidth),y:clamp(rect.top+rect.height/2,0,innerHeight)}:{x:innerWidth/2,y:innerHeight/2};
+function worldPlate(key,hub){
+ const scope=hub?document.getElementById('atlas-'+key):$('.atlas-world-set',main);
+ return [scope?.querySelector('.atlas-diorama'),'fn-cinema-media'];
 }
+function transitionPairs(previous,r,source){
+ const fromCase=previous.startsWith('project/')?previous.slice(8):null;
+ const toCase=r.startsWith('project/')?r.slice(8):null;
+ const fromWorld=previous.startsWith('world/')?previous.slice(6):null;
+ const toWorld=r.startsWith('world/')?r.slice(6):null;
+ if(toCase&&!fromCase){
+  const before=caseSource(source||findCaseSource(toCase),toCase);
+  return {before,after:()=>caseHero(toCase)};
+ }
+ if(fromCase&&!toCase)return {before:caseHero(fromCase),after:()=>caseSource(findCaseSource(fromCase),fromCase)};
+ if(previous==='projects'&&toWorld)return {before:[worldPlate(toWorld,true)],after:()=>[worldPlate(toWorld,false)]};
+ if(fromWorld&&r==='projects')return {before:[worldPlate(fromWorld,false)],after:()=>[worldPlate(fromWorld,true)]};
+ return {before:[],after:()=>[]};
+}
+function routeDepth(r){return r.startsWith('project/')?3:r.startsWith('world/')?2:r==='projects'?1:0}
 function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=null,back=false){
  cancelSwap();clearTimeout(scrollTimer);
- const token=navToken,previous=route,url=canonical(r,a),same=r===previous;
- const prevSlug=previous.startsWith('project/')?previous.slice(8):null;
- const nextSlug=r.startsWith('project/')?r.slice(8):null;
- const reverseCase=back&&prevSlug&&!nextSlug;
- const kind=(r==='projects'&&previous==='home'||back&&r==='home'&&previous==='projects')?'radial':
-   nextSlug&&prevSlug?'wipe':nextSlug||reverseCase?'case':r==='about'||r==='contact'||back&&['about','contact'].includes(previous)?'sheet':'fade';
+ const token=navToken,previous=route,same=r===previous;
+ // A direct world exit returns to the actual exhibit, not to the first room.
+ if(mode==='push'&&previous.startsWith('world/')&&r==='projects'&&!a)a='atlas-'+previous.slice(6);
+ const url=canonical(r,a);
+ const bothCases=previous.startsWith('project/')&&r.startsWith('project/');
+ const kind=bothCases?'index':previous.startsWith('project/')||r.startsWith('project/')?'case':previous.startsWith('world/')||r.startsWith('world/')?'world':'folio';
+ const reverse=back||(mode==='push'&&routeDepth(r)<routeDepth(previous));
  const native=animate&&!motionOff()&&typeof document.startViewTransition==='function';
+ const pairs=transitionPairs(previous,r,source),names=new Set();
+ let committed=false;
  const commit=()=>{
-  if(token!==navToken)return;
+  if(token!==navToken||committed)return;committed=true;
   if(mode==='push'){savePosition();history.pushState({fieldY:0,fieldIndex:++historyIndex},'',url)}
   else if(mode==='replace')history.replaceState(history.state,'',url);
   if(mode==='pop')historyIndex=Number(history.state?.fieldIndex)||0;
@@ -363,35 +386,34 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
   else if(a)document.getElementById(a)?.scrollIntoView({behavior:'instant'});
   else scrollTo(0,0);
   if(mode==='pop'&&!a)scrollTo({top:restore,behavior:'instant'});
-  if(native&&source&&nextSlug)for(const [el,n] of caseHero(nextSlug))shared(el,n);
-  if(native&&reverseCase)for(const [el,n] of caseSource(findCaseSource(prevSlug),prevSlug))shared(el,n);
+  if(native&&names.size)for(const [el,n] of pairs.after())if(names.has(n))shared(el,n);
  };
  if(same){commit();return}
- const o=clickOrigin(source,point);
- root.dataset.swap=kind;root.dataset.swapDirection=back?'back':'forward';
- root.style.setProperty('--swap-x',o.x+'px');root.style.setProperty('--swap-y',o.y+'px');
+ if(!native){commit();return}
+ root.dataset.swap=kind;root.dataset.swapDirection=reverse?'back':'forward';
  const run=()=>{
   if(token!==navToken)return;
-  if(native){
-   if(source&&nextSlug)for(const [el,n] of caseSource(source,nextSlug))shared(el,n);
-   if(reverseCase)for(const [el,n] of caseHero(prevSlug))shared(el,n);
-   try{const vt=document.startViewTransition(commit);transition=vt;
-    vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{if(token===navToken)cancelSwap()});
-    vt.finished.catch(()=>{}).finally(()=>{if(token===navToken)cancelSwap()});return;
-   }catch{}
-  }
-  commit();
-  if(animate&&main.animate){
-   const anim=main.animate([{opacity:.84},{opacity:1}],{duration:motionOff()?120:200*(slowmo?4:1),easing:'ease-out'});
-   transition=anim;anim.finished.catch(()=>{}).finally(()=>{if(token===navToken)cancelSwap()});
-  }else cancelSwap();
+  if(motionOff()){commit();cancelSwap();return}
+  for(const [el,n] of pairs.before)if(shared(el,n))names.add(n);
+  try{
+   const vt=document.startViewTransition(async()=>{
+    commit();
+    if(token!==navToken)return;
+    const media=$('[data-fn-shared][style*="fn-cinema-media"]',main);
+    const image=media?.matches('img')?media:media?.querySelector('img');
+    if(image&&!image.complete){
+     let timer;
+     await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,140)})]).finally(()=>clearTimeout(timer));
+    }
+   });transition=vt;
+   vt.ready.catch(()=>{});
+   vt.updateCallbackDone.catch(()=>{if(token===navToken)cancelSwap()});
+   vt.finished.catch(()=>{}).finally(()=>{if(token===navToken)cancelSwap()});
+  }catch{commit();cancelSwap()}
  };
- const capture=source&&nextSlug?project(nextSlug)?.images?.[0]:null;
- if(capture&&native){
-  const im=new Image();im.src=asset(capture.src);
-  let decodeTimer;Promise.race([im.decode().catch(()=>{}),new Promise(resolve=>{decodeTimer=setTimeout(resolve,200)})]).finally(()=>{clearTimeout(decodeTimer);run()});
- }else run();
+ run();
 }
+
 function openRoute(h,source,point){const [r,a]=parseHash(routeHref(h));navigate(r,a,source,true,'push',0,point)}
 function historyRoute(){
  if(location.href===handledUrl)return;
@@ -442,7 +464,7 @@ function paletteDraw(){
 function openPalette(){if($('#palette').open)return;paletteTrigger=document.activeElement;$('#palette').showModal();$('#palette-input').value='';paletteDraw();$('#palette-input').focus()}
 function skipBoot(){if(heroEl?.classList.contains('boot')){heroEl.classList.remove('boot');bootDone=true}}
 document.addEventListener('keydown',e=>{skipBoot();if((e.key==='/'&&!/INPUT|TEXTAREA/.test(e.target.tagName)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))&&!$('#lightbox').open){e.preventDefault();openPalette();return}if($('#palette').open&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){let a=$$('#palette-results a');if(!a.length)return;e.preventDefault();if(e.key==='Enter'){let href=a[selectedPalette]?.getAttribute('href');$('#palette').close();if(href){rememberPalette(href);openRoute(href)}return}selectedPalette=(selectedPalette+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;paletteSelection();a[selectedPalette].scrollIntoView({block:'nearest'})}});
-document.addEventListener('click',e=>{skipBoot();const t=e.target.closest('button,a');if(!t){if(heroEl&&e.target.closest('.hero')){flashAt=performance.now();wake()}return}if(t.id==='theme'){let paper=root.dataset.theme!=='paper';root.dataset.theme=paper?'paper':'blueprint';$('#theme-label').textContent=paper?'Paper':'Blueprint';t.setAttribute('aria-pressed',String(paper));dirty=true;wake();return}if(t.id==='motion'){paused=!paused;try{sessionStorage.setItem('fn-motion-paused',paused?'1':'0')}catch{}syncMotion();return}if(t.id==='search-open'){openPalette();return}if(t.hasAttribute('data-close')){t.closest('dialog').close();return}if(t.dataset.folderToggle){let f=t.closest('.field-folder'),open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(open));f.classList.toggle('is-open',open);$('.folder-links',f).hidden=!open;dirty=true;wake();return}if(t.dataset.group){filter.group=t.dataset.group;drawArchive();return}if(t.dataset.view){filter.view=t.dataset.view;drawArchive();return}if(t.hasAttribute('data-reset')){filter.group='all';filter.query='';$('#archive-search').value='';drawArchive();return}if(t.dataset.part){const c=t.closest('.compartment');$$('.part',c).forEach(b=>b.setAttribute('aria-pressed',String(b===t)));$('.part-spec',c).textContent=`${t.dataset.part} / ${$('h3',c).textContent}`;return}if(t.hasAttribute('data-copy')){const done=()=>{t.textContent='COPIED ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Copy email'},1700)};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(mail).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done);return}if(t.dataset.image){openGallery(t);return}if(!e.defaultPrevented&&t.matches('a[href^="#"]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){let h=t.getAttribute('href');e.preventDefault();if(t.dataset.anchor){if(t.closest('.atlas-index')&&!t.matches('.atlas-all'))return;const dest=document.getElementById(t.dataset.anchor);if(t.matches('.immersive-cue')&&dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'start',behavior:motionOff()?'instant':'smooth'});}else dest?.scrollIntoView();return}if(t.hasAttribute('data-top')&&route==='home'){scrollTo(0,0);return}if($('#palette').open)$('#palette').close();openRoute(h,t)}});
+document.addEventListener('click',e=>{skipBoot();const t=e.target.closest('button,a');if(!t){if(heroEl&&e.target.closest('.hero')){flashAt=performance.now();wake()}return}if(t.id==='theme'){let paper=root.dataset.theme!=='paper';root.dataset.theme=paper?'paper':'blueprint';$('#theme-label').textContent=paper?'Paper':'Blueprint';t.setAttribute('aria-pressed',String(paper));dirty=true;wake();return}if(t.id==='motion'){paused=!paused;try{sessionStorage.setItem('fn-motion-paused',paused?'1':'0')}catch{}syncMotion();return}if(t.id==='search-open'){openPalette();return}if(t.hasAttribute('data-close')){t.closest('dialog').close();return}if(t.dataset.folderToggle){let f=t.closest('.field-folder'),open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(open));f.classList.toggle('is-open',open);$('.folder-links',f).hidden=!open;dirty=true;wake();return}if(t.dataset.group){filter.group=t.dataset.group;drawArchive();return}if(t.dataset.view){filter.view=t.dataset.view;drawArchive();return}if(t.hasAttribute('data-reset')){filter.group='all';filter.query='';$('#archive-search').value='';drawArchive();return}if(t.dataset.part){const c=t.closest('.compartment');$$('.part',c).forEach(b=>b.setAttribute('aria-pressed',String(b===t)));$('.part-spec',c).textContent=`${t.dataset.part} / ${$('h3',c).textContent}`;return}if(t.hasAttribute('data-copy')){const done=()=>{t.textContent='COPIED ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Copy email'},1700)};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(mail).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done);return}if(t.dataset.image){openGallery(t);return}if(!e.defaultPrevented&&t.matches('a[href^="#"]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){let h=t.getAttribute('href');e.preventDefault();if(t.dataset.anchor){if(t.closest('.atlas-index')&&!t.matches('.atlas-all'))return;const dest=document.getElementById(t.dataset.anchor);if(t.matches('.immersive-cue')&&dest){dest.focus({preventScroll:true});const pin=dest.closest('.exhibit-pin');if(pin)scrollTo({top:pin.getBoundingClientRect().top+scrollY,behavior:motionOff()?'instant':'smooth'});else dest.scrollIntoView({block:'start',behavior:motionOff()?'instant':'smooth'});}else dest?.scrollIntoView();return}if(t.hasAttribute('data-top')&&route==='home'){scrollTo(0,0);return}if($('#palette').open)$('#palette').close();openRoute(h,t)}});
 function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=mail;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(ok)done();else{t.textContent='Select email above'}}
 document.addEventListener('input',e=>{if(e.target.id==='archive-search'){filter.query=e.target.value;drawArchive()}if(e.target.id==='palette-input')paletteDraw()});
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}

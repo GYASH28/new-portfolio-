@@ -1,0 +1,50 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const url=process.env.TEST_URL||'http://127.0.0.1:4173';
+const out='docs/verification-artifacts/editorial-turns';fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const reports=[];
+for(const [width,height] of [[1440,900],[390,844]]){
+ const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  sessionStorage.setItem('notebook-studio-boot','1');
+  window.__cuts=[];const original=document.startViewTransition;
+  if(original)document.startViewTransition=function(update){
+   const oldNames=[...document.querySelectorAll('[data-fn-shared]')].map(e=>e.style.viewTransitionName);
+   const state={kind:document.documentElement.dataset.swap,direction:document.documentElement.dataset.swapDirection,oldNames};
+   window.__cuts.push(state);
+   const vt=original.call(this,update);
+   vt.ready.then(()=>{state.ready=true;state.newNames=[...document.querySelectorAll('[data-fn-shared]')].map(e=>e.style.viewTransitionName);state.animation=getComputedStyle(document.documentElement,'::view-transition-new(root)').animationName},e=>state.error=String(e));
+   return vt;
+  };
+ });
+ await page.goto(url+'/');await page.locator('.hero-pin').waitFor();
+ assert.equal(await page.locator('.story-pin,#process').count(),0,'removed section remains');
+ assert.equal(await page.locator('.immersive-cue').getAttribute('href'),'#selected');
+ await page.goto(url+'/#process');
+ await page.waitForFunction(()=>location.hash==='#selected');
+ await page.goto(url+'/');
+ await page.locator('.dock nav a[href="/projects/"]').click();
+ await page.waitForURL('**/projects/');
+ await page.waitForFunction(()=>!document.documentElement.dataset.swap);
+ const chapter=page.locator('#atlas-web');await chapter.scrollIntoViewIfNeeded();
+ await chapter.locator('.atlas-poster').evaluate(im=>im.decode());
+ await chapter.locator('.atlas-enter[href="/world/web/"]').click();
+ await page.waitForURL('**/world/web/');
+ await page.waitForFunction(()=>!document.documentElement.dataset.swap);
+ await page.goBack();await page.waitForURL('**/projects/');
+ await page.waitForFunction(()=>!document.documentElement.dataset.swap);
+ const cuts=await page.evaluate(()=>window.__cuts);
+ for(const kind of ['folio','world'])assert(cuts.some(x=>x.kind===kind&&x.ready&&x.animation.startsWith('fn-')),JSON.stringify(cuts));
+ assert(cuts.some(x=>x.kind==='world'&&x.direction==='back'&&x.ready),'world reverse missing');
+ assert(cuts.some(x=>x.kind==='world'&&x.oldNames.includes('fn-cinema-media')&&x.newNames?.includes('fn-cinema-media')),'world match cut missing');
+ assert.equal(await page.locator('[data-fn-shared]').count(),0,'stale shared names');
+ assert.equal(errors.length,0,errors.join('; '));
+ reports.push({width,cuts,errors});await page.screenshot({path:out+'/'+width+'-returned.png'});await page.close();
+}
+const reduced=await browser.newPage({reducedMotion:'reduce'});
+await reduced.addInitScript(()=>{window.__nativeCount=0;const v=document.startViewTransition;if(v)document.startViewTransition=function(cb){window.__nativeCount++;return v.call(this,cb)}});
+await reduced.goto(url+'/');await reduced.locator('.dock nav a[href="/projects/"]').click();await reduced.waitForURL('**/projects/');assert.equal(await reduced.evaluate(()=>window.__nativeCount),0);await reduced.close();
+await browser.close();fs.writeFileSync(out+'/report.json',JSON.stringify(reports,null,2));console.log('Editorial route transitions, actual shared world media, legacy anchor and reduced motion passed');

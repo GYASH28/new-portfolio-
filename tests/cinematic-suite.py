@@ -10,9 +10,9 @@ seen=[]
 def route(page,path):
  page.wait_for_function("path=>location.pathname===path",arg=path,timeout=7000)
  expect(page.locator("main h1").first).to_be_attached()
-def records(page,action,name,ms=800):
+def records(page,action,name,ms=1000):
  if os.environ.get("RECORD")!="1":
-  action();page.wait_for_timeout(min(ms,700));return
+  action();page.wait_for_timeout(min(ms,1000));return
  cdp=page.context.new_cdp_session(page)
  with tempfile.TemporaryDirectory() as td:
   d=Path(td);files=[]
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
  assert page.locator('#fn-assistant').evaluate('(e,first)=>e===first',first)
  assert page.evaluate('window.__documentMark')==mark
  kinds=page.evaluate("window.__transitionKinds")
- assert ['radial','forward'] in kinds and ['wipe','forward'] in kinds and ['wipe','back'] in kinds and ['sheet','forward'] in kinds,kinds
+ assert ['folio','forward'] in kinds and ['world','forward'] in kinds and ['case','forward'] in kinds and ['index','forward'] in kinds and ['index','back'] in kinds,kinds
  assert not err,err
  ctx.close()
  tiny=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)

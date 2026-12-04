@@ -5,7 +5,7 @@
  const phase=(p,a,b)=>ease((p-a)/(b-a));
  const beats=[{id:'ideas',from:.004,to:.30},{id:'build',from:.30,to:.64},{id:'systems',from:.64,to:.90},{id:'handoff',from:.90,to:1}];
  const steps=[
- [0,'idle','Always in the making.'],[.004,'question','Start with the problem.'],[.12,'observe','Understand what needs to change.'],[.22,'sketch','Explore a direction.'],[.32,'shape','Make the idea tangible.'],[.42,'build','Connect the pieces.'],[.52,'assemble','Turn the sketch into a system.'],[.64,'test','See what works.'],[.74,'refine','Learn from the result.'],[.84,'iterate','Refine the idea.'],[.94,'next','An idea in motion.']];
+ [0,'idle','Always in the making.'],[.004,'question','Start with the problem.'],[.12,'observe','Understand what needs to change.'],[.22,'sketch','Explore a direction.'],[.32,'shape','Make the idea tangible.'],[.42,'build','Connect the pieces.'],[.52,'assemble','Turn the sketch into a system.'],[.64,'test','See what works.'],[.74,'refine','Learn from the result.'],[.84,'iterate','Refine the idea.'],[.94,'next','Explore the selected work.']];
  function sample(p){
   p=clamp(p);
   const beat=beats.find(x=>p>=x.from&&p<x.to)?.id||(p>=.90?'handoff':'idle');

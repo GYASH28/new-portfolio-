@@ -1,34 +1,21 @@
-/* Camera handoff: no clipping, masks, artificial overlays or independent clock.
-   Both real section backgrounds remain full bleed. Foregrounds trade focus
-   while the existing native sticky tail keeps the outgoing scene in place. */
-html[data-route=home] .fn-scroll-leaf{position:relative;isolation:isolate;--fn-hold:0px;--fn-seat:0px;--fn-blend:1;--fn-enter:1;--fn-exit:0;--fn-in-y:0px;--fn-out-y:0px;--fn-in-scale:1;--fn-out-scale:1}
+/* Continuous editorial thread: native flow, no section overlap, clipping or opacity
+   animation. Each short color bridge physically belongs to the document. */
+html[data-route=home] main{position:relative;isolation:isolate}
+html[data-route=home] .fn-scroll-leaf{position:relative}
 html[data-route=home] .fn-scroll-shell{display:flow-root}
-html[data-route=home] .fn-scroll-face{isolation:isolate}
-html[data-route=home] .type-band{z-index:auto}
-@media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf.fn-scroll-hold{--fn-hold:100svh;margin-bottom:calc(-1 * var(--fn-hold))}
- html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin.fn-scroll-hold:not(.hero-fallback){height:calc(var(--hero-pin-length) + var(--fn-hold))}
- html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin.hero-fallback{--fn-hold:0px;margin-bottom:0}
- html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin.fn-scroll-hold{height:calc(100svh + 245vh + var(--fn-hold))}
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-shell>.sheet{min-height:100svh}
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-shell.fn-scroll-hold::after{content:"";display:block;height:var(--fn-hold);pointer-events:none}
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-shell.fn-scroll-hold>.fn-scroll-face{position:sticky;top:var(--fn-stick-top,0px)}
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf[data-seam-active]>.fn-scroll-face{
-  translate:0 calc(-1 * var(--fn-seat));opacity:var(--fn-blend);
- }
- /* Foregrounds use individual transforms; existing scroll and pointer transform
-    tracks remain intact. Decorative background paper/network stay at full bleed. */
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf[data-seam-active]>.fn-scroll-face>:not(.cover-paper,.network,.end-grain){
-  translate:0 var(--fn-in-y);scale:var(--fn-in-scale);opacity:var(--fn-enter);transform-origin:50% 50%;
- }
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf[data-seam-out]>.fn-scroll-face>:not(.cover-paper,.network,.end-grain){
-  translate:0 var(--fn-out-y);scale:var(--fn-out-scale);opacity:calc(1 - var(--fn-exit));transform-origin:50% 50%;
- }
- /* A keyboard-focused section must be readable even at a mid-scroll position. */
- html[data-route=home] .fn-scroll-leaf:is([data-seam-active],[data-seam-out]):has(:focus-visible)>.fn-scroll-face,
- html[data-route=home] .fn-scroll-leaf:is([data-seam-active],[data-seam-out]):has(:focus-visible)>.fn-scroll-face>*{opacity:1!important}
- html[data-route=home] .fn-scroll-leaf:is([data-seam-active],[data-seam-out]):has(:focus-visible)>.fn-scroll-face>*{translate:none!important;scale:none!important}
+html[data-route=home] .fn-story-stitch{
+ height:clamp(76px,12svh,132px);position:relative;pointer-events:none;
+ background-color:var(--stitch-to,var(--base));
+ background-image:url('/assets/img/grain.webp'),linear-gradient(180deg,var(--stitch-from,var(--base)),color-mix(in oklab,var(--stitch-from,var(--base)) 88%,var(--stitch-to,var(--base))) 18%,color-mix(in oklab,var(--stitch-from,var(--base)) 50%,var(--stitch-to,var(--base))) 50%,color-mix(in oklab,var(--stitch-from,var(--base)) 12%,var(--stitch-to,var(--base))) 82%,var(--stitch-to,var(--base)));
 }
-/* Existing click-navigation particle transition is intentionally untouched. */
+html[data-route=home] .fn-story-thread{position:absolute;top:0;left:0;width:100%;height:100%;z-index:4;overflow:hidden;pointer-events:none}
+.fn-story-thread path{stroke:url(#fn-thread-pigment);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fn-thread-ghost{opacity:.18}
+.fn-thread-live{opacity:.87}
+.fn-thread-tip{fill:#eeb44c;stroke:#142b2c;stroke-width:1;opacity:0;vector-effect:non-scaling-stroke}
+@media(max-width:760px){html[data-route=home] .fn-story-stitch{height:clamp(54px,8svh,82px)}.fn-story-thread path{stroke-width:1}}
+html.paused .fn-thread-tip,html.hero-lite .fn-thread-tip{display:none}
+@media(prefers-reduced-motion:reduce){.fn-thread-tip{display:none}}
+/* Preserve the existing click-navigation animation. */
 .fn-route-particles{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;contain:strict;z-index:19}
 @media(prefers-reduced-motion:reduce){.fn-route-particles{display:none!important}}

@@ -3,53 +3,40 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const context=vm.createContext({});vm.runInContext(fs.readFileSync('src/scroll-seams.js','utf8'),context);
-const model=context.FieldScrollSeams;
-assert.equal(model.progress(2000,1100,900),0);assert.equal(model.progress(2000,1550,900),.5);assert.equal(model.progress(2000,2000,900),1);
-assert.equal(model.pose(0,900).seat,900);assert.equal(model.pose(1,900).seat,0);let prev=[0,0,0];for(let i=0;i<=1000;i++){const p=model.pose(i/1000,900);for(const [j,v] of [p.blend,p.enter,p.exit].entries()){assert(v>=prev[j]-1e-8&&v<=1);prev[j]=v}assert(p.inY>=0&&p.outY<=0);assert.equal(p.seat,(1-i/1000)*900);assert((1-p.exit)*p.enter*p.blend<.08,'foregrounds overlap excessively');}
+const m=context.FieldScrollSeams;
+const samples=[{top:0,bottom:1000,light:false},{top:1100,bottom:2200,light:true},{top:2300,bottom:3200,light:false}];
+assert(m.threadPath(samples,1440).startsWith('M1404.00'));
+assert.equal(m.colorStops(samples,3200).length,6);
+assert.equal(m.lightColor('#f7ead1'),true);assert.equal(m.lightColor('rgb(20,43,44)'),false);
+assert.equal(m.threadProgress(100,100,[{length:0,x:10,y:0},{length:200,x:10,y:200}]).length,172);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
-const base=process.env.TEST_URL||'http://127.0.0.1:4173';
-const out='docs/verification-artifacts/scroll-seams';fs.mkdirSync(out,{recursive:true});
-const page=await browser.newPage({viewport:{width:1440,height:900}});
-const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
-await page.goto(base+'/');await page.locator('.fn-scroll-leaf').first().waitFor();
-const leaves=await page.locator('.fn-scroll-leaf').evaluateAll(els=>els.map(el=>({top:el.getBoundingClientRect().top+scrollY,hold:-parseFloat(getComputedStyle(el).marginBottom),height:el.firstElementChild.offsetHeight})));
-assert.equal(leaves.length,8,'homepage section count changed');
-assert(leaves.slice(0,-2).every(o=>o.hold>=899),'missing overlap distance');
-assert.equal(await page.locator('.story-pin').count(),0);
+const base=process.env.TEST_URL||'http://127.0.0.1:4173',out='docs/verification-artifacts/scroll-thread';fs.mkdirSync(out,{recursive:true});
 const reports=[];
-for(let i=1;i<leaves.length-1;i++){
- const incoming=page.locator('.fn-scroll-leaf').nth(i),outgoing=page.locator('.fn-scroll-leaf').nth(i-1);
- const y=leaves[i].top-450;
- if(y>await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight))continue;
- await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
- await page.waitForTimeout(220);
- const a=await outgoing.locator('.fn-scroll-face').evaluate(e=>e.getBoundingClientRect().toJSON());
- const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),clip:getComputedStyle(e).clipPath,opacity:Number(getComputedStyle(e).opacity),translate:getComputedStyle(e).translate}));
- assert(Math.abs(b.box.top)<3,'incoming composition not seated at viewport top');
- assert(a.bottom>=899,'outgoing composition does not cover viewport');
- assert.equal(b.clip,'none','old aperture remains');assert(b.opacity>.2&&b.opacity<.9,'camera cross-dissolve missing');
- assert.equal(await page.locator('.fn-seam-grains').count(),0,'rejected scroll canvas returned');
- await page.evaluate(y=>scrollTo({top:y+90,behavior:'instant'}),y);await page.waitForTimeout(100);
- await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await page.waitForTimeout(100);
- const reverse=await incoming.locator('.fn-scroll-face').evaluate(e=>Number(getComputedStyle(e).opacity));
- assert.equal(reverse,b.opacity,'reverse scroll changed the camera blend');
- await page.screenshot({path:out+'/'+i+'-midpoint.png'});
- reports.push({i,y,outgoing:a,incoming:b});
+for(const [width,height,reducedMotion] of [[1440,900,'no-preference'],[390,844,'no-preference'],[390,844,'reduce']]){
+ const page=await browser.newPage({viewport:{width,height},reducedMotion});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+ await page.goto(base+'/');await page.waitForFunction(()=>document.querySelector('.fn-thread-live')?.getAttribute('d')?.length>20);
+ const geometry=await page.evaluate(()=>{const leaves=[...document.querySelectorAll('.fn-scroll-leaf')],bridges=[...document.querySelectorAll('.fn-story-stitch')];return {count:leaves.length,bridges:bridges.map(e=>({top:e.getBoundingClientRect().top+scrollY,height:e.offsetHeight,from:e.style.getPropertyValue('--stitch-from'),to:e.style.getPropertyValue('--stitch-to'),paint:getComputedStyle(e).backgroundImage})),holds:leaves.map(e=>parseFloat(getComputedStyle(e).marginBottom)),path:document.querySelector('.fn-thread-live').getAttribute('d')}});
+ assert.equal(geometry.count,8);assert.equal(geometry.bridges.length,7);assert(geometry.holds.every(x=>x===0),'old overlap holds retained');
+ assert(geometry.bridges.every(x=>x.height>=54&&x.height<=132&&x.from&&x.to&&x.paint.includes('linear-gradient')));
+ assert(geometry.bridges.some(x=>x.from!==x.to),'no color variation');
+ assert.equal(await page.locator('[data-seam-active],[data-seam-out],.fn-seam-grains').count(),0);
+ const values=[];
+ for(let i=0;i<geometry.bridges.length;i++){
+  const b=geometry.bridges[i],y=Math.max(0,b.top+b.height*.5-height*.72);
+  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await page.waitForTimeout(150);
+  const v=await page.locator('.fn-thread-live').evaluate(e=>parseFloat(e.style.strokeDashoffset));
+  if(values.length&&reducedMotion==='no-preference')assert(v<values.at(-1),'thread did not draw forward');
+  values.push(v);if(i<3)await page.screenshot({path:out+'/'+width+'-'+reducedMotion+'-'+i+'.png'});
+ }
+ if(reducedMotion==='reduce')assert(values.every(x=>Math.abs(x)<1),'static thread should be fully drawn');
+ else{
+  const b=geometry.bridges[1],y=b.top+b.height*.5-height*.72;await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await page.waitForTimeout(180);
+  const v=await page.locator('.fn-thread-live').evaluate(e=>parseFloat(e.style.strokeDashoffset));assert(Math.abs(v-values[1])<1,'reverse scroll not deterministic');
+ }
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow');
+ await page.locator('.dock nav a[href="/projects/"]').click();await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-story-thread,.fn-story-stitch').count(),0);
+ assert.equal(errors.length,0,errors.join('; '));reports.push({width,reducedMotion,geometry,values,errors});await page.close();
 }
-await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(350);
-assert.equal(await page.locator('[data-seam-active],[data-seam-out]').count(),0,'reverse scroll left stale seam');assert.equal(await page.locator('.fn-seam-grains').count(),0);
-await page.locator('.dock nav a[href="/projects/"]').click();
-await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-scroll-leaf').count(),0,'effect leaked to projects');assert.equal(await page.locator('.fn-seam-grains').count(),0,'particle canvas leaked to projects');
-assert.equal(errors.length,0,errors.join('; '));await page.close();
-for(const reducedMotion of ['no-preference','reduce']){
- const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion});
- await mobile.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
- await mobile.goto(base+'/');await mobile.locator('.fn-scroll-leaf').first().waitFor();
- assert(await mobile.locator('.fn-scroll-leaf').evaluateAll(els=>els.every(e=>parseFloat(getComputedStyle(e).marginBottom)===0)),'mobile added pin');
- assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');
- await mobile.close();
-}
-await browser.close();
-fs.writeFileSync(out+'/report.json',JSON.stringify({leaves,reports,errors},null,2));
-console.log('Scroll seam model, layered homepage, reverse scroll, route isolation and compact fallback passed');
+await browser.close();fs.writeFileSync(out+'/report.json',JSON.stringify(reports,null,2));
+console.log('Continuous thread, color bridges, native flow, reversal and route isolation passed');

@@ -1,19 +1,43 @@
-/* Field Notes: scroll camera handoff and independent route animation. */
+/* Field Notes: continuous editorial thread and independent route animation. */
 (function(g){
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
  function hash(n){let x=(n|0)^0x9e3779b9;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296}
  function progress(top,y,h){return clamp((y+h-top)/Math.max(1,h))}
- // Film-style depth exchange: the two compositions share a viewport.
- // Background and foreground have separate timing to avoid overlapping headlines.
- function pose(p,h){
-  p=clamp(p);h=Math.max(1,h);
-  const enter=ease((p-.34)/.58),exit=ease((p-.06)/.43);
-  return {active:p>0&&p<1,seat:(1-p)*h,
-   blend:ease((p-.12)/.70),enter,exit,
-   inY:Math.min(94,h*.115)*(1-enter),outY:-Math.min(115,h*.145)*exit,
-   inScale:1+.045*(1-enter),outScale:1-.055*exit};
+ // Continuous document-space thread. No section transforms or masking.
+ function threadPath(sections,width){
+  if(!sections.length)return '';
+  const gutter=Math.max(11,Math.min(38,width*.025)),side=i=>i%2===0?width-gutter:gutter;
+  const first=sections[0],start=Math.max(first.top,first.bottom-92);
+  let x=side(0),y=start,d='M'+x.toFixed(2)+' '+y.toFixed(2);
+  for(let i=0;i<sections.length;i++){
+   const section=sections[i],end=Math.max(y,section.bottom);
+   if(end>y){d+=' V'+end.toFixed(2);y=end}
+   const next=sections[i+1];if(!next)break;
+   const nx=side(i+1),ny=Math.max(y,next.top),gap=ny-y;
+   // A smooth S-shaped stitch spans the actual color bridge; vertical tangents
+   // join the adjoining margin lines without a break or sudden direction change.
+   d+=' C'+x.toFixed(2)+' '+(y+gap*.86).toFixed(2)+' '+nx.toFixed(2)+' '+(ny-gap*.86).toFixed(2)+' '+nx.toFixed(2)+' '+ny.toFixed(2);
+   x=nx;y=ny;
+  }
+  return d;
  }
- function depart(p){return ease(p)}
+ function colorStops(sections,height){
+  const list=[];for(const s of sections){
+   const c=s.light?'#9b4b30':'#eeb44c';
+   for(const y of [s.top,s.bottom])list.push({offset:clamp(y/Math.max(1,height)),color:c});
+  }return list;
+ }
+ function lightColor(color){const hex=/^#([0-9a-f]{6})$/i.exec(color);const rgb=hex?[0,2,4].map(i=>parseInt(hex[1].slice(i,i+2),16)):color.match(/\d+(?:\.\d+)?/g)?.slice(0,3).map(Number);if(!rgb||rgb.length<3)return false;return (.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>135}
+ function threadProgress(y,h,points){
+  if(!points.length)return {length:0,x:0,y:0};
+  const target=y+h*.72;
+  if(target<=points[0].y)return points[0];
+  if(target>=points.at(-1).y)return points.at(-1);
+  let lo=0,hi=points.length-1;
+  while(hi-lo>1){const m=(lo+hi)>>1;if(points[m].y<=target)lo=m;else hi=m}
+  const a=points[lo],b=points[hi],t=clamp((target-a.y)/Math.max(.001,b.y-a.y));
+  return {length:a.length+(b.length-a.length)*t,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+ }
  // Route transition: a directional field of individual expanding/contracting ink cells.
  // At exactly 50% it is fully opaque, allowing the real router to swap behind it.
  function cell(i,x,y,cols,rows,p,reverse){
@@ -64,5 +88,5 @@
   }
   raf=requestAnimationFrame(frame);return job;
  }
- g.FieldScrollSeams=Object.freeze({progress,pose,depart,cell,transition});
+ g.FieldScrollSeams=Object.freeze({progress,threadPath,colorStops,lightColor,threadProgress,cell,transition});
 })(globalThis);

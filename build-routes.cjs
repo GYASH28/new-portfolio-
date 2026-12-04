@@ -119,7 +119,27 @@ function fingerprintAssets(shell) {
 // Keep the primary face preloads from the application shell; the small mono face is also visible above the fold.
 const mono = '<link rel="preload" href="/assets/fonts/e1896b13b2b1.woff2" as="font" type="font/woff2" crossorigin>';
 const navAliases = { home: '/', projects: '/projects/', about: '/about/', contact: '/contact/' };
-const base = fingerprintAssets(fs.readFileSync(path.join(output, 'index.html'), 'utf8'))
+// Preserve the authored stylesheet order while reducing blocking requests.
+function bundleStyles(shell) {
+ const links=[...shell.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+ if(!links.length)return shell;
+ const sheets=links.map(([,href])=>{
+  const rel=href.split('?')[0].replace(/^\//,'');
+  const file=path.resolve(output,rel);
+  if(!file.startsWith(output+path.sep)||!fs.existsSync(file))throw Error('Missing stylesheet '+rel);
+  const css=fs.readFileSync(file,'utf8');
+  if(/@import\s|@charset\s/i.test(css))throw Error('Stylesheet needs separate handling '+rel);
+  return '/* '+rel+' */\n'+css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,(full,quote,value)=>{
+   if(/^(?:\/|#|data:|https?:|blob:)/i.test(value)||value.startsWith('var('))return full;
+   const resolved=path.posix.normalize(path.posix.join(path.posix.dirname(rel),value));
+   if(resolved.startsWith('../'))throw Error('Asset outside site '+resolved);
+   return 'url("/'+resolved+'")';
+  });
+ });
+ fs.writeFileSync(path.join(output,'field-notes.bundle.css'),sheets.join('\n\n'));
+ let first=true;return shell.replace(/<link rel="stylesheet" href="([^"]+)">/g,()=>{if(!first)return '';first=false;return '<link rel="stylesheet" href="/field-notes.bundle.css">'});
+}
+const base = fingerprintAssets(bundleStyles(fs.readFileSync(path.join(output, 'index.html'), 'utf8')))
   .replace(/href="#(home|projects|about|contact)"/g, (_, route) => 'href="' + navAliases[route] + '"')
   .replace('</head>', mono + '</head>');
 const projectList = entries => list(entries, p => `<a href="/project/${p.slug}/">${escape(p.name)}</a> — ${escape(p.desc)}`);

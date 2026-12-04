@@ -11,6 +11,14 @@ for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[768,1024],[430,9
  try{
  await page.addInitScript(()=>{try{sessionStorage.setItem('notebook-studio-boot','1')}catch{}});
  await page.goto(base+'/');await page.locator('.hero-pin').waitFor();
+ if(!baseline){
+ await page.waitForFunction(()=>{const hero=document.querySelector('.hero');return hero&&hero.style.getPropertyValue('--mx')!==''},{},{timeout:5000});
+ const before=await page.locator('.hero').evaluate(e=>e.style.getPropertyValue('--mx'));
+ await page.mouse.move(width*.87,height*.42);await page.waitForTimeout(400);
+ const after=await page.locator('.hero').evaluate(e=>e.style.getPropertyValue('--mx'));
+ if(width>768)assert.notEqual(after,before,'shared scheduler/pointer motion stalled');
+ assert.equal(errors.length,0,errors.join('; '));
+ }
  const info=await page.locator('.hero-pin').evaluate(el=>({height:el.getBoundingClientRect().height,stage:el.firstElementChild.getBoundingClientRect().height,top:el.getBoundingClientRect().top+scrollY}));
  const travel=Math.max(0,info.height-info.stage),samples=[];
  async function sample(y){await page.evaluate(y=>scrollTo(0,y),Math.round(y));await page.waitForTimeout(440);return page.evaluate(()=>{

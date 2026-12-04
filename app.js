@@ -239,7 +239,7 @@ function drawArchive(){
  if(before)archiveShift(dest,before);
  dirty=true;wake()
 }
-function cleanup(){scrollLeaves=[];storyThread=null;main.classList.remove('fn-color-story');for(const k of ['base','next','wash','radius','x','y'])main.style.removeProperty('--fn-field-'+k);heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
+function cleanup(){scrollLeaves=[];storyThread=null;heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
 // Keep footer clearance tied to the rendered dock and rebind the footer on SPA routes.
 const footerIntersection=new IntersectionObserver(([entry])=>{
  if(entry?.target.isConnected)root.toggleAttribute('data-footer-visible',entry.isIntersecting);
@@ -267,38 +267,65 @@ function mountScrollLeaves(){
  const children=[...main.children].filter(el=>el.matches('.hero-pin,.exhibit-pin,.sheet,.end-cover'));
  $('.type-band',main)?.remove();
  for(const [index,stage] of children.entries()){
-  const pin=stage.matches('.hero-pin,.exhibit-pin'),visual=pin?stage.firstElementChild:stage;
-  stage.classList.add('fn-scroll-leaf');stage.dataset.seamIndex=String(index);
+  let leaf=stage,visual=stage;
+  const pin=stage.matches('.hero-pin,.exhibit-pin');
+  if(pin)visual=stage.firstElementChild;
+  else{leaf=document.createElement('div');leaf.className='fn-scroll-shell';stage.before(leaf);leaf.append(stage)}
+  leaf.classList.add('fn-scroll-leaf');leaf.dataset.seamIndex=String(index);
   visual.classList.add('fn-scroll-face');
-  scrollLeaves.push({leaf:stage,visual,pin,index,top:0,height:0,hold:0});
+  const bridge=index?document.createElement('div'):null;
+  if(bridge){
+   bridge.className='fn-living-seam';bridge.dataset.chapter=String(index);bridge.setAttribute('aria-hidden','true');
+   bridge.innerHTML='<svg class="fn-living-art" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="fn-pigment-'+index+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b3825"/><stop offset="35%" stop-color="#bd633f"/><stop offset="58%" stop-color="#e8b36d"/><stop offset="100%" stop-color="#9b4b30"/></linearGradient></defs><path class="fn-palette-next"/><path class="fn-palette-edge"/><path class="fn-living-shadow"/><path class="fn-living-ribbon" fill="url(#fn-pigment-'+index+')"/><path class="fn-living-spine"/><path class="fn-living-branches"/><g class="fn-living-terminals"><circle/><circle/><circle/></g><path class="fn-living-node"/></svg>';
+   leaf.before(bridge);
+  }
+  scrollLeaves.push({leaf,visual,pin,index,bridge,top:0,height:0,hold:0});
  }
- const field=document.createElement('div');
- field.className='fn-page-pigment';field.setAttribute('aria-hidden','true');
- main.prepend(field);main.classList.add('fn-color-story');
- storyThread={field,events:[],last:'',origin:{x:.72,y:.48}};
+ storyThread={seams:[],origin:.72};
 }
 function measureScrollLeaves(){
- const t=storyThread,model=globalThis.FieldScrollSeams;if(!scrollLeaves.length||!t||!model)return;
- const sun=$('.hero .cover-sun',main),hero=$('.hero',main),sr=sun?.getBoundingClientRect(),hr=hero?.getBoundingClientRect();
- const w=innerWidth,h=innerHeight;
- if(sr?.width&&hr?.height)t.origin={x:clamp((sr.left+sr.width/2)/w,.12,.90),y:clamp((sr.top+sr.height/2-hr.top)/h,.18,.82)};
- for(const o of scrollLeaves){const r=o.leaf.getBoundingClientRect();o.top=r.top+scrollY;o.height=o.visual.offsetHeight;o.hold=0}
- t.events=model.timeline(scrollLeaves.map(o=>o.top),h,scrollLeaves[0].leaf.offsetHeight,t.origin);
- t.last='';updateScrollLeaves(scrollY,h,motionOff()||root.classList.contains('hero-lite'));
+ if(!scrollLeaves.length||!storyThread)return;
+ const model=globalThis.FieldScrollSeams,w=main.clientWidth,sections=[];
+ // Use the sun's authored horizontal position; its vertical motion is still
+ // controlled by the hero. No copies or modification of the portrait.
+ const sun=$('.hero .cover-sun',main),mr=main.getBoundingClientRect();
+ const sr=sun?.getBoundingClientRect();
+ storyThread.origin=sr?.width?clamp((sr.left+sr.width/2-mr.left)/Math.max(1,w),.20,.88):.72;
+ for(const o of scrollLeaves){
+  const r=o.leaf.getBoundingClientRect(),style=getComputedStyle(o.visual);
+  o.top=r.top+scrollY;o.height=o.visual.offsetHeight;o.hold=0;
+  const bg=style.backgroundColor==='rgba(0, 0, 0, 0)'?(style.getPropertyValue('--base').trim()||'#142b2c'):style.backgroundColor;
+  sections.push({bg,light:model.lightColor(bg)});
+ }
+ storyThread.seams=[];
+ for(let i=1;i<sections.length;i++){
+  const o=scrollLeaves[i],bridge=o.bridge,svg=$('svg',bridge),r=bridge.getBoundingClientRect();
+  const from=sections[i-1],to=sections[i],port=model.ports(i-1,w,storyThread.origin);
+  bridge.style.setProperty('--stitch-from',from.bg);bridge.style.setProperty('--stitch-to',to.bg);
+  bridge.style.setProperty('--stitch-ink',to.light?'#873e2a':'#eeb44c');
+  svg.setAttribute('viewBox','0 0 '+w+' '+Math.max(1,r.height));
+  o.leaf.style.setProperty('--fn-signal-x',port.to+'px');
+  o.leaf.style.setProperty('--fn-signal-color',to.light?'#873e2a':'#eeb44c');
+  o.leaf.classList.toggle('fn-signal-leaf',i<sections.length-1);
+  storyThread.seams.push({el:bridge,svg,index:i-1,top:r.top+scrollY,w,h:Math.max(1,r.height),last:-1,
+   next:$('.fn-palette-next',svg),edge:$('.fn-palette-edge',svg),shadow:$('.fn-living-shadow',svg),ribbon:$('.fn-living-ribbon',svg),spine:$('.fn-living-spine',svg),branches:$('.fn-living-branches',svg),node:$('.fn-living-node',svg),terminals:$$('circle',svg)});
+ }
 }
 function updateScrollLeaves(y,h,off){
- const t=storyThread,model=globalThis.FieldScrollSeams;if(!t||!model||!t.events.length)return;
- const f=model.sample(y,innerWidth,h,t.events,root.dataset.theme==='paper',off);
- const key=[f.chapter,Math.round(f.progress*1000),f.base,f.next].join(':');if(key===t.last)return;t.last=key;
- const s=main.style;
- s.setProperty('--fn-field-base',f.base);
- s.setProperty('--fn-field-next',f.next);
- s.setProperty('--fn-field-wash',f.wash);
- s.setProperty('--fn-field-radius',Math.max(.01,f.radius).toFixed(2)+'px');
- s.setProperty('--fn-field-x',(f.x*100).toFixed(3)+'%');
- s.setProperty('--fn-field-y',(f.y*100).toFixed(3)+'%');
- t.field.dataset.chapter=String(f.chapter);t.field.dataset.bloom=f.progress.toFixed(3);
- t.field.toggleAttribute('data-bloom-active',f.progress>0&&f.progress<1);
+ const t=storyThread,model=globalThis.FieldScrollSeams;if(!t||!model)return;
+ for(const s of t.seams){
+  const visible=s.top+s.h>=y-h*.15&&s.top<=y+h*1.15;
+  const p=off?1:visible?model.seamProgress(s.top,y,h,s.h):s.top<y?1:0;
+  // A short local SVG, updated only when its scroll pose changes.
+  if(Math.abs(p-s.last)<.001)continue;s.last=p;
+  const f=model.pose(p,s.w,s.h,s.index,t.origin);
+  s.next.setAttribute('d',f.colorField);s.edge.setAttribute('d',f.pigment);
+  s.shadow.setAttribute('d',f.ribbon);s.ribbon.setAttribute('d',f.ribbon);
+  s.spine.setAttribute('d',f.center);s.branches.setAttribute('d',f.branches);s.node.setAttribute('d',f.node);
+  s.el.style.setProperty('--fn-pigment-energy',f.energy.toFixed(3));
+  s.el.dataset.morph=p.toFixed(3);
+  s.terminals.forEach((el,i)=>{const a=f.terminals[i];el.setAttribute('r',a?String(a.r):'0');if(a){el.setAttribute('cx',String(a.x));el.setAttribute('cy',String(a.y))}});
+ }
 }
 function leafNaturalTop(el){
  const o=scrollLeaves.find(o=>o.visual===el);
@@ -460,8 +487,8 @@ document.addEventListener('input',e=>{if(e.target.id==='archive-search'){filter.
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
 addEventListener('scroll',wake,{passive:true});addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=e.pointerType==='mouse';if(pointer.active&&!motionOff())addTrail(e.clientX,e.clientY);wake()},{passive:true});document.addEventListener('pointerover',e=>{const a=e.target.closest('[data-preview]');if(a&&!touch.matches&&!motionOff()){const p=project(a.dataset.preview);if(p?.images?.length){hoverSlug=p.slug;preview.hidden=false;$('img',preview).src=asset(p.images[0].src);$('span',preview).textContent=p.name;wake()}}const probe=e.target.closest('[data-probe],button,a');$('#probe span').textContent=probe?.dataset.probe|| (probe?'OPEN':'PROBE')});document.addEventListener('pointerout',e=>{let a=e.target.closest('[data-preview]');if(a&&!a.contains(e.relatedTarget)){preview.hidden=true;hoverSlug=''}});document.addEventListener('visibilitychange',()=>{if(document.hidden){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0}else{dirty=true;wake()}});reduce.addEventListener('change',syncMotion);
 const obs=new ResizeObserver(()=>{dirty=true;wake()});obs.observe(main);document.fonts.ready.then(()=>{dirty=true;navActive();wake()});
-function readLayout(){navHeight=$(".dock").offsetHeight;try{measureScrollLeaves()}catch(err){storyThread=null;main.classList.remove('fn-color-story');$('.fn-page-pigment',main)?.remove();console.warn('Color field layout unavailable',err)}sheetRects=$$("[data-sheet]").map(s=>[s.dataset.sheet,leafNaturalTop(s)]);chapterRects=$$('.case-chapter').map(s=>[s.id,s.getBoundingClientRect().top+scrollY]);scrollMax=Math.max(1,document.documentElement.scrollHeight-innerHeight);heroRect=heroEl?.getBoundingClientRect()||null;rect=frameEl?.getBoundingClientRect()||null;for(const e of sceneEls){const r=e.getBoundingClientRect();e._top=leafNaturalTop(e);e._height=r.height;const child=e.firstElementChild;const cs=child?getComputedStyle(child):null;e._pinTop=cs&&cs.position==='sticky'?parseFloat(cs.top)||0:null;e._pinTravel=e._pinTop===null?0:Math.max(0,r.height-child.offsetHeight-(scrollLeaves.find(o=>o.leaf===e)?.hold||0));if(e.classList.contains('work-pin')){let win=$('.feature-window',e),track=$('.feature-layout',e);e._travel=Math.max(0,track.scrollWidth-win.clientWidth)}}if(canvas&&ctx&&heroRect){let dpr=Math.min(1.5,devicePixelRatio||1);const w=Math.round(heroRect.width*dpr),h=Math.round(heroRect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);const W=heroRect.width,H=heroRect.height;paths=[[[.57,.16],[.64,.16],[.68,.22],[.91,.22],[.96,.17]],[[.56,.79],[.67,.79],[.72,.70],[.93,.70],[.97,.76]],[[.64,.12],[.75,.12],[.78,.08],[.93,.08]],[[.61,.57],[.64,.57],[.67,.63],[.96,.63]],[[.57,.92],[.82,.92],[.86,.86],[.99,.86]]].map(q=>q.map(([x,y])=>[x*W,y*H]));lastDraw=0}}measureTypography();measureHeroTrace();dirty=false}
-function drawNetwork(t,progress){if(!ctx||!heroRect||t-lastDraw<33)return;lastDraw=t;let w=heroRect.width,h=heroRect.height;ctx.clearRect(0,0,w,h);let paper=root.dataset.theme==='paper'||route==='home';ctx.lineWidth=1;ctx.strokeStyle=paper?'#142b2c55':'#eeb44c68';ctx.fillStyle=paper?'#2859b8':'#eeb44c';ctx.font='9px monospace';for(let j=0;j<paths.length;j++){let p=paths[j];ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.globalAlpha=.22+.78*clamp(progress*2.8-j*.16);ctx.stroke();ctx.globalAlpha=1;let end=p[p.length-1];ctx.beginPath();ctx.arc(...end,3,0,Math.PI*2);ctx.fill();if(w>780){ctx.textAlign='right';/* Hero process has its own labels; avoid collision with canvas text. */}let pos=((t/1700+j*.23)%1)*(p.length-1),i=Math.floor(pos),f=pos-i;let a=p[i],b=p[i+1]||a;ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.8,0,Math.PI*2);ctx.fill()} }
+function readLayout(){navHeight=$(".dock").offsetHeight;try{measureScrollLeaves()}catch(err){storyThread=null;console.warn('Living pigment layout unavailable',err)}sheetRects=$$("[data-sheet]").map(s=>[s.dataset.sheet,leafNaturalTop(s)]);chapterRects=$$('.case-chapter').map(s=>[s.id,s.getBoundingClientRect().top+scrollY]);scrollMax=Math.max(1,document.documentElement.scrollHeight-innerHeight);heroRect=heroEl?.getBoundingClientRect()||null;rect=frameEl?.getBoundingClientRect()||null;for(const e of sceneEls){const r=e.getBoundingClientRect();e._top=leafNaturalTop(e);e._height=r.height;const child=e.firstElementChild;const cs=child?getComputedStyle(child):null;e._pinTop=cs&&cs.position==='sticky'?parseFloat(cs.top)||0:null;e._pinTravel=e._pinTop===null?0:Math.max(0,r.height-child.offsetHeight-(scrollLeaves.find(o=>o.leaf===e)?.hold||0));if(e.classList.contains('work-pin')){let win=$('.feature-window',e),track=$('.feature-layout',e);e._travel=Math.max(0,track.scrollWidth-win.clientWidth)}}if(canvas&&ctx&&heroRect){let dpr=Math.min(1.5,devicePixelRatio||1);const w=Math.round(heroRect.width*dpr),h=Math.round(heroRect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);const W=heroRect.width,H=heroRect.height;paths=[[[.57,.16],[.64,.16],[.68,.22],[.91,.22],[.96,.17]],[[.56,.79],[.67,.79],[.72,.70],[.93,.70],[.97,.76]],[[.64,.12],[.75,.12],[.78,.08],[.93,.08]],[[.61,.57],[.64,.57],[.67,.63],[.96,.63]],[[.57,.92],[.82,.92],[.86,.86],[.99,.86]]].map(q=>q.map(([x,y])=>[x*W,y*H]));lastDraw=0}}measureTypography();measureHeroTrace();dirty=false}
+function drawNetwork(t,progress){if(!ctx||!heroRect||t-lastDraw<33)return;lastDraw=t;let w=heroRect.width,h=heroRect.height;ctx.clearRect(0,0,w,h);let paper=root.dataset.theme==='paper';ctx.lineWidth=1;ctx.strokeStyle=paper?'#142b2c55':'#eeb44c68';ctx.fillStyle=paper?'#2859b8':'#eeb44c';ctx.font='9px monospace';for(let j=0;j<paths.length;j++){let p=paths[j];ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.globalAlpha=.22+.78*clamp(progress*2.8-j*.16);ctx.stroke();ctx.globalAlpha=1;let end=p[p.length-1];ctx.beginPath();ctx.arc(...end,3,0,Math.PI*2);ctx.fill();if(w>780){ctx.textAlign='right';/* Hero process has its own labels; avoid collision with canvas text. */}let pos=((t/1700+j*.23)%1)*(p.length-1),i=Math.floor(pos),f=pos-i;let a=p[i],b=p[i+1]||a;ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.8,0,Math.PI*2);ctx.fill()} }
 const motionPhase=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)};
 function tick(t){raf=0;if(document.hidden)return;let dt=clamp(t-(lastTime||t),0,33);lastTime=t;const sy=scrollY, h=innerHeight, off=motionOff();if(dirty)readLayout();const dtSafe=Math.max(1,dt||16.67);if(motionY===null||motionRoute!==route||off||Math.abs(sy-motionY)>h*2.5){motionY=sy;motionRoute=route}motionY=globalThis.FieldHeroScroll?.smooth(motionY,sy,dtSafe)??(motionY+(sy-motionY)*(1-Math.exp(-dtSafe/85)));if(Math.abs(sy-motionY)<.35)motionY=sy;const vy=motionY;updateScrollLeaves(sy,h,off||root.classList.contains('hero-lite'));updateTypography(vy,h,off);let ydelta=(sy-lastY)*16.67/dtSafe;velocity+=(ydelta-velocity)*(1-Math.exp(-dtSafe/115));lastY=sy;let isHero=heroEl&&sy<(sceneEls[0]?._height||h),heroOff=off||root.classList.contains('hero-lite');if(root.hasAttribute('data-hero-visible')!==!!isHero)root.toggleAttribute('data-hero-visible',!!isHero);let navH=navHeight; // cached read phase
 let updates=sceneEls.map(e=>{const pinned=e._pinTop!==null&&e._pinTravel>1;let p=pinned?clamp((vy-e._top+e._pinTop)/e._pinTravel):clamp((vy+h-e._top)/(e._height+h));if(e.classList.contains('hero-pin')&&!pinned)p=0;return [e,p]});let sectionCurrent='01';for(const [name,top] of sheetRects){if(top-sy<h*.48)sectionCurrent=name} // layout reads cached

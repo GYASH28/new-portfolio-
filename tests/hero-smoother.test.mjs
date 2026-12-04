@@ -27,3 +27,21 @@ assert.equal(sample(.44).project,1);
 assert.equal(sample(.62).project,2);
 assert.deepEqual(cinema(.44),cinema(.44),'pure reversible poses');
 console.log('Cinema blocking, project cuts, continuous positions, and non-resetting exit passed');
+
+const process=context.FieldHeroScroll.process;
+assert.equal(process(0).open,0);
+assert.equal(process(.3).open,1);
+assert.equal(process(1).line,1);
+assert.equal(process(1).finish,1);
+let prior=process(0);
+for(let i=1;i<=200;i++){
+ const f=process(i/200);
+ assert(Object.values(f).every(x=>Number.isFinite(x)&&x>=0&&x<=1));
+ assert(f[1]>=f[2]&&f[2]>=f[3]&&f[3]>=f[4],'process stages out of order');
+ assert(f.line>=prior.line-1e-12,'process path reversed');
+ assert(f.open>=prior.open,'portrait opening reversed');
+ prior=f;
+}
+assert.equal(process(.45)[1],1);assert.equal(process(.45)[2],1);assert.equal(process(.45)[4],0);
+assert.deepEqual(process(.45),process(.45),'reversible deterministic timeline');
+console.log('Process reveals, coordinated line, portrait opening, and reversible endpoints passed');

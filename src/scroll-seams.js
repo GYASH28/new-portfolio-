@@ -1,16 +1,17 @@
-/* Field Notes: scroll aperture geometry and independent route animation. */
+/* Field Notes: scroll camera handoff and independent route animation. */
 (function(g){
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
  function hash(n){let x=(n|0)^0x9e3779b9;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296}
  function progress(top,y,h){return clamp((y+h-top)/Math.max(1,h))}
- // A stationary incoming composition is exposed through three broad blades.
- // All coordinates are in viewport pixels, so the revealed content does not slide.
- function pose(p,h,height=h){
+ // Film-style depth exchange: the two compositions share a viewport.
+ // Background and foreground have separate timing to avoid overlapping headlines.
+ function pose(p,h){
   p=clamp(p);h=Math.max(1,h);
-  const seat=(1-p)*h;
-  const wide=.40*ease(p/.30)+.60*ease((p-.22)/.78);
-  const tall=ease(p/.45),top=(1-tall)*h*.5;
-  return {active:p>0&&p<1,seat,top,bottom:Math.max(0,height-h+top),left:(1-wide)*70,right:(1-wide)*30};
+  const enter=ease((p-.34)/.58),exit=ease((p-.06)/.43);
+  return {active:p>0&&p<1,seat:(1-p)*h,
+   blend:ease((p-.12)/.70),enter,exit,
+   inY:Math.min(94,h*.115)*(1-enter),outY:-Math.min(115,h*.145)*exit,
+   inScale:1+.045*(1-enter),outScale:1-.055*exit};
  }
  function depart(p){return ease(p)}
  // Route transition: a directional field of individual expanding/contracting ink cells.

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const context=vm.createContext({});vm.runInContext(fs.readFileSync('src/scroll-seams.js','utf8'),context);
 const model=context.FieldScrollSeams;
 assert.equal(model.progress(2000,1100,900),0);assert.equal(model.progress(2000,1550,900),.5);assert.equal(model.progress(2000,2000,900),1);
-assert.equal(model.pose(0,900).seat,900);assert.equal(model.pose(1,900).seat,0);let prev=[450,70,30];for(let i=0;i<=100;i++){const p=model.pose(i/100,900);for(const [j,v] of [p.top,p.left,p.right].entries()){assert(v>=0&&v<=prev[j]+1e-8);prev[j]=v}assert.equal(p.seat,(1-i/100)*900);}
+assert.equal(model.pose(0,900).seat,900);assert.equal(model.pose(1,900).seat,0);let prev=[0,0,0];for(let i=0;i<=1000;i++){const p=model.pose(i/1000,900);for(const [j,v] of [p.blend,p.enter,p.exit].entries()){assert(v>=prev[j]-1e-8&&v<=1);prev[j]=v}assert(p.inY>=0&&p.outY<=0);assert.equal(p.seat,(1-i/1000)*900);assert((1-p.exit)*p.enter*p.blend<.08,'foregrounds overlap excessively');}
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
 const base=process.env.TEST_URL||'http://127.0.0.1:4173';
 const out='docs/verification-artifacts/scroll-seams';fs.mkdirSync(out,{recursive:true});
@@ -25,20 +25,20 @@ for(let i=1;i<leaves.length-1;i++){
  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
  await page.waitForTimeout(220);
  const a=await outgoing.locator('.fn-scroll-face').evaluate(e=>e.getBoundingClientRect().toJSON());
- const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),clip:getComputedStyle(e).clipPath,translate:getComputedStyle(e).translate}));
+ const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),clip:getComputedStyle(e).clipPath,opacity:Number(getComputedStyle(e).opacity),translate:getComputedStyle(e).translate}));
  assert(Math.abs(b.box.top)<3,'incoming composition not seated at viewport top');
  assert(a.bottom>=899,'outgoing composition does not cover viewport');
- assert(b.clip.startsWith('inset('),'aperture missing');
+ assert.equal(b.clip,'none','old aperture remains');assert(b.opacity>.2&&b.opacity<.9,'camera cross-dissolve missing');
  assert.equal(await page.locator('.fn-seam-grains').count(),0,'rejected scroll canvas returned');
  await page.evaluate(y=>scrollTo({top:y+90,behavior:'instant'}),y);await page.waitForTimeout(100);
  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await page.waitForTimeout(100);
- const reverse=await incoming.locator('.fn-scroll-face').evaluate(e=>getComputedStyle(e).clipPath);
- assert.equal(reverse,b.clip,'reverse scroll changed the aperture');
+ const reverse=await incoming.locator('.fn-scroll-face').evaluate(e=>Number(getComputedStyle(e).opacity));
+ assert.equal(reverse,b.opacity,'reverse scroll changed the camera blend');
  await page.screenshot({path:out+'/'+i+'-midpoint.png'});
  reports.push({i,y,outgoing:a,incoming:b});
 }
 await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(350);
-assert.equal(await page.locator('[data-seam-active]').count(),0,'reverse scroll left stale seam');assert.equal(await page.locator('.fn-seam-grains').count(),0);
+assert.equal(await page.locator('[data-seam-active],[data-seam-out]').count(),0,'reverse scroll left stale seam');assert.equal(await page.locator('.fn-seam-grains').count(),0);
 await page.locator('.dock nav a[href="/projects/"]').click();
 await page.waitForURL('**/projects/');assert.equal(await page.locator('.fn-scroll-leaf').count(),0,'effect leaked to projects');assert.equal(await page.locator('.fn-seam-grains').count(),0,'particle canvas leaked to projects');
 assert.equal(errors.length,0,errors.join('; '));await page.close();

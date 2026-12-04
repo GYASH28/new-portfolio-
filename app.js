@@ -298,20 +298,29 @@ function updateScrollLeaves(y,h,off){
   const o=scrollLeaves[i],prev=scrollLeaves[i-1],next=scrollLeaves[i+1];
   const canEnter=enabled&&prev?.hold>=h*.95&&!o.visual.matches('.end-cover')&&o.height>=h*.95;
   const q=canEnter?model.progress(o.top,y,h):1;
-  const out=enabled&&next&&o.hold>=h*.95&&next.height>=h*.95?model.progress(next.top,y,h):0;
+  const canExit=enabled&&next&&o.hold>=h*.95&&!next.visual.matches('.end-cover')&&next.height>=h*.95;
+  const out=canExit?model.progress(next.top,y,h):0;
   if(Math.abs(q-o.lastIn)>.0001){
-   o.lastIn=q;const p=model.pose(q,h,o.height);
+   o.lastIn=q;const p=model.pose(q,h);
    if(canEnter&&p.active){
     o.leaf.style.setProperty('--fn-seat',p.seat.toFixed(2)+'px');
-    o.leaf.style.setProperty('--fn-cut-top',p.top.toFixed(2)+'px');
-    o.leaf.style.setProperty('--fn-cut-bottom',p.bottom.toFixed(2)+'px');
-    o.leaf.style.setProperty('--fn-cut-left',p.left.toFixed(3)+'%');
-    o.leaf.style.setProperty('--fn-cut-right',p.right.toFixed(3)+'%');
+    o.leaf.style.setProperty('--fn-blend',p.blend.toFixed(4));
+    o.leaf.style.setProperty('--fn-enter',p.enter.toFixed(4));
+    o.leaf.style.setProperty('--fn-in-y',p.inY.toFixed(2)+'px');
+    o.leaf.style.setProperty('--fn-in-scale',p.inScale.toFixed(4));
     o.leaf.setAttribute('data-seam-active','');
    }else o.leaf.removeAttribute('data-seam-active');
   }
-  if(i===1){const ribbon=$('.type-band',main);if(ribbon){const opacity=canEnter?1-clamp((q-.02)/.16):1;if(ribbon.style.opacity!==String(opacity))ribbon.style.opacity=String(opacity)}}
-  if(Math.abs(out-o.lastOut)>.0001){o.lastOut=out;o.leaf.style.setProperty('--fn-seam-depart',model.depart(out).toFixed(4));}
+  if(i===1){const ribbon=$('.type-band',main);if(ribbon){const opacity=canEnter?1-model.pose(q,h).blend:1;if(ribbon.style.opacity!==String(opacity))ribbon.style.opacity=String(opacity)}}
+  if(Math.abs(out-o.lastOut)>.0001){
+   o.lastOut=out;const p=model.pose(out,h);
+   if(canExit&&p.active){
+    o.leaf.style.setProperty('--fn-exit',p.exit.toFixed(4));
+    o.leaf.style.setProperty('--fn-out-y',p.outY.toFixed(2)+'px');
+    o.leaf.style.setProperty('--fn-out-scale',p.outScale.toFixed(4));
+    o.leaf.setAttribute('data-seam-out','');
+   }else o.leaf.removeAttribute('data-seam-out');
+  }
  }
 }
 function leafNaturalTop(el){

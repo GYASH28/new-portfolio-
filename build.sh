@@ -18,5 +18,13 @@ const ready=fs.existsSync(dir+'/avatar.mjs')&&fs.existsSync(dir+'/avatar-motion.
 fs.writeFileSync('site/src/expression-config.mjs','export const expressionReady = '+ready+';\n');
 console.log('Expression pack: '+(ready?'original 20 poses':'approved 73-frame fallback'));
 JS
+# Use the editorial News face when ready, without a forced late swap under slow loading.
+node - <<'JS'
+const fs = require('node:fs');
+const file = 'site/styles.css';
+const css = fs.readFileSync(file, 'utf8').replace(/(@font-face\{[^}]*font-family:News;[^}]*font-display:)swap/, '$1optional');
+fs.writeFileSync(file, css);
+JS
+node scripts/social-cards.cjs
 node build-routes.cjs
 echo "Live Notebook static site built"

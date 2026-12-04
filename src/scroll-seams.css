@@ -43,3 +43,40 @@ html.paused .fn-journey-art,html.hero-lite .fn-journey-art{visibility:hidden!imp
 /* Original sun contracts only at the end of the hero's existing pin. */
 html[data-route=home]:not(.paused):not(.hero-lite) .hero.fn-scroll-face .cover-sun{translate:0 calc(var(--fn-sun-exit,0)*var(--fn-sun-drop,0px));scale:calc(1 - var(--fn-sun-exit,0)*.97)}
 @media(prefers-reduced-motion:reduce){html[data-route=home] .hero.fn-scroll-face .cover-sun{translate:none;scale:none}}
+
+/* White-first correction: actual incoming chapter, not a colored separator.
+   The hero and independent routes retain their original authored surfaces. */
+html[data-route=home] .fn-journey-chapter.sheet:not(.hero),
+html[data-route=home] #selected.fn-journey-chapter.exhibit-show,
+html[data-route=home] .footer.end-cover.fn-journey-chapter{
+ background-color:var(--fn-journey-surface,#fff);
+}
+html[data-route=home] .fn-journey-chapter.sheet:not(.hero){
+ --base:var(--fn-journey-surface,#fff);
+}
+.fn-journey-cap{fill:#fff}
+html[data-route=home] .fn-journey-chapter[data-journey-active]{
+ --fg:var(--fn-journey-ink,#142b2c);
+ --accent:var(--fn-journey-accent,#142b2c);
+ --rule:var(--fn-journey-rule,#142b2c42);
+ color:var(--fg);
+}
+html[data-route=home] #selected.fn-journey-chapter[data-journey-active],
+html[data-route=home] .footer.end-cover.fn-journey-chapter[data-journey-active]{
+ color:var(--fn-journey-ink,#142b2c);
+}
+html[data-route=home] #selected.fn-journey-chapter[data-journey-active] .exhibit-shot{
+ --exhibit-ink:var(--fn-journey-ink,#142b2c);
+ color:var(--exhibit-ink);
+}
+html[data-route=home] #selected.fn-journey-chapter[data-journey-active] :is(.exhibit-copy p,.exhibit-link,.exhibit-count,.exhibit-next,.exhibit-category,.exhibit-link span,.exhibit-all){
+ color:var(--fn-journey-ink,#142b2c);border-color:var(--fn-journey-rule,#142b2c42);
+}
+html[data-route=home] #selected.fn-journey-chapter[data-journey-active] .exhibit-light{opacity:calc(var(--fn-journey-light,0)*.57)}
+html[data-route=home] .footer.end-cover.fn-journey-chapter[data-journey-active] :is(.end-name,.end-copy>p,.end-title em,.end-trace,.end-email:hover,.end-name span:hover){
+ color:var(--fn-journey-ink,#142b2c)
+}
+html[data-route=home] .fn-journey-chapter[data-journey-active] .btn{
+ background:var(--fn-journey-ink,#142b2c);color:var(--fn-journey-surface,#fff);border-color:var(--fn-journey-ink,#142b2c);transition-property:transform
+}
+html[data-route=home] .fn-journey-chapter[data-journey-active] .end-grain{opacity:calc(var(--fn-journey-light,0)*.65)}

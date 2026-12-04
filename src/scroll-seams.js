@@ -22,6 +22,20 @@
   for(let i=0;i<16;i++){const t=(lo+hi)/2;if(contrast(blend(to,from,t),ink)>=minimum)lo=t;else hi=t}
   return blend(to,from,lo*.95);
  }
+ // White paper -> organic tinted bloom -> fully saturated destination.
+ // Dark hues complete coverage before deepening, so a mixed light/dark
+ // background never requires conflicting foreground colors.
+ function whiteFirst(p,to){
+  p=clamp(p);
+  const dark=luma(to)<.32;
+  const tint=dark?safeStart(to,'#ffffff','#142b2c'):to;
+  const morph=clamp((p-.10)/.68);
+  const deepen=ease((p-.78)/.22);
+  const surface=p<.78?'#ffffff':blend(tint,to,deepen);
+  const ink=luma(surface)>=.179?'#000000':'#ffffff';
+  return {surface,tint,morph,ink,visible:p>.10&&p<.78,done:p>=1,
+   accent:ink==='#ffffff'?'#ffffff':'#142b2c',light:ink==='#000000'};
+ }
  function arrival(top,y,h){return clamp((y+h*.98-top)/Math.max(1,h*.88))}
  function sunExit(top,y,h){return ease((y-(top-h*1.17))/Math.max(1,h*.27))}
  function pose(p,w,h,index=0,origin=.72){
@@ -97,5 +111,5 @@
   }
   raf=requestAnimationFrame(frame);return job;
  }
- g.FieldScrollSeams=Object.freeze({progress,blend,luma,contrast,safeStart,arrival,sunExit,pose,cell,transition});
+ g.FieldScrollSeams=Object.freeze({progress,blend,luma,contrast,safeStart,whiteFirst,arrival,sunExit,pose,cell,transition});
 })(globalThis);

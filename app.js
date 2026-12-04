@@ -309,7 +309,7 @@ function measureScrollLeaves(){
  t.chapters=[];
  for(let i=1;i<sections.length;i++){
   const o=scrollLeaves[i],from=sections[i-1].bg,to=sections[i].bg,ink=sections[i].ink;
-  const height=Math.max(1,Math.min(h,o.height)),base=model.safeStart(from,to,ink);
+  const height=Math.max(1,Math.min(h,o.height)),base='#ffffff';
   o.art.setAttribute('viewBox','0 0 '+w+' '+height);o.art.style.height=height+'px';
   o.visual.style.setProperty('--fn-journey-target',to);
   o.visual.style.setProperty('--fn-journey-from',from);
@@ -325,12 +325,20 @@ function updateScrollLeaves(y,h,off){
   const p=off?1:model.arrival(s.top,y,h);
   if(Math.abs(p-s.last)<.0004&&p!==1&&p!==0)continue;
   if(p===s.last)continue;s.last=p;
-  const f=model.pose(p,s.w,s.h,s.index,t.origin);
+  const phase=model.whiteFirst(p,s.to);
   s.el.dataset.journey=p.toFixed(4);
-  s.el.style.setProperty('--fn-journey-surface',f.done?s.to:s.base);
-  s.art.style.visibility=f.done?'hidden':'visible';
-  if(f.done)continue;
-  s.fill.setAttribute('d',f.field);s.fill.style.fill=model.blend('#bd633f',s.to,f.seedMix);s.rim.setAttribute('d',f.rim);s.rim.style.fill=model.safeStart('#bd633f',s.to,s.ink);s.cap.setAttribute('d',f.cap);
+  s.el.toggleAttribute('data-journey-active',!phase.done);
+  s.el.style.setProperty('--fn-journey-surface',phase.done?s.to:phase.surface);
+  s.el.style.setProperty('--fn-journey-ink',phase.ink);
+  s.el.style.setProperty('--fn-journey-accent',phase.accent);
+  s.el.style.setProperty('--fn-journey-rule',phase.light?'#142b2c42':'#ffffff55');
+  s.el.style.setProperty('--fn-journey-light',String(p));
+  s.art.style.visibility=phase.visible?'visible':'hidden';
+  if(!phase.visible)continue;
+  const f=model.pose(phase.morph,s.w,s.h,s.index,t.origin);
+  s.fill.setAttribute('d',f.field);s.fill.style.fill=phase.tint;
+  s.rim.setAttribute('d',f.rim);s.rim.style.fill=model.safeStart('#bd633f',phase.tint,'#142b2c');
+  s.cap.setAttribute('d',f.cap);
   s.art.style.setProperty('--fn-journey-energy',f.energy.toFixed(4));
  }
 }
@@ -494,7 +502,7 @@ document.addEventListener('input',e=>{if(e.target.id==='archive-search'){filter.
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
 addEventListener('scroll',wake,{passive:true});addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=e.pointerType==='mouse';if(pointer.active&&!motionOff())addTrail(e.clientX,e.clientY);wake()},{passive:true});document.addEventListener('pointerover',e=>{const a=e.target.closest('[data-preview]');if(a&&!touch.matches&&!motionOff()){const p=project(a.dataset.preview);if(p?.images?.length){hoverSlug=p.slug;preview.hidden=false;$('img',preview).src=asset(p.images[0].src);$('span',preview).textContent=p.name;wake()}}const probe=e.target.closest('[data-probe],button,a');$('#probe span').textContent=probe?.dataset.probe|| (probe?'OPEN':'PROBE')});document.addEventListener('pointerout',e=>{let a=e.target.closest('[data-preview]');if(a&&!a.contains(e.relatedTarget)){preview.hidden=true;hoverSlug=''}});document.addEventListener('visibilitychange',()=>{if(document.hidden){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0}else{dirty=true;wake()}});reduce.addEventListener('change',syncMotion);
 const obs=new ResizeObserver(()=>{dirty=true;wake()});obs.observe(main);document.fonts.ready.then(()=>{dirty=true;navActive();wake()});
-function readLayout(){navHeight=$(".dock").offsetHeight;try{measureScrollLeaves()}catch(err){storyThread=null;for(const el of $('.fn-journey-chapter',main)){el.classList.remove('fn-journey-chapter');$('.fn-journey-art',el)?.remove()}console.warn('Pigment Journey layout unavailable',err)}sheetRects=$$("[data-sheet]").map(s=>[s.dataset.sheet,leafNaturalTop(s)]);chapterRects=$$('.case-chapter').map(s=>[s.id,s.getBoundingClientRect().top+scrollY]);scrollMax=Math.max(1,document.documentElement.scrollHeight-innerHeight);heroRect=heroEl?.getBoundingClientRect()||null;rect=frameEl?.getBoundingClientRect()||null;for(const e of sceneEls){const r=e.getBoundingClientRect();e._top=leafNaturalTop(e);e._height=r.height;const child=e.firstElementChild;const cs=child?getComputedStyle(child):null;e._pinTop=cs&&cs.position==='sticky'?parseFloat(cs.top)||0:null;e._pinTravel=e._pinTop===null?0:Math.max(0,r.height-child.offsetHeight-(scrollLeaves.find(o=>o.leaf===e)?.hold||0));if(e.classList.contains('work-pin')){let win=$('.feature-window',e),track=$('.feature-layout',e);e._travel=Math.max(0,track.scrollWidth-win.clientWidth)}}if(canvas&&ctx&&heroRect){let dpr=Math.min(1.5,devicePixelRatio||1);const w=Math.round(heroRect.width*dpr),h=Math.round(heroRect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);const W=heroRect.width,H=heroRect.height;paths=[[[.57,.16],[.64,.16],[.68,.22],[.91,.22],[.96,.17]],[[.56,.79],[.67,.79],[.72,.70],[.93,.70],[.97,.76]],[[.64,.12],[.75,.12],[.78,.08],[.93,.08]],[[.61,.57],[.64,.57],[.67,.63],[.96,.63]],[[.57,.92],[.82,.92],[.86,.86],[.99,.86]]].map(q=>q.map(([x,y])=>[x*W,y*H]));lastDraw=0}}measureTypography();measureHeroTrace();dirty=false}
+function readLayout(){navHeight=$(".dock").offsetHeight;try{measureScrollLeaves()}catch(err){storyThread=null;for(const el of $$('.fn-journey-chapter',main)){el.classList.remove('fn-journey-chapter');$('.fn-journey-art',el)?.remove()}console.warn('Pigment Journey layout unavailable',err)}sheetRects=$$("[data-sheet]").map(s=>[s.dataset.sheet,leafNaturalTop(s)]);chapterRects=$$('.case-chapter').map(s=>[s.id,s.getBoundingClientRect().top+scrollY]);scrollMax=Math.max(1,document.documentElement.scrollHeight-innerHeight);heroRect=heroEl?.getBoundingClientRect()||null;rect=frameEl?.getBoundingClientRect()||null;for(const e of sceneEls){const r=e.getBoundingClientRect();e._top=leafNaturalTop(e);e._height=r.height;const child=e.firstElementChild;const cs=child?getComputedStyle(child):null;e._pinTop=cs&&cs.position==='sticky'?parseFloat(cs.top)||0:null;e._pinTravel=e._pinTop===null?0:Math.max(0,r.height-child.offsetHeight-(scrollLeaves.find(o=>o.leaf===e)?.hold||0));if(e.classList.contains('work-pin')){let win=$('.feature-window',e),track=$('.feature-layout',e);e._travel=Math.max(0,track.scrollWidth-win.clientWidth)}}if(canvas&&ctx&&heroRect){let dpr=Math.min(1.5,devicePixelRatio||1);const w=Math.round(heroRect.width*dpr),h=Math.round(heroRect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;ctx.setTransform(dpr,0,0,dpr,0,0);const W=heroRect.width,H=heroRect.height;paths=[[[.57,.16],[.64,.16],[.68,.22],[.91,.22],[.96,.17]],[[.56,.79],[.67,.79],[.72,.70],[.93,.70],[.97,.76]],[[.64,.12],[.75,.12],[.78,.08],[.93,.08]],[[.61,.57],[.64,.57],[.67,.63],[.96,.63]],[[.57,.92],[.82,.92],[.86,.86],[.99,.86]]].map(q=>q.map(([x,y])=>[x*W,y*H]));lastDraw=0}}measureTypography();measureHeroTrace();dirty=false}
 function drawNetwork(t,progress){if(!ctx||!heroRect||t-lastDraw<33)return;lastDraw=t;let w=heroRect.width,h=heroRect.height;ctx.clearRect(0,0,w,h);let paper=root.dataset.theme==='paper';ctx.lineWidth=1;ctx.strokeStyle=paper?'#142b2c55':'#eeb44c68';ctx.fillStyle=paper?'#2859b8':'#eeb44c';ctx.font='9px monospace';for(let j=0;j<paths.length;j++){let p=paths[j];ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.globalAlpha=.22+.78*clamp(progress*2.8-j*.16);ctx.stroke();ctx.globalAlpha=1;let end=p[p.length-1];ctx.beginPath();ctx.arc(...end,3,0,Math.PI*2);ctx.fill();if(w>780){ctx.textAlign='right';/* Hero process has its own labels; avoid collision with canvas text. */}let pos=((t/1700+j*.23)%1)*(p.length-1),i=Math.floor(pos),f=pos-i;let a=p[i],b=p[i+1]||a;ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.8,0,Math.PI*2);ctx.fill()} }
 const motionPhase=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)};
 function tick(t){raf=0;if(document.hidden)return;let dt=clamp(t-(lastTime||t),0,33);lastTime=t;const sy=scrollY, h=innerHeight, off=motionOff();if(dirty)readLayout();const dtSafe=Math.max(1,dt||16.67);if(motionY===null||motionRoute!==route||off||Math.abs(sy-motionY)>h*2.5){motionY=sy;motionRoute=route}motionY=globalThis.FieldHeroScroll?.smooth(motionY,sy,dtSafe)??(motionY+(sy-motionY)*(1-Math.exp(-dtSafe/85)));if(Math.abs(sy-motionY)<.35)motionY=sy;const vy=motionY;updateScrollLeaves(sy,h,off||root.classList.contains('hero-lite'));updateTypography(vy,h,off);let ydelta=(sy-lastY)*16.67/dtSafe;velocity+=(ydelta-velocity)*(1-Math.exp(-dtSafe/115));lastY=sy;let isHero=heroEl&&sy<(sceneEls[0]?._height||h),heroOff=off||root.classList.contains('hero-lite');if(root.hasAttribute('data-hero-visible')!==!!isHero)root.toggleAttribute('data-hero-visible',!!isHero);let navH=navHeight; // cached read phase

@@ -69,16 +69,3 @@ The static build passed the prerender contract for all 35 route files. All four 
 
 ## Codex branch integration
 Hero-only changes ported from 27e5ce9 onto Codex f68e81f. Shared scene collection uses $$; the timeline is isolated from the common scheduler if it throws. Codex guide, avatar and rendered world assets untouched. Source syntax and integration checks only; browser, Lighthouse and visual acceptance pending. No main or preview service configuration changed.
-
-## Optical hero camera — living-guide
-Native sticky desktop (300svh total; 200svh travel) and mobile (195svh total; 95svh travel) stages share the existing damped scheduler. Camera key poses are reversible: portrait zoom 1.38x then 0.72x, project proof 1.86x, independently choreographed orbit and paper layers. SVG feDisplacementMap uses an inverse radial 96x96 map; amount combines scroll position and bounded velocity and is disabled outside the hero, on pause and reduced motion. Interactive links and type are not filtered. Pure timeline, camera range, velocity, endpoint and field assertions executed successfully in isolated JS. Local Chromium optical calibration using the same field/filter: on a 400px grid at scale .32, line positions at x160/240 shifted to x139/261, and outer x40/360 to x34/366, confirming nonuniform radial displacement. This is a component fixture, not a screenshot or visual verification of the complete portfolio. Full browser tests and perf budgets pending CI; network DNS prevents cloning the repo locally. Codex's guide/worlds and avatar remain unchanged. No preview service was reconfigured or production deployment performed.
-
-## Peripheral viewport optics correction
-Supersedes the portrait-scoped optical camera implementation. Restored the previous collage proportions and native sticky choreography, then attached a pointer-transparent, scroll-velocity-dependent SVG backdrop displacement overlay to the viewport outside main. The map is neutral across the central 62% of both dimensions; edge displacement is bounded and disabled on pause/reduced motion/dialogs/intro. Existing route and guide architecture untouched. An isolated Chromium grid fixture verified changed edge pixels and an unchanged central rectangle. Full deployed browser and performance tests remain pending. Unsupported backdrop SVG implementations fall back to native undistorted scrolling.
-
-## Living-guide cleanup
-The prior optics implementation is intentionally removed. Source audit and previous successful Revamp CI run 47349669229 informed the cleanup. Removed unreachable panorama code and obsolete listeners, preserved active atlas/exhibit/guide, guarded canvas context and hero fallback, corrected focus, and pruned detached motion targets. Fresh candidate browser verification and budgets remain pending. Prior reports refer to their respective commits, not the cleanup revision.
-
-
-## Cleanup regression — restored design
-Owner reported lost core designs after e4e2f3d. Reverted all layout/style pruning and application refactoring to the pre-cleanup revision 75623b4, excluding only the rejected viewport distortion hooks and assets. The earlier cleanup claims are historical and superseded. No further design deletion is authorized by this restoration. Browser verification of the restored candidate remains necessary.

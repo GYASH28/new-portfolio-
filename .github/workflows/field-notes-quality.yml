@@ -45,8 +45,6 @@ jobs:
           CAPTURE_DIR=docs/verification-artifacts node tests/capture-baseline.mjs
           node tests/hero-smoother.test.mjs; hero_unit=$?
           node tests/hero-scroll-audit.mjs; hero_audit=$?
-
-
           node tests/run.mjs; existing=$?
           node tests/upgrade.mjs; upgrade=$?
           export CHROMIUM_BIN="$(node -p "require('playwright').chromium.executablePath()")"

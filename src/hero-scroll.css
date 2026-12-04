@@ -89,6 +89,3 @@ html.hero-lite .hero-pin *{animation:none!important;transition:none!important}
 
 .hero-pin .cover-project::after{content:'';position:absolute;inset:-7px;border:1px dashed #ad5338;pointer-events:none;opacity:calc(var(--b1)*.7*(1 - var(--b3)));clip-path:inset(0 0 calc((1 - var(--b1))*100%) 0)}
 html[data-hero-debug] :is(.hero-copy h1,.cover-kicker,.hero-subline,.hero-actions,.cover-project,.cover-note,.immersive-cue,.hero-beat-rail,.dock,#fn-launch,.ruler){outline:1px dashed #b4472c;outline-offset:2px}
-
-/* Portrait remains a normal, unfiltered collage. Peripheral optics live outside main. */
-.hero-pin .cover .portrait-frame,.hero-pin .cover-portrait-shadow{filter:none}

@@ -7,7 +7,7 @@ const heroProjects=()=>['brace','lernio-ai','circuitforge'].map(project);
 /* Reversible scroll-driven narrative, using the existing shared animation scheduler. */
 let heroScrollState=null;
 function heroScrollCleanup(){
- root.removeAttribute('data-hero-visible');
+ root.removeAttribute('data-hero-visible');root.removeAttribute('data-hero-debug');
  if(!heroScrollState)return;
  if(heroScrollState.idle!=null){if(heroScrollState.idleKind==='idle')cancelIdleCallback(heroScrollState.idle);else clearTimeout(heroScrollState.idle)}
  heroScrollState=null;
@@ -15,7 +15,7 @@ function heroScrollCleanup(){
 function mountHeroScroll(){
  const pin=$('.hero-pin');if(!pin||!globalThis.FieldHeroScroll)return;
  const state={pin,records:heroProjects(),card:$('.cover-project',pin),note:$('.cover-note',pin),rail:$('.hero-beat-name',pin),number:$('.hero-beat-number',pin),bridge:$('.hero-handoff-bridge'),lastStep:null,lastProject:-1,lastBeat:null,lastP:-1,loaded:false};
- heroScrollState=state;
+ heroScrollState=state;if(new URLSearchParams(location.search).get('debug')==='layout'||(typeof launchQuery!=='undefined'&&launchQuery.get('debug')==='layout'))root.dataset.heroDebug='';
  function load(){
   if(heroScrollState!==state||state.loaded)return;state.loaded=true;
   for(const im of $('img[data-src]',pin)){im.src=im.dataset.src;im.removeAttribute('data-src');const ready=()=>{if(im.isConnected&&im.naturalWidth)im.closest('.hero-card-face')?.classList.add('is-ready')};if(im.complete)ready();else im.decode().then(ready,()=>{});}
@@ -33,7 +33,7 @@ function updateHeroScroll(pin,p,off){
  for(const [name,v] of Object.entries(props))pin.style.setProperty(name,v.toFixed(4));
  if(h.bridge)h.bridge.style.setProperty('--hero-trace-progress',f.trace.toFixed(4));
  if(h.lastStep!==f.step){h.lastStep=f.step;pin.dataset.step=f.step;h.note.textContent=f.note;$('.hero-beat-detail',pin).textContent=f.note;}
- if(h.lastBeat!==f.beat){h.lastBeat=f.beat;pin.dataset.beat=f.beat;const n=['idle','ideas','build','systems','handoff'].indexOf(f.beat);h.rail.textContent=['FIELD NOTES','IDEAS','BUILD','LIVING SYSTEMS','HANDOFF'][n];h.number.textContent=String(n).padStart(2,'0')+' / 04';if(f.beat==='ideas'||f.beat==='systems')flashAt=performance.now();}
+ if(h.lastBeat!==f.beat){h.lastBeat=f.beat;pin.dataset.beat=f.beat;const n=['idle','ideas','build','systems','handoff'].indexOf(f.beat);h.rail.textContent=['FIELD NOTES','IDEAS','BUILD','LIVING SYSTEMS','HANDOFF'][n];h.number.textContent=String(n).padStart(2,'0')+' / 04';pin.style.setProperty('--beat',String(n));if(f.beat==='ideas'||f.beat==='systems')flashAt=performance.now();}
  if(h.lastProject!==f.project){const previous=h.lastProject;h.lastProject=f.project;const record=h.records[f.project];if(previous>=0)$('.hero-project-status',pin).textContent='Featured project: '+record.name;pin.dataset.project=record.slug;h.card.dataset.project=record.slug;h.card.href='/project/'+record.slug+'/';h.card.setAttribute('aria-label','Open '+record.name);$('.hero-card-name',h.card).textContent=String(f.project+1).padStart(2,'0')+' / '+record.name;$('.hero-card-evidence',h.card).textContent=record.evidence||'Project record';}
 }
 function measureHeroTrace(){

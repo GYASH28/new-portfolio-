@@ -10,9 +10,9 @@ seen=[]
 def route(page,path):
  page.wait_for_function("path=>location.pathname===path",arg=path,timeout=7000)
  expect(page.locator("main h1").first).to_be_attached()
-def records(page,action,name,ms=800):
+def records(page,action,name,ms=1200):
  if os.environ.get("RECORD")!="1":
-  action();page.wait_for_timeout(min(ms,700));return
+  action();page.wait_for_timeout(min(ms,1200));return
  cdp=page.context.new_cdp_session(page)
  with tempfile.TemporaryDirectory() as td:
   d=Path(td);files=[]
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
  ctx=browser.new_context(viewport={'width':1440,'height':900})
  page=ctx.new_page();err=[]
  page.on('pageerror',lambda e:err.append(str(e)))
- page.add_init_script("""window.__documentMark=Math.random();window.__transitionKinds=[];const v=document.startViewTransition;if(v)document.startViewTransition=function(cb){window.__transitionKinds.push([document.documentElement.dataset.swap,document.documentElement.dataset.swapDirection]);return v.call(this,cb)};""")
+ page.add_init_script("""window.__documentMark=Math.random();window.__transitionKinds=[];new MutationObserver(()=>{const r=document.documentElement;if(r.dataset.swap==='particle')window.__transitionKinds.push([r.dataset.swap,r.dataset.swapDirection]);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-swap','data-swap-direction']});""")
  records(page,lambda:page.goto(root+'/?intro=1'),"1440-intro",4570)
  expect(page.locator('[data-test-intro]')).to_have_count(0,timeout=5000)
  page.reload();expect(page.locator('.fn-intro-skip')).to_be_visible()
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
  assert page.locator('#fn-assistant').evaluate('(e,first)=>e===first',first)
  assert page.evaluate('window.__documentMark')==mark
  kinds=page.evaluate("window.__transitionKinds")
- assert ['radial','forward'] in kinds and ['wipe','forward'] in kinds and ['wipe','back'] in kinds and ['sheet','forward'] in kinds,kinds
+ assert ['particle','forward'] in kinds and ['particle','back'] in kinds,kinds
  assert not err,err
  ctx.close()
  tiny=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)

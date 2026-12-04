@@ -5,8 +5,7 @@ import vm from 'node:vm';
 const context=vm.createContext({});vm.runInContext(fs.readFileSync('src/scroll-seams.js','utf8'),context);
 const model=context.FieldScrollSeams;
 assert.equal(model.progress(2000,1100,900),0);assert.equal(model.progress(2000,1550,900),.5);assert.equal(model.progress(2000,2000,900),1);
-assert.equal(model.pose(0).band,0);assert.equal(model.pose(1).band,0);assert.equal(model.pose(.5).band,188);assert.deepEqual(model.grain(100,.5,1,1440),model.grain(100,.5,1,1440));const tex=model.texture();assert.equal(tex[3],0);assert.equal(tex.at(-1),255);assert(tex.some((v,i)=>i%4===3&&v===0));
-assert.equal(model.depart(0),0);assert.equal(model.depart(1),1);
+assert.equal(model.pose(0).energy,0);assert(model.pose(.5).energy>.99);assert.deepEqual(model.grain(100,.5,1,1440,900),model.grain(100,.5,1,1440,900));for(let i=0;i<100;i++){assert.equal(model.cell(i,i%10,Math.floor(i/10),10,10,.5,false).scale,1);assert.equal(model.cell(i,i%10,Math.floor(i/10),10,10,0,false).scale,0);assert.equal(model.cell(i,i%10,Math.floor(i/10),10,10,1,false).scale,0)}
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined,args:['--no-sandbox']});
 const base=process.env.TEST_URL||'http://127.0.0.1:4173';
 const out='docs/verification-artifacts/scroll-seams';fs.mkdirSync(out,{recursive:true});
@@ -29,7 +28,7 @@ for(let i=1;i<leaves.length;i++){
  const b=await incoming.locator('.fn-scroll-face').evaluate(e=>({box:e.getBoundingClientRect().toJSON(),mask:getComputedStyle(e).maskImage}));
  assert(b.box.top>400&&b.box.top<500,'incoming not at seam midpoint');
  assert(a.bottom>=b.box.top,'outgoing and incoming separated by gap');
- assert(b.mask!=='none','granular reveal missing');const grain=await page.locator('.fn-seam-grains').evaluate(c=>({visible:!c.hidden,count:Number(c.dataset.particles),alpha:c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)}));assert(grain.visible&&grain.count>100&&grain.alpha,'particle field did not render');
+ assert.equal(b.mask,'none','obsolete mask returned');const grain=await page.locator('.fn-seam-grains').evaluate(c=>({visible:!c.hidden,count:Number(c.dataset.particles),alpha:c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)}));assert(grain.visible&&grain.count>100&&grain.alpha,'particle field did not render');
  await page.screenshot({path:out+'/'+i+'-midpoint.png'});
  reports.push({i,y,outgoing:a,incoming:b});
 }

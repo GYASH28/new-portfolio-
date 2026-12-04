@@ -21,16 +21,12 @@ html[data-route=home] .type-band{z-index:1}
 html[data-route=home] .fn-scroll-leaf:focus-within>.fn-scroll-face{clip-path:none!important}
 @media(prefers-reduced-motion:reduce){html[data-route=home] .fn-scroll-face{clip-path:none!important;scale:none!important}}
 
-/* Granular alpha reveal of the real page, not a decorative filter on the viewport. */
+
+/* The real chapters remain intact. A three-dimensional particle ribbon bridges them. */
 html[data-route=home] main{isolation:isolate}
-.fn-seam-grains{position:fixed;left:0;top:0;z-index:11;display:block;pointer-events:none;contain:strict;max-width:100vw}
+.fn-seam-grains,.fn-route-particles{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;contain:strict}
+.fn-seam-grains{z-index:11}
+.fn-route-particles{z-index:19}
 .fn-seam-grains[hidden]{display:none}
-@media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
- html[data-route=home]:not(.paused):not(.hero-lite) .fn-scroll-leaf[data-seam-active]:not(:focus-within)>.fn-scroll-face{
-  mask-image:var(--fn-grain-mask,linear-gradient(transparent,#000)),linear-gradient(#000,#000);
-  mask-size:100% var(--fn-seam-band),100% calc(100% - var(--fn-seam-band) + 1px);
-  mask-position:top,bottom;mask-repeat:no-repeat;mask-mode:alpha;mask-composite:add;
- }
-}
 html.paused .fn-seam-grains,html.hero-lite .fn-seam-grains{display:none!important}
-@media(prefers-reduced-motion:reduce){.fn-seam-grains{display:none!important}.fn-scroll-face{mask-image:none!important}}
+@media(prefers-reduced-motion:reduce){.fn-seam-grains,.fn-route-particles{display:none!important}}

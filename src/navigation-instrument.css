@@ -1,0 +1,38 @@
+/* Field instrument navigation. One travelling active plate; stable hit targets. */
+.dock nav{
+ --nav-active-x:3px;--nav-active-w:84px;
+ height:52px;padding:4px;gap:3px;border:1px solid #8f98875c;border-radius:7px;
+ background:#142b2c;color:#f7ead1;box-shadow:0 8px 28px #08181935;position:relative;isolation:isolate;
+}
+.dock nav::before{content:"";display:block;position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:var(--nav-active-w);height:auto;transform:translateX(var(--nav-active-x));background:linear-gradient(105deg,#eeb44c,#d79a38);border:1px solid #f5d58e;border-radius:3px;transition:transform .48s cubic-bezier(.2,.8,.2,1),width .48s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.dock nav::after{display:none}
+.dock nav .dock-tab{min-width:92px;height:44px;gap:8px;padding:0 12px 0 9px;border-radius:3px;position:relative;isolation:auto;font-size:12px;letter-spacing:.01em}
+.dock nav .dock-tab::before{content:none}
+.dock nav .dock-tab[aria-current=page]{color:#142b2c}
+.dock nav .dock-tab:not([aria-current=page]):is(:hover,:focus-visible){color:#f6c773;background:#f7ead110}
+.dock nav .tab-glyph{display:grid;place-items:center;width:18px;height:18px;color:inherit;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dock nav .tab-glyph svg{width:16px;height:16px}
+.dock nav .dock-tab:is(:hover,:focus-visible) .tab-glyph{transform:translateY(-1px) rotate(-8deg)}
+.dock nav .tab-code{display:block;position:absolute;right:5px;top:4px;font:8px/1 var(--mono);opacity:.62}
+.dock nav .nav-flip{transform:none!important;transition:none}
+.dock nav .nav-flip>span:last-child{display:none}
+.dock nav .nav-line{height:1px;bottom:0;opacity:.85;background:#f7ead1;transition:width .48s cubic-bezier(.2,.8,.2,1),transform .48s cubic-bezier(.2,.8,.2,1)}
+.dock nav .nav-line b{display:block;left:50%;top:-2px;width:5px;height:5px;background:#f7ead1}
+.dock nav #dock-progress{height:1px;bottom:-4px;opacity:.65}
+.dock .brand{border-radius:5px}
+.dock .dock-tools button{border-radius:4px;min-width:40px;min-height:40px}
+html[data-swap=particle] .dock nav::before{box-shadow:0 0 14px #eeb44c55}
+@media(max-width:1100px){.dock nav .dock-tab{min-width:78px;padding-inline:8px;gap:5px}.dock nav .tab-code{display:none}}
+@media(max-width:760px){
+ .dock nav{position:fixed;inset:auto 12px max(8px,env(safe-area-inset-bottom)) 12px;width:auto;height:54px;padding:4px}
+ .dock nav .dock-tab{flex:1;min-width:0;padding:0 3px;font-size:11px;gap:4px;height:44px}
+ .dock nav .tab-glyph,.dock nav .tab-glyph svg{width:14px;height:14px}
+ .dock .dock-tools button{min-width:34px;min-height:36px}
+}
+@media(max-width:380px){.dock nav .tab-glyph{display:none}}
+html.paused .dock nav::before,html.paused .dock nav .nav-line{transition:none}
+@media(prefers-reduced-motion:reduce){.dock nav::before,.dock nav .nav-line,.dock nav .tab-glyph{transition:none!important;transform:none}.dock nav::before{transform:translateX(var(--nav-active-x))}}
+
+/* The active page is a station on the same thin signal track used in the portfolio. */
+.dock nav .nav-line{pointer-events:none}.dock nav .nav-line b{transform:rotate(45deg);box-shadow:0 0 0 3px #eeb44c24}
+.dock nav .dock-tab:focus-visible{outline:2px solid #f7ead1;outline-offset:-2px}

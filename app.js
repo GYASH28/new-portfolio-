@@ -149,8 +149,8 @@ function notFound(){return `<section class="sheet blueprint not-found"><span cla
 let coverDepth={x:0,y:0};
 let route='',motionY=null,motionRoute='',navToken=0,transition=null,filter={group:'all',view:'index',query:''},paused=false,sceneEls=[],heroEl=null,frameEl=null,canvas=null,ctx=null,rect=null,paths=[],lastDraw=0,raf=0,lastTime=0,lastY=0,velocity=0,dirty=true,pointer={x:0,y:0,active:false},lens={x:.54,y:.39},flashAt=-1,lastClock='',hoverSlug='',selectedPalette=0,bootAt=0,bootDone=false,visible=true,scrollMax=1,heroRect=null,navHeight=76,sheetRects=[],chapterRects=[],lastClockTick=0,clockFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}),preview=$('#hover-preview');
 function motionOff(){return paused||reduce.matches}function setStage(){root.classList.toggle('hero-lite',innerHeight<600||(navigator.deviceMemory!==undefined&&navigator.deviceMemory<=2));root.style.setProperty('--stage',`${Math.max(320,innerHeight-parseFloat(getComputedStyle(root).getPropertyValue('--nav')||76))}px`);dirty=true;wake()}let oldWidth=innerWidth,oldHeight=innerHeight;addEventListener('resize',()=>{if(innerWidth!==oldWidth||innerHeight!==oldHeight){oldWidth=innerWidth;oldHeight=innerHeight;setStage()}trailSize();dirty=true;wake()},{passive:true});
-function syncMotion(){if(motionOff()){cancelSwap();stopMicroAnimations();window.FieldScrollSeams?.paint(null,false)}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
-function navActive(){let target=route.startsWith('project/')||route.startsWith('world/')?'projects':route;$$('.dock nav a').forEach(a=>{const yes=routeHref(a.getAttribute('href'))===routeHref('#'+target);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});let a=$('.dock nav a[aria-current]');if(a){$('.nav-line').style.width=a.offsetWidth+'px';$('.nav-line').style.transform=`translateX(${a.offsetLeft}px)`}}
+function syncMotion(){if(motionOff()){transition?.complete?.();cancelSwap();stopMicroAnimations();window.FieldScrollSeams?.paint(null,false)}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
+function navActive(){let target=route.startsWith('project/')||route.startsWith('world/')?'projects':route;$$('.dock nav a').forEach(a=>{const yes=routeHref(a.getAttribute('href'))===routeHref('#'+target);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});let a=$('.dock nav a[aria-current]');if(a){$('.nav-line').style.width=a.offsetWidth+'px';$('.nav-line').style.transform=`translateX(${a.offsetLeft}px)`;const n=$('.dock nav');n.style.setProperty('--nav-active-x',a.offsetLeft+'px');n.style.setProperty('--nav-active-w',a.offsetWidth+'px');n.dataset.active=target;}}
 // Adapted from the original MIT Glass Folder Cards by Kedhareswer Naidu:
 // separate rear, hinged front, fanSlot-derived sheet positions; no React runtime.
 function folderArchive(list){return `<div class="folder-cabinet">${groups.filter(g=>list.some(p=>p.archive?.group===g)).map((g,k)=>{const files=list.filter(p=>p.archive?.group===g),prints=[...files].sort((a,b)=>Number(!!a.images?.length)-Number(!!b.images?.length));return `<article class="field-folder" style="--folder-index:${k}" data-folder="${E(g)}"><div class="folder-object"><div class="folder-back" aria-hidden="true"><span>${pad(k+1)}</span></div><div class="folder-sheets">${prints.map((p,i)=>{let slot=files.length===1?0:2*i/(files.length-1)-1;return `<div class="folder-sheet" style="--i:${i};--slot:${slot}" aria-hidden="true"><span>${pad(PROJECTS.indexOf(p)+1)} / ${E(p.name)}</span>${p.images?.[0]?img(p.images[0].src,'','loading="lazy"'):''}</div>`}).join('')}</div><button class="folder-front" aria-expanded="false" aria-controls="files-${E(g)}" data-folder-toggle="${E(g)}" data-probe="OPEN"><span class="folder-tab">${pad(k+1)} / ARCHIVE</span><span class="folder-title">${E(groupNames[g]||g)}</span><span class="folder-count">${files.length} FILE${files.length===1?'':'S'} <b>↗</b></span></button></div><div class="folder-links" id="files-${E(g)}" hidden>${files.map(p=>`<a href="${link(p)}" data-preview="${p.slug}" data-probe="VIEW"><span class="mono">${pad(PROJECTS.indexOf(p)+1)}</span><strong>${E(p.name)}</strong><span>↗</span></a>`).join('')}</div></article>`}).join('')}</div>`}
@@ -256,7 +256,7 @@ function sizeDock(){
  root.style.setProperty('--fn-nav-height',layoutNav.offsetHeight+'px');
 }
 const dockSizeObserver=new ResizeObserver(sizeDock);
-dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDock();
+dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDock();addEventListener('resize',()=>{if(route)navActive()},{passive:true});
 /* Native scroll chapter handoffs. No clones, scroll locking, timers or new RAF.
    The outgoing leaf gains a sticky tail; its negative bottom margin makes the
    incoming leaf overlap it without adding any document length. */
@@ -302,7 +302,6 @@ function updateScrollLeaves(y,h,off){
   const out=!enabled||!next||o.hold<=0?0:model.progress(next.top,y,h);
   if(Math.abs(q-o.lastIn)>.001){
    o.lastIn=q;const p=model.pose(q,o.index);
-   o.leaf.style.setProperty('--fn-seam-band',Math.round(p.band*(scrollLeaves[i-1]?.hold>0?1:.38))+'px');
    o.leaf.toggleAttribute('data-seam-active',p.active);
   }
   if(Math.abs(out-o.lastOut)>.001){o.lastOut=out;o.leaf.style.setProperty('--fn-seam-depart',model.depart(out).toFixed(4));}
@@ -392,14 +391,9 @@ function clickOrigin(source,point){
 function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=null,back=false){
  cancelSwap();clearTimeout(scrollTimer);
  const token=navToken,previous=route,url=canonical(r,a),same=r===previous;
- const prevSlug=previous.startsWith('project/')?previous.slice(8):null;
- const nextSlug=r.startsWith('project/')?r.slice(8):null;
- const reverseCase=back&&prevSlug&&!nextSlug;
- const kind=(r==='projects'&&previous==='home'||back&&r==='home'&&previous==='projects')?'radial':
-   nextSlug&&prevSlug?'wipe':nextSlug||reverseCase?'case':r==='about'||r==='contact'||back&&['about','contact'].includes(previous)?'sheet':'fade';
- const native=animate&&!motionOff()&&typeof document.startViewTransition==='function';
+ let committed=false;
  const commit=()=>{
-  if(token!==navToken)return;
+  if(token!==navToken||committed)return;committed=true;
   if(mode==='push'){savePosition();history.pushState({fieldY:0,fieldIndex:++historyIndex},'',url)}
   else if(mode==='replace')history.replaceState(history.state,'',url);
   if(mode==='pop')historyIndex=Number(history.state?.fieldIndex)||0;
@@ -408,34 +402,14 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
   else if(a){const el=document.getElementById(a);if(el){const leaf=el.closest('.fn-scroll-leaf');if(leaf)scrollTo({top:leaf.getBoundingClientRect().top+scrollY,behavior:'instant'});else el.scrollIntoView({behavior:'instant'})}}
   else scrollTo(0,0);
   if(mode==='pop'&&!a)scrollTo({top:restore,behavior:'instant'});
-  if(native&&source&&nextSlug)for(const [el,n] of caseHero(nextSlug))shared(el,n);
-  if(native&&reverseCase)for(const [el,n] of caseSource(findCaseSource(prevSlug),prevSlug))shared(el,n);
  };
- if(same){commit();return}
- const o=clickOrigin(source,point);
- root.dataset.swap=kind;root.dataset.swapDirection=back?'back':'forward';
- root.style.setProperty('--swap-x',o.x+'px');root.style.setProperty('--swap-y',o.y+'px');
- const run=()=>{
-  if(token!==navToken)return;
-  if(native){
-   if(source&&nextSlug)for(const [el,n] of caseSource(source,nextSlug))shared(el,n);
-   if(reverseCase)for(const [el,n] of caseHero(prevSlug))shared(el,n);
-   try{const vt=document.startViewTransition(commit);transition=vt;
-    vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{if(token===navToken)cancelSwap()});
-    vt.finished.catch(()=>{}).finally(()=>{if(token===navToken)cancelSwap()});return;
-   }catch{}
-  }
-  commit();
-  if(animate&&main.animate){
-   const anim=main.animate([{opacity:.84},{opacity:1}],{duration:motionOff()?120:200*(slowmo?4:1),easing:'ease-out'});
-   transition=anim;anim.finished.catch(()=>{}).finally(()=>{if(token===navToken)cancelSwap()});
-  }else cancelSwap();
- };
- const capture=source&&nextSlug?project(nextSlug)?.images?.[0]:null;
- if(capture&&native){
-  const im=new Image();im.src=asset(capture.src);
-  let decodeTimer;Promise.race([im.decode().catch(()=>{}),new Promise(resolve=>{decodeTimer=setTimeout(resolve,200)})]).finally(()=>{clearTimeout(decodeTimer);run()});
- }else run();
+ if(same||!animate||motionOff()||document.hidden||!window.FieldScrollSeams?.transition){commit();return}
+ root.dataset.swap='particle';root.dataset.swapDirection=back?'back':'forward';
+ try{
+  const job=window.FieldScrollSeams.transition(commit,{reverse:back,paper:root.dataset.theme==='paper',slow:slowmo});
+  if(job){transition=job;job.finished.finally(()=>{if(token===navToken)cancelSwap()});return}
+ }catch{}
+ commit();cancelSwap();
 }
 function openRoute(h,source,point){const [r,a]=parseHash(routeHref(h));navigate(r,a,source,true,'push',0,point)}
 function historyRoute(){
@@ -443,7 +417,7 @@ function historyRoute(){
  const [r,a]=parseHash(),nextIndex=Number(history.state?.fieldIndex)||0;
  navigate(r,a,null,true,'pop',routeScroll.get(location.href)??history.state?.fieldY??0,null,nextIndex<historyIndex);
 }
-addEventListener('popstate',historyRoute);addEventListener('hashchange',historyRoute);
+addEventListener('popstate',historyRoute);addEventListener('hashchange',historyRoute);document.addEventListener('visibilitychange',()=>{if(document.hidden)transition?.complete?.()});
 document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  const a=e.target.closest?.('a[href]');if(!a||a.hasAttribute('download')||a.target&&a.target!=='_self'||a.hasAttribute('data-anchor')||a.hasAttribute('data-top'))return;

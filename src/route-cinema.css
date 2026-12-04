@@ -1,27 +1,4 @@
-/* The browser choreographs document and selected project snapshots, not a second DOM. */
-:root { --fn-debug-factor: 1; }
-html[data-swap]::view-transition-group(*) { animation-duration: calc(560ms * var(--fn-debug-factor)); }
-html[data-swap]::view-transition-old(root) { animation-duration:calc(380ms * var(--fn-debug-factor)); }
-html[data-swap]::view-transition-new(root) { animation-duration:calc(560ms * var(--fn-debug-factor)); }
-html[data-swap=case]::view-transition-new(root) { animation-name:fn-case-arrive; }
-html[data-swap=radial]::view-transition-new(root) { animation-name:fn-radial-ink; }
-html[data-swap=wipe]::view-transition-new(root) { animation-name:fn-film-forward; }
-html[data-swap=sheet]::view-transition-new(root) { animation-name:fn-paper-fold; }
-html[data-swap=radial][data-swap-direction=back]::view-transition-old(root) { animation-name:fn-radial-ink; animation-direction:reverse;z-index:3; }
-html[data-swap=radial][data-swap-direction=back]::view-transition-new(root) { animation-name:fn-case-arrive; }
-html[data-swap=wipe][data-swap-direction=back]::view-transition-new(root) { animation-name:fn-film-back; }
-html[data-swap=sheet][data-swap-direction=back]::view-transition-new(root) { animation-name:fn-paper-unfold; }
-@keyframes fn-case-arrive { from { opacity:.35; } to { opacity:1; } }
-@keyframes fn-radial-ink { from { clip-path:circle(0 at var(--swap-x,50%) var(--swap-y,50%)); } to { clip-path:circle(150vmax at var(--swap-x,50%) var(--swap-y,50%)); } }
-@keyframes fn-film-forward { from { clip-path:inset(0 0 0 100%);transform:translateX(12px); } to { clip-path:inset(0);transform:none; } }
-@keyframes fn-film-back { from { clip-path:inset(0 100% 0 0);transform:translateX(-12px); } to { clip-path:inset(0);transform:none; } }
-@keyframes fn-paper-fold { from { clip-path:polygon(0 0,0 0,0 0,0 0);opacity:.8; } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:1; } }
-@keyframes fn-paper-unfold { from { clip-path:polygon(100% 100%,100% 100%,100% 100%,100% 100%);opacity:.8; } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:1; } }
-@media (prefers-reduced-motion:reduce) {
- html[data-swap]::view-transition-group(*),html[data-swap]::view-transition-old(*),html[data-swap]::view-transition-new(*){animation-duration:0ms}
-}
-
-.textlink:not(.btn) { text-decoration-thickness:1px;text-underline-offset:.23em; }
-.textlink:not(.btn):is(:hover,:focus-visible) { text-decoration-thickness:2px; }
-html:not(.paused) .filterbar button:active { transform:scale(.98); }
-@media(prefers-reduced-motion:reduce){.filterbar button:active{transform:none}}
+/* Route animation is the explicit particle canvas, independent of View Transitions support. */
+:root{--fn-debug-factor:1}
+.textlink:not(.btn){text-decoration-thickness:1px;text-underline-offset:.23em}
+.textlink:not(.btn):is(:hover,:focus-visible){text-decoration-thickness:2px}

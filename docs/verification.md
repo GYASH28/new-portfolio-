@@ -63,3 +63,6 @@ Replaced flat rotated project tiles with four hand-authored SVG dioramas, real p
 
 ## Hero scroll review
 Implemented the attached Ideas Become Systems brief on the existing cinematic branch. Source parse, generated markup and pure timeline/damping checks passed. Fresh browser geometry, screenshots, visual quality, LCP/CLS, long tasks and H1–H16 complete acceptance have not been verified locally because GitHub DNS is unavailable in this runtime. CI includes the baseline and candidate hero harness. See docs/hero-scroll.md for timing, limitations and reproducibility. Earlier measurements above are not new results. No main or avatar changes.
+
+## Selective Codex Projects integration
+Restored feat/cinematic-upgrade as development source, retaining its own home, companion, case studies, about, contact, and shared motion. Ported Codex's four-room Projects exhibition, world route scenes, archive index and project-only CSS from snapshot 8224b12. All 12 rendered world assets and authoring sources carried over by identical blob references. Source parse and pure markup checks completed. Browser and visual checks pending. No production changes.

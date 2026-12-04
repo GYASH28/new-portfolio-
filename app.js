@@ -122,7 +122,29 @@ function worldHub(){return '<section class="sheet world-hub" data-sheet="01"><di
 function worldProject(p,i,k){const w=WORLDS[k],im=p.images?.[0];return '<article class="world-project" data-scene><a class="world-project-art" href="'+link(p)+'" data-probe="OPEN"><span class="mono world-project-index">FILE '+pad(i+1)+' / '+w.number+'</span>'+ (im?'<figure>'+img(im.src,im.label||p.name,'loading="lazy"')+'</figure>':'<div class="world-record-art">'+worldArt(k)+'<span>'+E(p.name)+'</span></div>')+'<span class="mono world-evidence">'+E(p.evidence||p.archive?.meta||'Project record')+'</span></a><div class="world-project-copy"><span class="mono">'+E(p.category)+'</span><h2><a href="'+link(p)+'">'+E(p.name)+'</a></h2><p>'+E(p.tagline||p.desc)+'</p><p class="world-description">'+E(p.desc)+'</p><a class="world-case-link" href="'+link(p)+'">Explore case study <span>↗</span></a></div></article>'}
 function worldPage(k){const w=WORLDS[k];if(!w)return notFound();const list=PROJECTS.filter(p=>p.archive?.group===k);return '<div class="world-page" data-world="'+k+'"><section class="sheet world-opening" data-sheet="01" data-scene><div class="world-top mono"><a href="/projects/">← ALL WORLDS</a><span>WORLD '+w.number+' / 04</span><span>'+pad(list.length)+' FILES</span></div><div class="world-opening-grid"><div><span class="mono world-kicker">'+E(w.subtitle)+'</span><h1 tabindex="-1">'+E(w.title)+'</h1><p>'+E(w.description)+'</p><a href="#world-files" data-anchor="world-files" class="world-case-link">Enter the collection <span>↓</span></a></div><div class="world-opening-art">'+worldArt(k)+'<span class="world-big-number" aria-hidden="true">'+w.number+'</span><span class="mono world-art-label">'+E(w.motif)+'</span></div></div><div class="world-top mono"><span>FIELD NOTES / '+E(w.label)+'</span><span>SCROLL TO EXPLORE ↓</span></div></section><section id="world-files" class="sheet world-collection" data-sheet="02"><div class="world-collection-heading"><span class="mono">SELECTED RECORDS / '+pad(list.length)+'</span><h2>Inside the <em>world.</em></h2></div><div class="world-projects">'+list.map((p,i)=>worldProject(p,i,k)).join('')+'</div></section><section class="sheet world-other"><span class="mono">CONTINUE EXPLORING</span><h2>Other <em>worlds.</em></h2><div class="world-other-grid">'+Object.keys(WORLDS).filter(x=>x!==k).map(worldCard).join('')+'</div></section></div>'+footer()}
 
-function work(){return `${window.FieldWorlds?.hub(WORLDS,PROJECTS)||worldHub()}<section class="sheet paper archive-zone" id="archive" data-sheet="03">${stamp('03','COMPLETE INDEX')}<div class="section-intro"><h2>All <em>files.</em></h2><span class="mono"></span></div><div class="filterbar" aria-label="Archive controls"><input id="archive-search" type="search" placeholder="Find a project…" aria-label="Search projects"><button data-group="all" aria-pressed="true">All</button>${groups.map(g=>`<button data-group="${E(g)}" aria-pressed="false">${E(groupNames[g]||g)}</button>`).join('')}<button data-view="folders" aria-pressed="true">Folders</button><button data-view="index" aria-pressed="false">Index</button><button data-view="grid" aria-pressed="false">Grid</button></div><div id="result-count" class="result-count mono" aria-live="polite"></div><div id="archive-results"></div></section>${footer()}`}
+function renderProjectWorld(key){const scene=window.FieldWorlds?.world(key,WORLDS,PROJECTS);return scene?scene+footer():worldPage(key)}
+function work(){
+ return `${window.FieldWorlds?.hub(WORLDS,PROJECTS)||worldHub()}
+ <section class="sheet paper archive-zone" id="archive" data-sheet="03">
+  <div class="archive-heading">
+   <h2>Project <em>index.</em></h2>
+   <p id="result-count" role="status" aria-live="polite" class="mono"></p>
+  </div>
+  <div class="filterbar" aria-label="Archive controls">
+   <label class="archive-search"><span>Search projects</span><input id="archive-search" type="search" placeholder="Name, tool, or topic" autocomplete="off"></label>
+   <div class="archive-filters" role="group" aria-label="Filter by discipline">
+    <button data-group="all" aria-pressed="true">All</button>
+    ${groups.map(g=>`<button data-group="${E(g)}" aria-pressed="false">${E(groupNames[g]||g)}</button>`).join('')}
+   </div>
+   <div class="archive-views" role="group" aria-label="Project view">
+    <button data-view="index" aria-pressed="true">Index</button>
+    <button data-view="folders" aria-pressed="false">Folders</button>
+    <button data-view="grid" aria-pressed="false">Gallery</button>
+   </div>
+  </div>
+  <div id="archive-results"></div>
+ </section>${footer()}`
+}
 function chapterData(p){if(p.caseStudy?.sections?.length){const sections=p.caseStudy.sections;const order=({education:['context','experience','implementation','decisions'],engineering:['context','implementation','experience','decisions'],ai:['context','decisions','implementation','experience']})[p.archive?.group];if(!order)return sections;const rank=id=>{const i=order.indexOf(id);return i<0?order.length:i};return [...sections].sort((a,b)=>rank(a.id)-rank(b.id));}if(p.caseStudy?.blocks?.length)return [{id:'record',title:'Project record',content:p.caseStudy.blocks}];const fallback=[{id:'context',title:'Context & approach',content:[p.context,p.approach].filter(Boolean).map(text=>({type:'p',text}))},{id:'process',title:'Working process',content:(p.steps||[]).map(([a,b])=>({type:'li',text:`${a} — ${b}`}))}].filter(s=>s.content.length);if(!fallback.length)fallback.push({id:'context',title:'Project overview',content:[{type:'p',text:p.desc||p.category}]});return fallback}
 function renderContent(items=[]){let out='',list=false;const media=(v)=>typeof v==='string'&&/^assets\/[a-zA-Z0-9_./-]+$/.test(v)&&!v.includes('..')?asset(v):null;
  for(const c of items){if(c.type==='li'){if(!list){out+='<ul>';list=true}out+='<li>'+E(String(c.text).replace(/^\d{2}\s+/,''))+'</li>';continue}if(list){out+='</ul>';list=false}
@@ -144,14 +166,14 @@ function casePage(p){let i=PROJECTS.indexOf(p),siblings=PROJECTS.filter(x=>x.arc
 function about(){return `<section class="sheet blueprint about-opening" data-sheet="01">${stamp('01','ABOUT','SUBJECT / YASH GANESH')}<div class="about-opening-copy"><h1 class="about-title" tabindex="-1">Always in the <em>making.</em></h1><p>Computer engineering and IoT at CWIT, Pune. Working across software, interfaces and practical systems.</p><a class="textlink" href="#contact">Get in touch ↗</a></div><div class="about-opening-art" aria-hidden="true"><div class="about-opening-disc"></div>${img('assets/img/portrait-lens.webp','','')}<span class="mono">PUNE / INDIA</span></div></section>${aboutSpread()}<section class="sheet paper field-log" data-sheet="03"><div><span class="stamp">FIELD LOG</span><h2>What I’ve <em>built.</em></h2></div><div>${feat.map((p,i)=>`<a class="log-entry" href="${link(p)}"><span class="mono">${pad(i+1)}</span><div><strong>${E(p.name)} ↗</strong><p>${E(p.desc)}</p></div></a>`).join('')}<a class="textlink" href="#projects">Explore all work ↗</a></div></section>${toolbox()}${contact()}${footer()}`}
 function notFound(){return `<section class="sheet blueprint not-found"><span class="stamp">ERROR / 404</span><h1 tabindex="-1">File <em>missing.</em></h1><p>This note is not in the archive.</p><div><a class="btn" href="#projects">Open the work index ↗</a></div></section>${footer()}`}
 let coverDepth={x:0,y:0};
-let route='',motionY=null,motionRoute='',navToken=0,transition=null,filter={group:'all',view:'folders',query:''},paused=false,sceneEls=[],heroEl=null,frameEl=null,canvas=null,ctx=null,rect=null,paths=[],lastDraw=0,raf=0,lastTime=0,lastY=0,velocity=0,dirty=true,pointer={x:0,y:0,active:false},lens={x:.54,y:.39},flashAt=-1,lastClock='',hoverSlug='',selectedPalette=0,bootAt=0,bootDone=false,visible=true,scrollMax=1,heroRect=null,navHeight=76,sheetRects=[],chapterRects=[],lastClockTick=0,clockFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}),preview=$('#hover-preview');
+let route='',motionY=null,motionRoute='',navToken=0,transition=null,filter={group:'all',view:'index',query:''},paused=false,sceneEls=[],heroEl=null,frameEl=null,canvas=null,ctx=null,rect=null,paths=[],lastDraw=0,raf=0,lastTime=0,lastY=0,velocity=0,dirty=true,pointer={x:0,y:0,active:false},lens={x:.54,y:.39},flashAt=-1,lastClock='',hoverSlug='',selectedPalette=0,bootAt=0,bootDone=false,visible=true,scrollMax=1,heroRect=null,navHeight=76,sheetRects=[],chapterRects=[],lastClockTick=0,clockFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}),preview=$('#hover-preview');
 function motionOff(){return paused||reduce.matches}function setStage(){root.classList.toggle('hero-lite',innerHeight<600||(navigator.deviceMemory!==undefined&&navigator.deviceMemory<=2));root.style.setProperty('--stage',`${Math.max(320,innerHeight-parseFloat(getComputedStyle(root).getPropertyValue('--nav')||76))}px`);dirty=true;wake()}let oldWidth=innerWidth,oldHeight=innerHeight;addEventListener('resize',()=>{if(innerWidth!==oldWidth||innerHeight!==oldHeight){oldWidth=innerWidth;oldHeight=innerHeight;setStage()}trailSize();dirty=true;wake()},{passive:true});
 function syncMotion(){if(motionOff()){cancelSwap();stopMicroAnimations()}root.classList.toggle('paused',motionOff());$('#motion').setAttribute('aria-pressed',String(paused));$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion');$('#motion').title=reduce.matches?'Motion reduced by system preference':paused?'Resume motion':'Pause motion';if(motionOff()){trail.length=0;clearTrail();cancelAnimationFrame(raf);raf=0;$('.hero')?.classList.remove('boot');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$$('[data-scene]').forEach(x=>x.style.setProperty('--p','1'));}dirty=true;wake()}
 function navActive(){let target=route.startsWith('project/')||route.startsWith('world/')?'projects':route;$$('.dock nav a').forEach(a=>{const yes=routeHref(a.getAttribute('href'))===routeHref('#'+target);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});let a=$('.dock nav a[aria-current]');if(a){$('.nav-line').style.width=a.offsetWidth+'px';$('.nav-line').style.transform=`translateX(${a.offsetLeft}px)`}}
 // Adapted from the original MIT Glass Folder Cards by Kedhareswer Naidu:
 // separate rear, hinged front, fanSlot-derived sheet positions; no React runtime.
 function folderArchive(list){return `<div class="folder-cabinet">${groups.filter(g=>list.some(p=>p.archive?.group===g)).map((g,k)=>{const files=list.filter(p=>p.archive?.group===g),prints=[...files].sort((a,b)=>Number(!!a.images?.length)-Number(!!b.images?.length));return `<article class="field-folder" style="--folder-index:${k}" data-folder="${E(g)}"><div class="folder-object"><div class="folder-back" aria-hidden="true"><span>${pad(k+1)}</span></div><div class="folder-sheets">${prints.map((p,i)=>{let slot=files.length===1?0:2*i/(files.length-1)-1;return `<div class="folder-sheet" style="--i:${i};--slot:${slot}" aria-hidden="true"><span>${pad(PROJECTS.indexOf(p)+1)} / ${E(p.name)}</span>${p.images?.[0]?img(p.images[0].src,'','loading="lazy"'):''}</div>`}).join('')}</div><button class="folder-front" aria-expanded="false" aria-controls="files-${E(g)}" data-folder-toggle="${E(g)}" data-probe="OPEN"><span class="folder-tab">${pad(k+1)} / ARCHIVE</span><span class="folder-title">${E(groupNames[g]||g)}</span><span class="folder-count">${files.length} FILE${files.length===1?'':'S'} <b>↗</b></span></button></div><div class="folder-links" id="files-${E(g)}" hidden>${files.map(p=>`<a href="${link(p)}" data-preview="${p.slug}" data-probe="VIEW"><span class="mono">${pad(PROJECTS.indexOf(p)+1)}</span><strong>${E(p.name)}</strong><span>↗</span></a>`).join('')}</div></article>`}).join('')}</div>`}
-const archiveMotion=new Set();
+const archiveMotion=new Set(),desktopArchive=matchMedia('(min-width:901px)');
 function stopMicroAnimations(){for(const animation of archiveMotion)animation.cancel();archiveMotion.clear()}
 function archiveBoxes(scope){
  return new Map($$('[data-folder],.case-file[data-project],.index-row[data-project]',scope)
@@ -167,7 +189,75 @@ function archiveShift(scope,before){
   archiveMotion.add(animation);animation.finished.catch(()=>{}).finally(()=>archiveMotion.delete(animation));
  }
 }
-function drawArchive(){const dest=$('#archive-results');if(!dest)return;stopMicroAnimations();const before=!motionOff()&&dest.children.length?archiveBoxes(dest):null;let q=filter.query.toLowerCase().trim(), list=PROJECTS.filter(p=>(filter.group==='all'||p.archive?.group===filter.group)&&`${p.name} ${p.category} ${p.desc} ${p.archive?.search||''}`.toLowerCase().includes(q));$('#result-count').textContent=`${list.length} / ${PROJECTS.length} PROJECTS`;$$('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===filter.group)));$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===filter.view)));dest.innerHTML=list.length?filter.view==='folders'?folderArchive(list):filter.view==='grid'?`<div class="archive-grid">${list.map(p=>card(p,PROJECTS.indexOf(p))).join('')}</div>`:`<div class="index-head"><span>NO.</span><span>PROJECT</span><span class="row-cat">CATEGORY</span><span class="row-evidence">EVIDENCE</span><span></span></div>${list.map(p=>`<a class="index-row" href="${link(p)}" data-preview="${p.slug}" data-project="${p.slug}" data-probe="OPEN"><span class="index-no">${pad(PROJECTS.indexOf(p)+1)}</span><strong>${E(p.name)}</strong><span class="row-cat mono">${E(p.category)}</span><span class="row-evidence mono">${E(p.evidence||p.archive?.meta||'Project record')}</span><span class="arrow">↗</span></a>`).join('')}`:'<div class="empty"><h3>No matching files.</h3><p>Try a different search or reset the filters.</p><button data-reset>Reset archive</button></div>';normalizeRouteLinks(dest);if(before)archiveShift(dest,before);dirty=true;wake()}
+desktopArchive.addEventListener('change',({matches})=>{
+ const row=$('.archive-ledger .index-row');
+ if(matches&&row)showArchiveProof(row,false)
+});
+function archiveIndex(list){
+ return `<div class="archive-ledger">
+  <div class="archive-rows">
+   ${list.map(p=>`<a class="index-row" href="${link(p)}" data-project="${E(p.slug)}" data-probe="OPEN">
+    <span class="index-no mono">${pad(PROJECTS.indexOf(p)+1)}</span>
+    <span class="index-record"><strong>${E(p.name)}</strong><small>${E(p.category)}</small></span>
+    <span class="row-evidence mono">${E(p.evidence||p.archive?.meta||'Project record')}</span>
+    <span class="arrow" aria-hidden="true">↗</span>
+   </a>`).join('')}
+  </div>
+  <aside class="archive-proof" aria-label="Selected project preview"></aside>
+ </div>`
+}
+function showArchiveProof(row,animate=true){
+ const ledger=row.closest('.archive-ledger'),proof=$('.archive-proof',ledger),p=project(row.dataset.project);
+ if(!proof||!p||proof.dataset.project===p.slug||!desktopArchive.matches)return;
+ $('.index-row[data-active]',ledger)?.removeAttribute('data-active');
+ row.setAttribute('data-active','');
+ const previous=proof.dataset.project;
+ proof.dataset.project=p.slug;
+ const im=p.images?.[0],direction=PROJECTS.indexOf(p)>PROJECTS.indexOf(project(previous))?1:-1;
+ proof.innerHTML=`<figure>
+  <div class="archive-proof-image">${im?img(im.src,im.label||p.name):noImage(p)}</div>
+  <figcaption>
+   <span class="mono">${E(p.evidence||p.archive?.meta||p.category)}</span>
+   <strong>${E(p.name)}</strong>
+   <p>${E(p.tagline||p.desc)}</p>
+  </figcaption>
+ </figure>`;
+ if(animate&&previous&&!motionOff()){
+  const from=direction>0?'inset(0 0 0 22%)':'inset(0 22% 0 0)';
+  $('.archive-proof-image',proof).animate([{opacity:.25,clipPath:from},{opacity:1,clipPath:'inset(0)'}],
+   {duration:340,easing:'cubic-bezier(.2,.75,.25,1)'});
+ }
+}
+for(const event of ['pointerover','focusin'])main.addEventListener(event,e=>{
+ if(e.type==='pointerover'&&e.pointerType!=='mouse')return;
+ const row=e.target.closest?.('.archive-ledger .index-row');
+ if(row)showArchiveProof(row);
+});
+function drawArchive(){
+ const dest=$('#archive-results');if(!dest)return;
+ const oldProof=$('.archive-proof',dest)?.dataset.project;
+ stopMicroAnimations();
+ const before=!motionOff()&&dest.children.length?archiveBoxes(dest):null;
+ const terms=filter.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const list=PROJECTS.filter(p=>{
+  if(filter.group!=='all'&&p.archive?.group!==filter.group)return false;
+  const text=[p.name,p.category,p.desc,p.focus,p.archive?.search,
+   ...(p.caseStudy?.facts||[]).map(f=>f.value)].filter(Boolean).join(' ').toLowerCase();
+  return terms.every(word=>text.includes(word))
+ });
+ $('#result-count').textContent=`${list.length} of ${PROJECTS.length} projects`;
+ $$('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===filter.group)));
+ $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===filter.view)));
+ dest.innerHTML=list.length?filter.view==='folders'?folderArchive(list):filter.view==='grid'?
+  `<div class="archive-grid">${list.map(p=>card(p,PROJECTS.indexOf(p))).join('')}</div>`:archiveIndex(list):
+  '<div class="empty"><h3>No matching projects</h3><p>Try another term or browse the complete index.</p><button data-reset>Reset search and filters</button></div>';
+ normalizeRouteLinks(dest);
+ const rows=$$('.archive-ledger .index-row',dest);
+ const active=rows.find(row=>row.dataset.project===oldProof)||rows[0];
+ if(active)showArchiveProof(active,false);
+ if(before)archiveShift(dest,before);
+ dirty=true;wake()
+}
 function cleanup(){heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];trail.length=0;clearTrail();trailPrev=null;preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
 // Keep footer clearance tied to the rendered dock and rebind the footer on SPA routes.
 const footerIntersection=new IntersectionObserver(([entry])=>{
@@ -186,7 +276,7 @@ function sizeDock(){
 }
 const dockSizeObserver=new ResizeObserver(sizeDock);
 dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDock();
-function render(r,anchor='',focus=true){cleanup();route=r;root.dataset.route=r.startsWith('project/')?'case':r.startsWith('world/')?'world':r;filter={group:'all',view:'folders',query:''};let p=r.startsWith('project/')?project(r.slice(8)):null;main.innerHTML=r==='home'?home():r==='projects'?work():r.startsWith('world/')?(window.FieldWorlds?.world(r.slice(6),WORLDS,PROJECTS)||worldPage(r.slice(6))):r==='about'?about():r==='contact'?contact(true)+footer():p?casePage(p):notFound();watchFooter();document.title=`${p?p.name:r==='projects'?'Project worlds':r.startsWith('world/')?(WORLDS[r.slice(6)]?.label||'World'):r==='about'?'About':r==='contact'?'Contact':r==='home'?'Yash Ganesh':'File missing'} — Field Notes`;$('#routeStatus').textContent=document.title;normalizeRouteLinks(document);navActive();if(r==='projects'){drawArchive();if($('#deck-name'))updateDeck(0);window.FieldWorlds?.mountAtlas()}heroEl=$('.hero');canvas=$('.network');frameEl=$('.portrait-frame');ctx=canvas?.getContext('2d')||null;sceneEls=$$('[data-scene]');if(r==='home')mountHeroScroll();prepareTypography();if(!motionOff()&&r!=='home')$('h1',main)?.classList.add('route-heading');window.scrollTo(0,0);if(anchor){const el=document.getElementById(anchor);if(el){el.scrollIntoView({block:'start'});if(anchor==='main')el.focus({preventScroll:true})}}else if(focus)$('h1',main)?.focus({preventScroll:true});dirty=true;lastY=scrollY;wake();if(r.startsWith('world/')){try{window.FieldWorlds?.mount(r.slice(6),PROJECTS)}catch(e){console.error('World scene initialization',e)}}}
+function render(r,anchor='',focus=true){cleanup();route=r;root.dataset.route=r.startsWith('project/')?'case':r.startsWith('world/')?'world':r;filter={group:'all',view:'index',query:''};let p=r.startsWith('project/')?project(r.slice(8)):null;main.innerHTML=r==='home'?home():r==='projects'?work():r.startsWith('world/')?renderProjectWorld(r.slice(6)):r==='about'?about():r==='contact'?contact(true)+footer():p?casePage(p):notFound();watchFooter();document.title=`${p?p.name:r==='projects'?'Project worlds':r.startsWith('world/')?(WORLDS[r.slice(6)]?.label||'World'):r==='about'?'About':r==='contact'?'Contact':r==='home'?'Yash Ganesh':'File missing'} — Field Notes`;$('#routeStatus').textContent=document.title;normalizeRouteLinks(document);navActive();if(r==='projects'){drawArchive();if($('#deck-name'))updateDeck(0);window.FieldWorlds?.mountAtlas()}heroEl=$('.hero');canvas=$('.network');frameEl=$('.portrait-frame');ctx=canvas?.getContext('2d')||null;sceneEls=$$('[data-scene]');if(r==='home')mountHeroScroll();prepareTypography();if(!motionOff()&&r!=='home')$('h1',main)?.classList.add('route-heading');window.scrollTo(0,0);if(anchor){const el=document.getElementById(anchor);if(el){el.scrollIntoView({block:'start'});if(anchor==='main')el.focus({preventScroll:true})}}else if(focus)$('h1',main)?.focus({preventScroll:true});dirty=true;lastY=scrollY;wake();if(r.startsWith('world/')){try{window.FieldWorlds?.mount(r.slice(6),PROJECTS)}catch(e){console.error('World scene initialization',e)}}}
 
 function routeHref(h){
  if(typeof h!=='string')return '/';
@@ -358,7 +448,7 @@ function paletteDraw(){
 function openPalette(){if($('#palette').open)return;paletteTrigger=document.activeElement;$('#palette').showModal();$('#palette-input').value='';paletteDraw();$('#palette-input').focus()}
 function skipBoot(){if(heroEl?.classList.contains('boot')){heroEl.classList.remove('boot');bootDone=true}}
 document.addEventListener('keydown',e=>{skipBoot();if((e.key==='/'&&!/INPUT|TEXTAREA/.test(e.target.tagName)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))&&!$('#lightbox').open){e.preventDefault();openPalette();return}if($('#palette').open&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){let a=$$('#palette-results a');if(!a.length)return;e.preventDefault();if(e.key==='Enter'){let href=a[selectedPalette]?.getAttribute('href');$('#palette').close();if(href){rememberPalette(href);openRoute(href)}return}selectedPalette=(selectedPalette+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;paletteSelection();a[selectedPalette].scrollIntoView({block:'nearest'})}});
-document.addEventListener('click',e=>{skipBoot();const t=e.target.closest('button,a');if(!t){if(heroEl&&e.target.closest('.hero')){flashAt=performance.now();wake()}return}if(t.id==='theme'){let paper=root.dataset.theme!=='paper';root.dataset.theme=paper?'paper':'blueprint';$('#theme-label').textContent=paper?'Paper':'Blueprint';t.setAttribute('aria-pressed',String(paper));dirty=true;wake();return}if(t.id==='motion'){paused=!paused;try{sessionStorage.setItem('fn-motion-paused',paused?'1':'0')}catch{}syncMotion();return}if(t.id==='search-open'){openPalette();return}if(t.hasAttribute('data-close')){t.closest('dialog').close();return}if(t.dataset.folderToggle){let f=t.closest('.field-folder'),open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(open));f.classList.toggle('is-open',open);$('.folder-links',f).hidden=!open;dirty=true;wake();return}if(t.dataset.group){filter.group=t.dataset.group;drawArchive();return}if(t.dataset.view){filter.view=t.dataset.view;drawArchive();return}if(t.hasAttribute('data-reset')){filter.group='all';filter.query='';$('#archive-search').value='';drawArchive();return}if(t.dataset.part){const c=t.closest('.compartment');$$('.part',c).forEach(b=>b.setAttribute('aria-pressed',String(b===t)));$('.part-spec',c).textContent=`${t.dataset.part} / ${$('h3',c).textContent}`;return}if(t.hasAttribute('data-copy')){const done=()=>{t.textContent='COPIED ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Copy email'},1700)};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(mail).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done);return}if(t.dataset.image){openGallery(t);return}if(!e.defaultPrevented&&t.matches('a[href^="#"]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){let h=t.getAttribute('href');e.preventDefault();if(t.dataset.anchor){const dest=document.getElementById(t.dataset.anchor);if(t.matches('.immersive-cue')&&dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'start',behavior:motionOff()?'instant':'smooth'});}else dest?.scrollIntoView();return}if(t.hasAttribute('data-top')&&route==='home'){scrollTo(0,0);return}if($('#palette').open)$('#palette').close();openRoute(h,t)}});
+document.addEventListener('click',e=>{skipBoot();const t=e.target.closest('button,a');if(!t){if(heroEl&&e.target.closest('.hero')){flashAt=performance.now();wake()}return}if(t.id==='theme'){let paper=root.dataset.theme!=='paper';root.dataset.theme=paper?'paper':'blueprint';$('#theme-label').textContent=paper?'Paper':'Blueprint';t.setAttribute('aria-pressed',String(paper));dirty=true;wake();return}if(t.id==='motion'){paused=!paused;try{sessionStorage.setItem('fn-motion-paused',paused?'1':'0')}catch{}syncMotion();return}if(t.id==='search-open'){openPalette();return}if(t.hasAttribute('data-close')){t.closest('dialog').close();return}if(t.dataset.folderToggle){let f=t.closest('.field-folder'),open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(open));f.classList.toggle('is-open',open);$('.folder-links',f).hidden=!open;dirty=true;wake();return}if(t.dataset.group){filter.group=t.dataset.group;drawArchive();return}if(t.dataset.view){filter.view=t.dataset.view;drawArchive();return}if(t.hasAttribute('data-reset')){filter.group='all';filter.query='';$('#archive-search').value='';drawArchive();return}if(t.dataset.part){const c=t.closest('.compartment');$$('.part',c).forEach(b=>b.setAttribute('aria-pressed',String(b===t)));$('.part-spec',c).textContent=`${t.dataset.part} / ${$('h3',c).textContent}`;return}if(t.hasAttribute('data-copy')){const done=()=>{t.textContent='COPIED ✓';setTimeout(()=>{if(t.isConnected)t.textContent='Copy email'},1700)};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(mail).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done);return}if(t.dataset.image){openGallery(t);return}if(!e.defaultPrevented&&t.matches('a[href^="#"]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){let h=t.getAttribute('href');e.preventDefault();if(t.dataset.anchor){if(t.closest('.atlas-index')&&!t.matches('.atlas-all'))return;const dest=document.getElementById(t.dataset.anchor);if(t.matches('.immersive-cue')&&dest){dest.focus({preventScroll:true});dest.scrollIntoView({block:'start',behavior:motionOff()?'instant':'smooth'});}else dest?.scrollIntoView();return}if(t.hasAttribute('data-top')&&route==='home'){scrollTo(0,0);return}if($('#palette').open)$('#palette').close();openRoute(h,t)}});
 function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=mail;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(ok)done();else{t.textContent='Select email above'}}
 document.addEventListener('input',e=>{if(e.target.id==='archive-search'){filter.query=e.target.value;drawArchive()}if(e.target.id==='palette-input')paletteDraw()});
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}

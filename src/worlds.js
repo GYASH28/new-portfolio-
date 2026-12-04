@@ -1,11 +1,11 @@
-/* Isolated 2.5D scene prototype. Existing app owns native scroll and navigation. */
+/* Projects exhibition and world scenes. The app owns native scroll and navigation. */
 (function(){
 'use strict';
-const layouts={
-web:{title:'The design studio',caption:'DRAFTING TABLE / PROOFS',props:['GRID','SWATCH','PROOF'],positions:[[18,27],[48,17],[78,33],[33,70],[68,73]]},
-education:{title:'The learning lab',caption:'INDEX / KNOWLEDGE / PRACTICE',props:['BRANCH','SCHEME','SEMESTER','SUBJECT','MODULE'],positions:[[18,65],[40,49],[62,33],[82,17]]},
-engineering:{title:'The workshop',caption:'SIGNAL BENCH / COMPONENTS',props:['Arduino Uno','ESP32','Raspberry Pi','IR sensor','8051','Wokwi'],positions:[[29,43],[74,68]]},
-ai:{title:'The machine room',caption:'CONTEXT / ORCHESTRATION / AGENTS',props:['CONTEXT','ORCHESTRATION','AGENTS'],positions:[[31,49],[74,47]]}
+const layouts = {
+  web: {title: 'The design studio'},
+  education: {title: 'The learning lab'},
+  engineering: {title: 'The workshop'},
+  ai: {title: 'The machine room'}
 };
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -22,79 +22,315 @@ const specimens={
 function icon(k,slug){return '<svg viewBox="0 0 80 66" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+(specimens[slug]?.[0]||symbol(k))+'</svg>'}
 function plate(p,k){return '<span class="sp-specimen">'+icon(k,p.slug)+'<span>'+esc(specimens[p.slug]?.[1]||p.category)+'</span><small>ILLUSTRATION / NO CAPTURE ON FILE</small></span>'}
 function capture(p,k){const im=p.images?.[0];return im?'<img src="'+esc(asset(im.src))+'" alt="'+esc(im.label||p.name)+'" loading="lazy" decoding="async">':plate(p,k)}
-function district(k,w,i,projects){const count=projects.filter(p=>p.archive?.group===k).length;return '<a class="sp-district" data-world="'+k+'" href="/world/'+k+'/" style="--district:'+i+'" data-probe="ENTER"><span class="sp-district-art">'+icon(k)+'<i></i><b></b></span><span class="sp-district-label"><small>WORLD '+pad(i+1)+' / '+pad(count)+' FILES</small><strong>'+esc(w.label)+'</strong><span>'+esc(layouts[k].title)+' ↗</span></span></a>'}
+function district(key, world, projects) {
+  const count = projects.filter(project => project.archive?.group === key).length;
+  return `<a class="sp-district" data-world="${key}" href="/world/${key}/">
+    ${exhibitArt(key)}
+    <span class="sp-district-label">
+      <small>${count} project${count === 1 ? '' : 's'}</small>
+      <strong>${esc(world.label)}</strong>
+      <span>${esc(layouts[key].title)} <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>`;
+}
 
-function environment(k){
-const art={
-web:'<g class="env-floor"><path d="M-10 78L30 11 110 22 73 96Z"/><path d="M-10 78L73 96V100L-10 83Z"/></g><g class="env-lines"><path d="M4 21H95M4 23H95M12 3V80M14 3V80"/><path d="M9 25h28v11H9zM60 54h29v25H60zM61 58h27M62 63h20M62 68h23"/></g><g class="env-prop" transform="translate(7 60) rotate(-12)"><rect width="19" height="24" rx="1"/><path d="M3 5h13M3 8h10M3 12h13"/></g><g transform="translate(75 4) rotate(12)" class="env-prop"><rect width="8" height="17"/><rect x="7" y="2" width="8" height="17"/><rect x="14" y="4" width="8" height="17"/><path d="M2 3h4M9 5h4M16 7h4"/></g><path class="env-signal" d="M5 45H15V50H50V38H95"/>',
-education:'<g class="env-floor"><path d="M-5 76L30 7 108 19 73 97Z"/><path d="M-5 76L73 97V100L-5 81Z"/></g><g class="env-lines"><path d="M2 86L24 65 46 48 69 31 90 12"/><path d="M2 89L24 68 46 51 69 34 90 15"/><path d="M7 83v8h19v-8M29 66v8h19v-8M51 49v8h19v-8M73 32v8h19v-8"/></g><g class="env-prop" transform="translate(3 12) rotate(-8)"><rect width="22" height="18" rx="1"/><path d="M11 2v14M2 5h7M2 8h7M13 5h7M13 8h7M13 11h7"/></g><g class="env-prop" transform="translate(76 64) rotate(12)"><rect width="18" height="21" rx="1"/><path d="M3 4h12M3 7h12M3 10h9M3 13h12M3 16h12"/><path d="M13 0v10l2-2 2 2V0"/></g><path class="env-signal" d="M4 88L24 67 46 50 69 33 92 11"/>',
-engineering:'<g class="env-floor"><path d="M-5 15L94 6 106 84 7 97Z"/><path d="M7 97L106 84v5L7 102Z"/></g><g class="env-lines"><path d="M0 20H20V36H43V12H76V28H100M0 58H18V48H56V74H100M5 89V68H34V52H70V40H100M28 0V19H53V31H89V55H100M49 100V86H79V64H94V39"/><path d="M0 25H17V41H48V17H73V33H100M0 62H22V52H52V78H100"/></g><g class="env-prop" transform="translate(6 5)"><rect width="24" height="18" rx="2"/><rect x="6" y="5" width="11" height="8"/><path d="M2 2h20M2 16h20M3 4v10M21 4v10"/></g><g class="env-prop" transform="translate(73 4)"><rect width="20" height="14" rx="1"/><path d="M2 3h16M2 6h16M2 9h16M2 12h16"/></g><g class="env-prop" transform="translate(5 78)"><rect width="10" height="12"/><path d="M-3 2H0M-3 5H0M-3 8H0M10 2h3M10 5h3M10 8h3"/></g><path class="env-signal" d="M0 58H18V48H56V74H100"/>',
-ai:'<g class="env-floor"><ellipse cx="50" cy="50" rx="47" ry="40"/><ellipse cx="50" cy="50" rx="37" ry="31"/><ellipse cx="50" cy="50" rx="22" ry="19"/></g><g class="env-lines"><path d="M2 50H98M50 3V97M8 20L92 80M8 80L92 20"/><circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="23"/><circle cx="50" cy="50" r="40" stroke-dasharray="1 3"/></g><g class="env-prop"><circle cx="14" cy="24" r="5"/><circle cx="86" cy="24" r="5"/><circle cx="14" cy="76" r="5"/><circle cx="86" cy="76" r="5"/></g><path class="env-signal" d="M14 24L50 50 86 24 86 76 50 50 14 76Z"/>'
-};return '<svg class="sp-environment" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+art[k]+'</svg>'
+const exhibitNames = { web: 'Products', education: 'Learning', engineering: 'Engineering', ai: 'AI' };
+const exhibitNotes = {
+  web: 'Product design, studio websites, and interfaces built around the work people need to do.',
+  education: 'Learning tools that make course material, practice, and campus information easier to find.',
+  engineering: 'Circuit design and practical software for building and testing systems.',
+  ai: 'Local workspaces for collaborating with agents and working across project context.'
+};
+
+function exhibitArt(key, highPriority = false) {
+  const loading = highPriority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+  return `<div class="atlas-diorama" data-exhibit="${key}" aria-hidden="true">
+    <img class="atlas-poster" src="/assets/worlds/${key}.webp" alt="" width="1240" height="878" ${loading} decoding="async">
+  </div>`;
 }
-/* Hand-built vector dioramas: real captures, common projection, distinct materials.
-   The screen is a projected image, not an AI-generated mockup. */
-function atlasArt(k,p){
- const palettes={web:['#d6af81','#865333','#4b3027','#f5dfb7','#b75c37'],education:['#b2c6a3','#66886c','#304e43','#e6efcc','#87ad91'],engineering:['#c9b88e','#8a795b','#554c3a','#f4dd9d','#d4a34d'],ai:['#526b76','#283b47','#102832','#afcfda','#73b8cb']};
- const [top,edge,dark,light,accent]=palettes[k],id='atlas-'+k;
- const url=(name)=>'url(#'+id+'-'+name+')';
- const plane='M36 189 445 126 568 239 153 306Z';
- const screen=(x,y,w,h,src)=>'<g class="atlas-screen-rig" transform="matrix(1,-.10,.13,.90,'+x+','+y+')"><rect x="-7" y="-6" width="'+(w+14)+'" height="'+(h+17)+'" rx="9" fill="'+dark+'" transform="translate(5 5)"/><rect x="-5" y="-5" width="'+(w+10)+'" height="'+(h+12)+'" rx="8" fill="'+url('metal')+'" stroke="'+light+'" stroke-width="1.2"/><rect width="'+w+'" height="'+h+'" rx="3" fill="#18292b"/>'+(src?'<image href="'+esc(asset(src))+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>':'<text x="12" y="26" fill="#f1e7d0" font-size="13">PROJECT RECORD</text>')+'<path d="M2 2H'+(w-2)+'" fill="none" stroke="#ffffff" stroke-opacity=".45"/><circle cx="'+(w/2)+'" cy="'+(h+3)+'" r="1.8" fill="'+accent+'"/></g>';
- const paper=(x,y,w,h,fill,angle=0)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') skewX(-18) scale(1 .58)"><rect x="4" y="7" width="'+w+'" height="'+h+'" rx="3" fill="#493c2e" opacity=".24"/><rect width="'+w+'" height="'+h+'" rx="2" fill="'+fill+'" stroke="#a89b7b" stroke-width="1"/><path d="M8 11H'+(w-8)+'M8 20H'+(w-13)+'M8 32H'+(w-22)+'M8 41H'+(w-8)+'" stroke="#65766b" stroke-opacity=".48" fill="none"/><rect x="9" y="49" width="'+(w*.35)+'" height="'+Math.max(8,h-58)+'" fill="none" stroke="#65766b" stroke-opacity=".5"/></g>';
- const book=(x,y,w,h,fill)=>'<g transform="translate('+x+' '+y+')"><path d="M0 0 '+w+' -12 '+(w+32)+' 13 32 26Z" fill="'+fill+'" stroke="'+light+'" stroke-opacity=".6"/><path d="M32 26 '+(w+32)+' 13V'+(13+h)+'L32 '+(26+h)+'Z" fill="#e9dec7"/><path d="M0 0 32 26v'+h+'L0 '+h+'Z" fill="'+dark+'"/><path d="M34 29 '+(w+29)+' 17m-'+(w-2)+' 16 '+(w-2)+' -12" stroke="#a79b83" fill="none"/></g>';
- const screw=(x,y)=>'<g transform="translate('+x+' '+y+')"><ellipse cy="2" rx="7" ry="4" fill="'+dark+'"/><ellipse rx="6" ry="3" fill="'+light+'"/><path d="M-3 0h6" stroke="'+dark+'" stroke-width="1.4"/></g>';
- const src=p?.images?.[0]?.src;
- let rear='',middle='',front='';
- if(k==='web'){
-  rear='<g transform="translate(105 93)"><path d="M0 80V1l69-10v82z" fill="#a65134" stroke="#f2cda4"/><path d="M24 85V-12l70-10v93z" fill="#e6cbaa" stroke="#f7e4c2"/><path d="M37 8 84 1M37 16 84 9" stroke="#a78a69"/></g><g transform="translate(450 105)"><ellipse cy="49" rx="27" ry="10" fill="#33271e" opacity=".32"/><path d="M-19 23h38l-6 24h-26Z" fill="'+url('metal')+'"/><ellipse cy="23" rx="19" ry="6" fill="#574632"/><path d="M0 23Q-8 -7 -30 -17M0 23Q17 -16 35 -25M0 23Q-1 -24 7 -40" stroke="#3e6743" stroke-width="3" fill="none"/><path d="M-28 -17Q-50 -26 -48 -9Q-30 0 -28 -17M35 -25Q48 -43 56 -25Q46 -12 35 -25M7 -40Q-8 -58 8 -61Q24 -49 7 -40M-6 2Q-32 -13 -35 3Q-14 15 -6 2M12 -6Q33 -15 39 -3Q25 11 12 -6" fill="#547947" stroke="#a3af69"/></g>';
-  middle=screen(188,55,286,157,src)+'<g transform="matrix(.94,-.1,.1,.93,92,146)"><rect width="64" height="102" rx="8" fill="#283638" stroke="#d6b88b" stroke-width="2"/><rect x="5" y="7" width="54" height="84" rx="4" fill="#eadbc1"/><rect x="11" y="18" width="42" height="28" rx="2" fill="#8d9e96"/><path d="M11 57h40M11 65h31M11 75h38" stroke="#7c786c" fill="none"/><circle cx="32" cy="96" r="2" fill="#d6b88b"/></g>';
-  front=paper(166,233,115,80,'#fff0d1',-9)+paper(273,235,94,68,'#e8d7b6',-9)+'<g transform="translate(358 260) rotate(-9)"><rect width="98" height="5" rx="2.5" fill="#b27c32"/><path d="M98 0l9 2.5-9 2.5Z" fill="#51433b"/><rect x="5" width="4" height="5" fill="#f5d59b"/></g>';
- }else if(k==='education'){
-  rear='<g transform="matrix(1,-.12,.12,.95,100,66)"><rect width="137" height="137" rx="5" fill="#c9e2d0" fill-opacity=".76" stroke="#729482" stroke-width="2"/>'+['Curriculum','Systems','Practice'].map((v,i)=>'<g transform="translate(10 '+(14+38*i)+')"><rect width="103" height="28" rx="3" fill="#eff1d7" stroke="#92aa8e"/><text x="10" y="18" font-size="12" fill="#334e42">'+v+'</text></g>').join('')+'</g><g transform="translate(485 102)"><ellipse cy="60" rx="26" ry="9" fill="#253d30" opacity=".35"/><ellipse cy="53" rx="23" ry="8" fill="#496653"/><path d="M-17 47V19a17 17 0 0 1 34 0v28Z" fill="'+url('glass')+'" stroke="#ecedb5"/><ellipse cy="37" rx="5" ry="13" fill="#fff0a9"/><ellipse cy="47" rx="17" ry="6" fill="#d6bb6b"/></g>';
-  middle=screen(215,50,273,151,src);
-  front=book(408,223,71,13,'#7b9c7b')+book(410,209,71,10,'#e6d5ae')+'<g transform="translate(144 230) rotate(-8) skewX(-18) scale(1 .63)"><path d="M0 4Q47 -8 94 5Q142 -7 188 2v85Q139 75 94 89Q48 75 0 88Z" fill="#ede0bc" stroke="#9b9f80"/><path d="M94 5v84M10 18h69m-69 11h65m-65 11h69m-69 11h42M106 19h64m-64 11h56m-56 11h64m-64 11h44" stroke="#87947e" stroke-width="1.4" fill="none"/><path d="M94 5v84" stroke="#425d47" stroke-width="2"/></g><path d="M343 246 393 234 374 264Z M358 245 380 240 371 252Z" fill="#e2b76b" fill-rule="evenodd" stroke="#927f47"/>';
- }else if(k==='engineering'){
-  rear='<g transform="translate(93 175) rotate(-8)"><path d="M-12 0h105v69H-12Z" fill="#405347" stroke="#8a9b78"/>'+Array.from({length:8},(_,i)=>'<path d="M'+(i*12-4)+' -8v12m0 58v14" stroke="#d5b36d" stroke-width="5"/>').join('')+'<rect x="8" y="9" width="65" height="48" rx="3" fill="#26342f" stroke="#c7a365"/><rect x="22" y="17" width="39" height="31" fill="'+url('metal')+'"/><path d="M26 22h30m-30 5h30m-30 5h30m-30 5h30" stroke="#f2db99" stroke-width="1.2"/></g>';
-  middle=screen(202,65,283,153,src);
-  front='<g transform="translate(155 264) rotate(-9)"><path d="M0 0h148v11H40v23H28V11H12v15H0Z" fill="'+url('metal')+'" stroke="#4e4f46"/><path d="M45 0v7m10-7v5m10-5v7m10-7v5m10-5v7m10-7v5m10-5v7m10-7v5m10-5v7" stroke="#655c4c" stroke-width="1"/></g><g class="atlas-gear" transform="translate(420 246)"><ellipse rx="32" ry="16" fill="#625337"/><ellipse cy="-4" rx="32" ry="16" fill="'+url('metal')+'" stroke="#efcf8a" stroke-width="5" stroke-dasharray="3 4"/><ellipse cy="-4" rx="10" ry="5" fill="#514b37"/></g>';
- }else{
-  rear='<g transform="translate(142 185)"><ellipse cy="42" rx="55" ry="22" fill="#081b23" opacity=".55"/><ellipse cy="32" rx="55" ry="20" fill="'+url('metal')+'" stroke="#6a96a4"/><ellipse cy="26" rx="43" ry="15" fill="#122a36" stroke="#79c9d6" stroke-width="2"/></g>';
-  middle=screen(238,53,267,161,src);
-  front='<g transform="translate(142 159)"><circle r="48" fill="'+url('orb')+'" stroke="#c3e7e9" stroke-width=".8"/><g class="atlas-orbit-lines" fill="none" stroke="#b1e5ea" stroke-width=".8" opacity=".7"><ellipse rx="42" ry="18" transform="rotate(-32)"/><ellipse rx="42" ry="18" transform="rotate(38)"/><ellipse rx="18" ry="44"/><path d="M-34 -26 30 30M-37 26 38 -24"/></g><ellipse cx="-15" cy="-19" rx="12" ry="5" fill="#f3ffff" opacity=".6" transform="rotate(-32)"/></g><g transform="translate(490 210)"><path d="M0 0 29-10 51 6 21 17Z" fill="#d7e6e8" fill-opacity=".44" stroke="#93cbd6"/><path d="M0 0v33l21 17V17Z M21 17l30-11v33L21 50Z" fill="#82b9c9" fill-opacity=".24" stroke="#93cbd6"/><circle cx="24" cy="22" r="8" fill="#b5d9dc" opacity=".65"/></g>';
- }
- const pattern=k==='engineering'?'<pattern id="'+id+'-texture" width="17" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="#524b3a" opacity=".38"/><circle cx="4" cy="3" r=".8" fill="#f9e5ae" opacity=".65"/></pattern>':'<pattern id="'+id+'-texture" width="22" height="14" patternUnits="userSpaceOnUse"><path d="M0 2h22M0 8h22" stroke="'+dark+'" stroke-opacity=".12" stroke-width=".6"/></pattern>';
- return '<svg class="atlas-diorama" viewBox="0 0 600 340" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+light+'"/><stop offset=".48" stop-color="'+top+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient><linearGradient id="'+id+'-edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+edge+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><linearGradient id="'+id+'-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+light+'"/><stop offset=".45" stop-color="'+edge+'"/><stop offset=".52" stop-color="'+light+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><radialGradient id="'+id+'-shadow"><stop stop-color="#192521" stop-opacity=".32"/><stop offset="1" stop-color="#192521" stop-opacity="0"/></radialGradient><radialGradient id="'+id+'-orb" cx=".32" cy=".24"><stop stop-color="#d5f1ef"/><stop offset=".22" stop-color="#7eb2c4"/><stop offset=".65" stop-color="#365768"/><stop offset="1" stop-color="#101f2a"/></radialGradient><linearGradient id="'+id+'-glass"><stop stop-color="#fff1b9" stop-opacity=".8"/><stop offset=".5" stop-color="#f1e6aa" stop-opacity=".24"/><stop offset="1" stop-color="#ffffff" stop-opacity=".56"/></linearGradient>'+pattern+'</defs><ellipse class="atlas-cast-shadow" cx="312" cy="276" rx="280" ry="61" fill="'+url('shadow')+'"/><g class="atlas-material"><path d="M36 189 153 306 568 239v18L153 324 36 207Z" fill="'+url('edge')+'" stroke="'+dark+'" stroke-width="1.5"/><path d="M153 306 568 239v18L153 324Z" fill="'+url('edge')+'"/><path d="'+plane+'" fill="'+url('top')+'" stroke="'+edge+'" stroke-width="2"/><path d="'+plane+'" fill="'+url('texture')+'"/><path d="M153 309 568 242M43 192 153 302" stroke="'+accent+'" stroke-width="2.5" stroke-opacity=".9"/><path d="M67 191 444 135 539 230 156 293Z" fill="none" stroke="'+dark+'" stroke-opacity=".36" stroke-width="1"/>'+screw(65,194)+screw(158,294)+screw(536,238)+screw(443,139)+'</g><g class="atlas-rear">'+rear+'</g><g class="atlas-device">'+middle+'</g><g class="atlas-front">'+front+'</g></svg>';
+
+function exhibitChapter(key, world, index, projects) {
+  const files = projects.filter(project => project.archive?.group === key).length;
+  return `<section class="atlas-chapter" id="atlas-${key}" data-world="${key}" aria-labelledby="atlas-title-${key}">
+    <div class="atlas-copy">
+      ${index === 0 ? '<h1 tabindex="-1">Four worlds.<br><em>One practice.</em></h1>' : ''}
+      <div class="atlas-label">
+        <p class="atlas-count mono">${files} project${files === 1 ? '' : 's'}</p>
+        <h2 id="atlas-title-${key}" tabindex="-1">${esc(world.label)}</h2>
+        <p class="atlas-description">${exhibitNotes[key]}</p>
+        <div class="atlas-actions">
+          <a class="atlas-enter" href="/world/${key}/" aria-label="Explore ${esc(world.label)}">Explore world <span aria-hidden="true">↗</span></a>
+          ${index === 0 ? '<a class="atlas-enter atlas-mobile-index" href="#archive" data-anchor="archive">Project index <span aria-hidden="true">↓</span></a>' : ''}
+        </div>
+      </div>
+    </div>
+    <figure class="atlas-stage">
+      ${exhibitArt(key, index === 0)}
+      <figcaption>${esc(world.subtitle)}</figcaption>
+    </figure>
+  </section>`;
 }
-function atlasDistrict(k,w,i,projects){
- const list=projects.filter(p=>p.archive?.group===k),p=list.find(p=>p.images?.length);
- const desc={web:'Interfaces & digital experiences',education:'Learning tools & academic systems',engineering:'Circuits & practical software',ai:'Assistants & intelligent workspaces'}[k];
- return '<a class="atlas-district" data-world="'+k+'" href="/world/'+k+'/" style="--az:'+i+'" aria-label="Explore '+esc(w.label)+', '+list.length+' projects" data-probe="ENTER"><div class="atlas-diorama-wrap">'+atlasArt(k,p)+'</div><div class="atlas-label"><span class="atlas-number">'+pad(i+1)+'</span><div><strong>'+esc(w.label)+'</strong><small>'+esc(desc)+'</small></div><span class="atlas-arrow" aria-hidden="true">↗</span></div></a>';
+
+function hub(worlds, projects) {
+  const keys = Object.keys(layouts);
+  return `<div class="sp-hub atlas-hub" data-sheet="01">
+    <nav class="atlas-index" aria-label="Project worlds">
+      ${keys.map((key, i) => `<a href="#atlas-${key}" data-anchor="atlas-${key}" aria-label="${esc(worlds[key].label)}"${i === 0 ? ' aria-current="location"' : ''}>${exhibitNames[key]}</a>`).join('')}
+      <a class="atlas-all" href="#archive" data-anchor="archive">Project index <span aria-hidden="true">↓</span></a>
+    </nav>
+    ${keys.map((key, i) => exhibitChapter(key, worlds[key], i, projects)).join('')}
+  </div>`;
 }
-function hub(worlds,projects){return '<section class="sp-hub atlas-hub sheet" data-sheet="01"><div class="atlas-grid" aria-hidden="true"></div><header class="atlas-heading"><span class="atlas-kicker mono">FIELD NOTES / THE PRACTICE</span><h1 tabindex="-1">Four worlds.<br><em>One practice.</em></h1><p>Designing and building across products, learning, engineering and intelligent software.</p><a href="#archive" data-anchor="archive" class="atlas-all">All projects <span aria-hidden="true">↓</span></a></header><div class="atlas-field" aria-label="Explore four project worlds"><div class="atlas-camera"><svg class="atlas-path" viewBox="0 0 1000 650" preserveAspectRatio="none" aria-hidden="true"><path d="M250 172C410 120 650 120 750 172S900 400 750 485S410 540 250 485S100 240 250 172"/><path d="M250 172 750 485M750 172 250 485"/><circle cx="500" cy="325" r="25"/><circle cx="500" cy="325" r="5"/><path d="M500 289v72M464 325h72"/></svg>'+Object.keys(layouts).map((k,i)=>atlasDistrict(k,worlds[k],i,projects)).join('')+'</div></div></section>'}
-function mountAtlas(){
- const hub=document.querySelector('.atlas-hub');if(!hub)return;
- const ctl=new AbortController(),signal=ctl.signal,reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let frame=0,x=0,y=0,tx=0,ty=0,previous=0,visible=true;
- const off=()=>reduced.matches||document.documentElement.classList.contains('paused');
- const reset=()=>{tx=ty=0;wake()};
- function tick(t){frame=0;if(!hub.isConnected||document.hidden||!visible)return;const dt=Math.min(40,Math.max(1,t-(previous||t-16)));previous=t;if(off()){x=y=tx=ty=0}else{const a=1-Math.exp(-dt/85);x+=(tx-x)*a;y+=(ty-y)*a}hub.style.setProperty('--atlas-x',x.toFixed(4));hub.style.setProperty('--atlas-y',y.toFixed(4));if(!off()&&Math.abs(tx-x)+Math.abs(ty-y)>.002)wake()}
- function wake(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick)}
- hub.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||off())return;const b=hub.getBoundingClientRect();tx=Math.max(-.5,Math.min(.5,(e.clientX-b.left)/b.width-.5));ty=Math.max(-.5,Math.min(.5,(e.clientY-b.top)/b.height-.5));wake()},{passive:true,signal});
- hub.addEventListener('pointerleave',reset,{signal});reduced.addEventListener('change',reset,{signal});document.querySelector('#motion')?.addEventListener('click',()=>queueMicrotask(reset),{signal});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()},{signal});
- const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;hub.classList.toggle('atlas-offscreen',!visible);if(visible)wake();else{cancelAnimationFrame(frame);frame=0;previous=0}},{threshold:.01});io.observe(hub);
- unmount=()=>{ctl.abort();io.disconnect();cancelAnimationFrame(frame);frame=0};
+
+function primeExhibit(art, isMounted) {
+  if (art.dataset.layerState) return;
+  art.dataset.layerState = 'pending';
+  const layers = ['set', 'subject'].map(name => {
+    const image = new Image(1240, 878);
+    image.alt = '';
+    image.className = 'atlas-plane atlas-' + name;
+    image.decoding = 'async';
+    image.src = `/assets/worlds/${art.dataset.exhibit}-${name}.webp`;
+    return image;
+  });
+  Promise.all(layers.map(image => image.decode())).then(() => {
+    if (!art.isConnected || !isMounted()) return;
+    art.append(...layers);
+    art.dataset.layerState = 'ready';
+  }).catch(() => {
+    if (art.isConnected) art.dataset.layerState = 'still';
+  });
 }
-function object(p,k,i){const pos=layouts[k].positions[i];return '<a href="'+path(p)+'" class="sp-object" data-station="'+i+'" style="--ox:'+pos[0]+'%;--oy:'+pos[1]+'%;--i:'+i+'" data-probe="OPEN CASE"><span class="sp-object-shadow" aria-hidden="true"></span><span class="sp-object-body"><span class="sp-object-top mono">'+pad(i+1)+' / '+esc(p.category)+'</span><span class="sp-object-screen">'+capture(p,k)+'</span><span class="sp-object-name">'+esc(p.name)+' ↗</span></span></a>'}
-function world(k,worlds,projects){const w=worlds[k],l=layouts[k];if(!w||!l)return '';const list=projects.filter(p=>p.archive?.group===k);return '<div class="sp-world" data-world="'+k+'"><section id="sp-travel" class="sp-travel" style="--stops:'+list.length+'" aria-label="'+esc(w.label)+' interactive scene"><div class="sp-stage"><div class="sp-viewport"><div class="sp-camera"><div class="sp-plane sp-bg" aria-hidden="true"></div><div class="sp-plane sp-far" aria-hidden="true">'+environment(k)+'</div><div class="sp-plane sp-mid" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 15H22V40H46V72H80V90H100"/></svg>'+l.props.map((p,i)=>'<span style="--i:'+i+'">'+esc(p)+'</span>').join('')+'</div><div class="sp-plane sp-near">'+list.map((p,i)=>object(p,k,i)).join('')+'</div><div class="sp-plane sp-fg" aria-hidden="true"><i></i><b></b></div></div></div><div class="sp-stage-top"><a href="/projects/" class="sp-back" aria-label="Return to all project worlds">←</a><h1 tabindex="-1">'+esc(l.title)+'</h1><span class="sp-position mono">01 / '+pad(list.length)+'</span></div><div class="sp-station-info"><div><span class="sp-station-count mono">01 / '+pad(list.length)+'</span><h2 class="sp-station-name">'+esc(list[0].name)+'</h2><p class="sp-station-tag">'+esc(list[0].tagline||list[0].desc)+'</p><span class="sp-station-evidence sr-only">'+esc(list[0].evidence||list[0].archive?.meta||'Project record')+'</span></div><a class="sp-case-link" href="'+path(list[0])+'">View project ↗</a></div><nav class="sp-station-nav" aria-label="Project stations">'+list.map((p,i)=>'<button type="button" data-sp-jump="'+i+'" aria-pressed="'+(i===0)+'" aria-label="Go to '+esc(p.name)+'" title="'+esc(p.name)+'"><span>'+pad(i+1)+'</span><strong class="sr-only">'+esc(p.name)+'</strong></button>').join('')+'</nav><div class="sp-meter" aria-hidden="true"><i></i></div></div></section><section class="sp-world-exit sheet"><h2>Continue exploring.</h2><div class="sp-exit-links">'+Object.keys(layouts).filter(x=>x!==k).map((x,i)=>district(x,worlds[x],Object.keys(layouts).indexOf(x),projects)).join('')+'</div></section></div>'}
+
+function mountAtlas() {
+  const hub = document.querySelector('.atlas-hub');
+  if (!hub) return;
+  const sections = [...hub.querySelectorAll('.atlas-chapter')];
+  const links = [...hub.querySelectorAll('.atlas-index a:not(.atlas-all)')];
+  const arts = sections.map(section => section.querySelector('.atlas-diorama'));
+  const ctl = new AbortController();
+  const {signal} = ctl;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0, previous = 0, active = -1, alive = true;
+  let pointer = null, visible = true;
+  const motionOff = () => reduced.matches || document.documentElement.classList.contains('paused');
+  const poses = arts.map(() => ({depth: 0, x: 0, y: 0}));
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const wake = () => {
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+  };
+
+  function tick(now) {
+    frame = 0;
+    if (!alive || document.hidden || !visible) return;
+    const height = innerHeight;
+    const dt = Math.min(42, previous ? now - previous : 16.7);
+    previous = now;
+    const amount = 1 - Math.exp(-dt / 105);
+    const off = motionOff();
+    const rects = sections.map(section => section.getBoundingClientRect());
+    const pointerRect = pointer?.stage.getBoundingClientRect();
+    let closest = 0, distance = Infinity, moving = false;
+
+    rects.forEach((rect, i) => {
+      const center = rect.top + rect.height / 2;
+      const gap = Math.abs(center - height * .54);
+      if (gap < distance) {
+        distance = gap;
+        closest = i;
+      }
+      if (rect.bottom < -40 || rect.top > height + 40) return;
+      const hover = !off && pointerRect && pointer?.stage.contains(arts[i]);
+      const x = hover ? clamp((pointer.x - pointerRect.left) / pointerRect.width - .5, -.5, .5) : 0;
+      const y = hover ? clamp((pointer.y - pointerRect.top) / pointerRect.height - .5, -.5, .5) : 0;
+      const depth = off ? 0 : clamp((height * .53 - center) / height, -.62, .62);
+      const pose = poses[i];
+      pose.depth += (depth - pose.depth) * (off ? 1 : amount);
+      pose.x += (x - pose.x) * (off ? 1 : amount);
+      pose.y += (y - pose.y) * (off ? 1 : amount);
+      const style = arts[i].style;
+      style.setProperty('--exhibit-depth', pose.depth.toFixed(3));
+      style.setProperty('--exhibit-distance', Math.abs(pose.depth).toFixed(3));
+      style.setProperty('--exhibit-x', pose.x.toFixed(3));
+      style.setProperty('--exhibit-y', pose.y.toFixed(3));
+      moving ||= !off && Math.abs(depth - pose.depth) + Math.abs(x - pose.x) + Math.abs(y - pose.y) > .002;
+    });
+
+    if (closest !== active) {
+      active = closest;
+      links.forEach((link, i) => {
+        if (i === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    if (moving) wake();
+    else previous = 0;
+  }
+
+  hub.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || motionOff()) return;
+    const stage = event.target.closest('.atlas-stage');
+    pointer = stage ? {stage, x: event.clientX, y: event.clientY} : null;
+    wake();
+  }, {passive:true, signal});
+  hub.addEventListener('pointerleave', () => {
+    pointer = null;
+    wake();
+  }, {signal});
+  hub.querySelector('.atlas-index').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || link.matches('.atlas-all') || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const destination = document.getElementById(link.dataset.anchor);
+    if (!destination) return;
+    event.preventDefault();
+    destination.scrollIntoView({ behavior: motionOff() ? 'instant' : 'smooth', block: 'start' });
+    destination.querySelector('h1,h2').focus({preventScroll:true});
+  }, {signal});
+
+  const inRange = new Set();
+  const preload = () => {
+    if (motionOff()) pointer = null;
+    else if (!navigator.connection?.saveData) {
+      inRange.forEach(art => primeExhibit(art, () => alive));
+    }
+    wake();
+  };
+  const range = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) inRange.add(entry.target);
+      else inRange.delete(entry.target);
+    });
+    preload();
+  }, {rootMargin:'180px 0px'});
+  arts.forEach(art => range.observe(art));
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) wake();
+    else {
+      cancelAnimationFrame(frame);
+      frame = previous = 0;
+    }
+  });
+  visibility.observe(hub);
+  addEventListener('scroll', wake, {passive:true, signal});
+  addEventListener('resize', wake, {passive:true, signal});
+  reduced.addEventListener('change', preload, {signal});
+  document.querySelector('#motion')?.addEventListener('click', () => queueMicrotask(preload), {signal});
+  document.addEventListener('visibilitychange', wake, {signal});
+  wake();
+  unmount = () => {
+    alive = false;
+    ctl.abort();
+    range.disconnect();
+    visibility.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}
+function object(project, key, index) {
+  return `<a href="${path(project)}" class="sp-object" data-station="${index}" data-probe="OPEN CASE">
+    <span class="sp-object-body">
+      <span class="sp-object-screen">${capture(project, key)}</span>
+      <span class="sp-object-name">${esc(project.name)} <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>`;
+}
+function world(key,worlds,projects){
+ const collection=worlds[key],layout=layouts[key];
+ if(!collection||!layout)return '';
+ const files=projects.filter(p=>p.archive?.group===key),first=files[0];
+ return `<div class="sp-world exhibit-world" data-world="${key}">
+  <section id="sp-travel" class="sp-travel" style="--stops:${files.length}" aria-label="${esc(collection.label)}">
+   <div class="sp-stage">
+    <header class="sp-stage-top">
+     <a href="/projects/" class="sp-back" aria-label="Return to all project worlds">←</a>
+     <div><span class="sp-world-label mono">${esc(collection.label)}</span><h1 tabindex="-1">${esc(layout.title)}</h1></div>
+     <span class="sp-position mono">01 / ${pad(files.length)}</span>
+    </header>
+    <div class="sp-viewport">
+     <div class="sp-camera">
+      <div class="sp-plane sp-far atlas-world-set" aria-hidden="true">${exhibitArt(key,true)}</div>
+      <div class="sp-plane sp-near">${files.map((p,i)=>object(p,key,i)).join('')}</div>
+     </div>
+    </div>
+    <div class="sp-station-info">
+     <div>
+      <span class="sp-station-count mono">01 / ${pad(files.length)}</span>
+      <h2 class="sp-station-name">${esc(first.name)}</h2>
+      <p class="sp-station-tag">${esc(first.tagline||first.desc)}</p>
+      <span class="sp-station-evidence sr-only">${esc(first.evidence||first.archive?.meta||'Project record')}</span>
+     </div>
+     <a class="sp-case-link" href="${path(first)}">View project ↗</a>
+    </div>
+    <nav class="sp-station-nav" aria-label="Project stations">
+     ${files.map((p,i)=>`<button type="button" data-sp-jump="${i}" aria-pressed="${i===0}" aria-label="Go to ${esc(p.name)}" title="${esc(p.name)}"><span>${pad(i+1)}</span><strong class="sp-jump-name">${esc(p.name)}</strong></button>`).join('')}
+    </nav>
+    <div class="sp-meter" aria-hidden="true"><i></i></div>
+   </div>
+  </section>
+  <section class="sp-world-exit sheet paper">
+   <h2>Other <em>worlds.</em></h2>
+   <div class="sp-exit-links">${Object.keys(layouts).filter(k=>k!==key).map(k=>district(k,worlds[k],projects)).join('')}</div>
+  </section>
+ </div>`
+}
 let unmount=()=>{};
-function mount(k,projects){unmount();const travel=document.querySelector('.sp-travel');if(!travel)return;const stage=travel.querySelector('.sp-stage'),camera=travel.querySelector('.sp-camera'),view=travel.querySelector('.sp-viewport'),list=projects.filter(p=>p.archive?.group===k),buttons=[...travel.querySelectorAll('[data-sp-jump]')],objects=[...travel.querySelectorAll('[data-station]')],reduce=matchMedia('(prefers-reduced-motion: reduce)');const ctl=new AbortController(),signal=ctl.signal;let raf=0,active=-1,progress=0,tx=0,ty=0,mx=0,my=0,px=0,py=0,top=0,distance=1,visible=false,previous=0,jump=null;
+function mount(k,projects){unmount();const travel=document.querySelector('.sp-travel');if(!travel)return;const stage=travel.querySelector('.sp-stage'),camera=travel.querySelector('.sp-camera'),view=travel.querySelector('.sp-viewport'),art=travel.querySelector('.atlas-diorama'),list=projects.filter(p=>p.archive?.group===k),buttons=[...travel.querySelectorAll('[data-sp-jump]')],objects=[...travel.querySelectorAll('[data-station]')],reduce=matchMedia('(prefers-reduced-motion: reduce)');const ctl=new AbortController(),signal=ctl.signal;let raf=0,active=-1,progress=0,mx=0,my=0,px=0,py=0,top=0,distance=1,visible=false,previous=0,jump=null;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 function measure(){const r=travel.getBoundingClientRect();top=r.top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);distance=Math.max(1,travel.offsetHeight-stage.offsetHeight)}
 function select(i){if(i===active)return;active=i;const p=list[i];stage.querySelector('.sp-station-name').textContent=p.name;stage.querySelector('.sp-station-tag').textContent=p.tagline||p.desc;stage.querySelector('.sp-station-evidence').textContent=p.evidence||p.archive?.meta||'Project record';stage.querySelector('.sp-case-link').href=path(p);for(const c of stage.querySelectorAll('.sp-position,.sp-station-count'))c.textContent=pad(i+1)+' / '+pad(list.length);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));objects.forEach((o,j)=>o.classList.toggle('is-active',j===i))}
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
-function frame(t){raf=0;if(!travel.isConnected||document.hidden)return;const off=reduce.matches||document.documentElement.classList.contains('paused');const dt=Math.min(40,Math.max(1,t-(previous||t-16)));previous=t;const p=clamp((scrollY-top)/distance);progress=off?p:progress+(p-progress)*(1-Math.exp(-dt/85));if(Math.abs(p-progress)<.001)progress=p;const station=clamp((progress-.15)/.7)*(list.length-1);const i=Math.round(station);if(jump&&(Math.abs(p-jump.target)<.01&&Math.abs(progress-jump.target)<.02||t>jump.expires))jump=null;select(jump?.index??i);const a=Math.floor(station),b=Math.min(list.length-1,a+1),f=station-a,pos=layouts[k].positions;const x=pos[a][0]+(pos[b][0]-pos[a][0])*f,y=pos[a][1]+(pos[b][1]-pos[a][1])*f;const smooth=v=>v*v*(3-2*v),inFocus=smooth(clamp(progress/.16))*(1-smooth(clamp((progress-.92)/.08))),zoom=off?0:inFocus;const scale=1+zoom*(innerWidth<760?1.18:1.02);const focusX=innerWidth<760?50:56,focusY=innerWidth<760?40:45;tx=zoom*(focusX-50)+(50-x)*(scale-1+zoom);ty=zoom*(focusY-50)+(50-y)*(scale-1+zoom);mx+=(px-mx)*(1-Math.exp(-dt/100));my+=(py-my)*(1-Math.exp(-dt/100));camera.style.setProperty('--cx',off?'0%':tx.toFixed(2)+'%');camera.style.setProperty('--cy',off?'0%':ty.toFixed(2)+'%');camera.style.setProperty('--zoom',String(scale));camera.style.setProperty('--mx',off?'0':mx.toFixed(3));camera.style.setProperty('--my',off?'0':my.toFixed(3));stage.style.setProperty('--sp',progress.toFixed(4));stage.style.setProperty('--focus',zoom.toFixed(3));if(visible&&!off&&(Math.abs(progress-p)>.001||Math.abs(mx-px)>.002||Math.abs(my-py)>.002))wake()}
-const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;stage.classList.toggle('is-visible',visible);if(visible){measure();wake()}},{rootMargin:'0px'});observer.observe(travel);const resize=new ResizeObserver(()=>{measure();wake()});resize.observe(travel);addEventListener('scroll',()=>{if(visible)wake()},{passive:true,signal});reduce.addEventListener('change',wake,{signal});document.addEventListener('visibilitychange',()=>{stage.classList.toggle('tab-hidden',document.hidden);if(!document.hidden)wake()},{signal});document.querySelector('#motion')?.addEventListener('click',()=>queueMicrotask(wake),{signal});view.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.buttons===0)return;const r=view.getBoundingClientRect();px=clamp((e.clientX-r.left)/r.width-.5,-.5,.5);py=clamp((e.clientY-r.top)/r.height-.5,-.5,.5);wake()},{passive:true,signal});view.addEventListener('pointerleave',()=>{px=py=0;wake()},{signal});addEventListener('wheel',()=>{jump=null},{passive:true,signal});addEventListener('touchstart',()=>{jump=null},{passive:true,signal});buttons.forEach((btn,i)=>btn.addEventListener('click',()=>{measure();const target=list.length===1?.5:.15+.7*i/(list.length-1);jump={index:i,target,expires:performance.now()+1500};scrollTo({top:top+distance*target,behavior:reduce.matches||document.documentElement.classList.contains('paused')?'instant':'smooth'});select(i);wake()}));measure();select(0);wake();unmount=()=>{ctl.abort();observer.disconnect();resize.disconnect();cancelAnimationFrame(raf);raf=0};
+function frame(t) {
+  raf = 0;
+  if (!travel.isConnected || document.hidden) return;
+  const off = reduce.matches || document.documentElement.classList.contains('paused');
+  const dt = Math.min(40, Math.max(1, t - (previous || t - 16)));
+  previous = t;
+  const p = clamp((scrollY - top) / distance);
+  const ease = 1 - Math.exp(-dt / 100);
+  progress = off ? p : progress + (p - progress) * ease;
+  if (Math.abs(p - progress) < .001) progress = p;
+  const station = clamp((progress - .15) / .7) * (list.length - 1);
+  select(jump ?? Math.round(station));
+
+  const approach = clamp(progress / .19);
+  const focus = off ? 0 : approach * approach * (3 - 2 * approach);
+  mx += (px - mx) * ease;
+  my += (py - my) * ease;
+  camera.style.setProperty('--mx', off ? '0' : mx.toFixed(3));
+  camera.style.setProperty('--my', off ? '0' : my.toFixed(3));
+  stage.style.setProperty('--sp', progress.toFixed(4));
+  stage.style.setProperty('--focus', focus.toFixed(3));
+  stage.toggleAttribute('data-inspecting', focus > .13);
+  if (!off && art && !navigator.connection?.saveData) primeExhibit(art, () => !signal.aborted);
+  if (visible && !off && (Math.abs(progress - p) > .001 || Math.abs(mx - px) > .002 || Math.abs(my - py) > .002)) wake();
+}
+const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;stage.classList.toggle('is-visible',visible);if(visible){measure();wake()}},{rootMargin:'0px'});observer.observe(travel);const resize=new ResizeObserver(()=>{measure();wake()});resize.observe(travel);addEventListener('scroll',()=>{if(visible)wake()},{passive:true,signal});reduce.addEventListener('change',wake,{signal});document.addEventListener('visibilitychange',()=>{stage.classList.toggle('tab-hidden',document.hidden);if(!document.hidden)wake()},{signal});document.querySelector('#motion')?.addEventListener('click',()=>queueMicrotask(wake),{signal});view.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=view.getBoundingClientRect();px=clamp((e.clientX-r.left)/r.width-.5,-.5,.5);py=clamp((e.clientY-r.top)/r.height-.5,-.5,.5);wake()},{passive:true,signal});view.addEventListener('pointerleave',()=>{px=py=0;wake()},{signal});const releaseStation=()=>{
+ if(jump===null)return;
+ jump=null;
+ wake();
+};
+for(const event of ['wheel','touchmove'])addEventListener(event,releaseStation,{passive:true,signal});
+addEventListener('keydown',event=>{
+ if(!['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))return;
+ if(event.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ if(event.key===' '&&event.target.closest?.('button,a'))return;
+ releaseStation();
+},{signal});
+addEventListener('pointerdown',event=>{
+ if(event.clientX>=document.documentElement.clientWidth)releaseStation()
+},{passive:true,signal});
+buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+ measure();
+ const target=list.length===1?.5:.15+.7*index/(list.length-1);
+ jump=index;
+ scrollTo({
+  top:top+distance*target,
+  behavior:reduce.matches||document.documentElement.classList.contains('paused')?'instant':'smooth'
+ });
+ select(index);
+ wake();
+}));
+measure();select(0);wake();unmount=()=>{ctl.abort();observer.disconnect();resize.disconnect();cancelAnimationFrame(raf);raf=0};
 }
 window.FieldWorlds={hub,world,mount,mountAtlas,unmount:()=>unmount()};
 })();

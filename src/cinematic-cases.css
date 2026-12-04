@@ -1,0 +1,64 @@
+/* Editorial case navigation and world-specific reading treatments. */
+.case-dossier { --record-accent:#73451d; --record-ink:#142b2c; }
+.case-dossier[data-case-layout="education"] { --record-accent:#526527; }
+.case-dossier[data-case-layout="engineering"] { --record-accent:#714116; }
+.case-dossier[data-case-layout="ai"] { --record-accent:#465483; }
+.case-dossier .case-nav-kicker { color:var(--record-ink); letter-spacing:.075em; }
+.case-dossier .dossier-nav a {
+  min-block-size:44px; position:relative; align-content:center; border-inline-start:2px solid transparent;
+}
+.case-dossier .dossier-nav a[aria-current="true"] { border-inline-start-color:var(--record-accent); }
+.case-dossier .dossier-nav a:focus-visible { outline:2px solid var(--record-ink); outline-offset:-2px; }
+.case-dossier .case-fact-gap { border-style:dashed; opacity:.85; }
+.case-dossier .dossier-record { text-wrap:pretty; max-inline-size:min(92%,38rem); }
+.case-dossier .dossier-record p { color:inherit; }
+.case-dossier .fn-compare label { display:grid; gap:.25rem; font:600 .75rem var(--mono); }
+.case-dossier .fn-compare input:focus-visible { outline:2px solid var(--record-ink); outline-offset:3px; }
+.case-dossier .fn-evidence img { max-inline-size:100%; block-size:auto; object-fit:contain; }
+.case-dossier .fn-decision,
+.case-dossier .fn-diagram {
+  border-inline-start:3px solid var(--record-accent);
+  padding-inline-start:clamp(1rem,2vw,2rem);
+}
+.case-dossier[data-case-layout="education"] .chapter-content {
+  background:repeating-linear-gradient(to bottom, transparent 0 2rem, #5265271f 2rem calc(2rem + 1px));
+}
+.case-dossier[data-case-layout="engineering"] .fn-diagram {
+  background-image:linear-gradient(#7141161a 1px, transparent 1px),linear-gradient(90deg,#7141161a 1px, transparent 1px);
+  background-size:1.5rem 1.5rem;
+}
+.case-dossier[data-case-layout="ai"] .fn-decision {
+  background:linear-gradient(105deg,#46548312,transparent 74%);
+}
+.case-dossier[data-case-layout="web"] .dossier-photo figcaption { border-block-end:2px solid var(--record-accent); }
+@media (max-width:760px) {
+  .case-dossier .dossier-nav {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px .75rem;
+  }
+  .case-dossier .case-nav-kicker { grid-column:1/-1; }
+  .case-dossier .dossier-nav a { white-space:normal; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .case-dossier .dossier-nav a { transition:none; }
+}
+.case-snapshot-mobile { display:none; }
+.case-snapshot-full { min-inline-size:0; }
+@media (max-width:760px) {
+  .case-snapshot-full { display:none; }
+  .case-snapshot-mobile { display:block; }
+  .case-snapshot-mobile summary {
+    align-content:center; min-block-size:48px; cursor:pointer;
+    padding-inline:.75rem; border-block:1px solid var(--rule);
+    color:var(--record-ink); font-weight:700;
+  }
+  .case-snapshot-mobile summary:focus-visible { outline:2px solid var(--record-ink); outline-offset:2px; }
+  .case-snapshot-mobile[open] summary { border-block-end-color:var(--record-accent); }
+}
+/* Number the chapters in normal flow so the editorial numeral never crosses glyphs. */
+.case-dossier .dossier-chapter .chapter-ordinal {
+  position:static; display:inline-block; font:700 .75rem/1.3 var(--mono);
+  letter-spacing:.1em; color:var(--record-accent); opacity:1;
+  transform:none; translate:none;
+}
+.case-dossier .chapter-ordinal::before { content:"NOTE / "; }
+.case-dossier .chapter-heading > .mono { display:none; }

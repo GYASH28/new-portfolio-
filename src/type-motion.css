@@ -100,3 +100,9 @@
   transform:translate3d(calc((1 - var(--type-word-p))*var(--type-side,1)*.14em),calc((1 - var(--type-word-p))*.24em),0);
  }
 }
+
+@media(prefers-reduced-motion:no-preference){
+ @media(max-width:1050px),(max-height:700px){
+  html:not(.paused) [data-type-driver=gallery],html:not(.paused) [data-type-driver=arrival]{--type-p:var(--type-fallback-p,1)}
+ }
+}

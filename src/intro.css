@@ -133,7 +133,7 @@ html:not([data-route=home]) .fn-replay{display:none}
 .fn-v2-shutters{position:absolute;inset:0;display:flex;pointer-events:none}
 .fn-v2-shutters i{display:block;flex:1;background:#eeb44c;transform-origin:top;animation:fn-v2-shutter var(--intro-time) cubic-bezier(.66,0,.15,1) both;animation-delay:calc(var(--i)*16ms)}
 .fn-intro-skip{border-radius:999px;background:#142b2c}
-@keyframes fn-v2-ground{0%,76%{opacity:1}77%,100%{opacity:0}}
+@keyframes fn-v2-ground{0%,81%{opacity:1}82%,100%{opacity:0}}
 @keyframes fn-v2-grid{0%{opacity:0;scale:.78}12%,35%{opacity:1;scale:1}44%,76%{opacity:.35;scale:1.14}77%,100%{opacity:0}}
 @keyframes fn-v2-line{0%,3%{stroke-dashoffset:1}20%,100%{stroke-dashoffset:0}}
 @keyframes fn-v2-piece{0%,5%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.64)}22%{opacity:1;transform:none}100%{opacity:1;transform:none}}
@@ -146,5 +146,5 @@ html:not([data-route=home]) .fn-replay{display:none}
 @keyframes fn-v2-glyph{0%,33%{opacity:0;transform:translateY(112%) scaleY(.68) rotate(-6deg)}50%,100%{opacity:1;transform:none}}
 @keyframes fn-v2-wordlabel{0%,40%{opacity:0;translate:0 12px}55%,100%{opacity:1;translate:none}}
 @keyframes fn-v2-pixel{0%,30%{opacity:0;scale:0}35%{opacity:1;scale:1}44%,100%{opacity:0;scale:0}}
-@keyframes fn-v2-shutter{0%,64%{transform:scaleY(0)}76%{transform:scaleY(1)}79%{transform:scaleY(1)}95%,100%{transform:scaleY(0);transform-origin:bottom}}
+@keyframes fn-v2-shutter{0%,64%{transform:scaleY(0);transform-origin:top}76%,82%{transform:scaleY(1);transform-origin:top}82.1%{transform:scaleY(1);transform-origin:bottom}96%,100%{transform:scaleY(0);transform-origin:bottom}}
 @media(max-width:760px){.fn-v2-top{top:12%}.fn-v2-top span:last-child{display:none}.fn-v2-title{font-size:clamp(66px,18vw,118px)}.fn-v2-count{width:42%;bottom:18%}.fn-v2-small{font-size:9px}.fn-v2-strap{font-size:8px}.fn-v2-bottom{font-size:8px}.fn-v2-logo{width:min(56vw,235px)}}

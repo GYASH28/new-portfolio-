@@ -61,6 +61,7 @@ try{
   await go(.62);const later=await page.locator('.source-parallax-plane').evaluate(el=>getComputedStyle(el).transform);
   assert.notEqual(first,later,'camera changes during scroll');
   await go(.96);
+  await page.waitForFunction(()=>Number(document.querySelector('.source-parallax-stage').style.getPropertyValue('--spx-p'))>.95);
   assert.ok(await hero.locator('.source-parallax-stage').evaluate(el=>Number(el.style.getPropertyValue('--spx-handoff')))>.7,'gallery handoff active');
   assert.ok(await hero.locator('.source-parallax-stage').evaluate(el=>Number(el.style.getPropertyValue('--spx-dusk')))>.9,'lighting transitions toward dark gallery');
   const visibleLast=await page.locator('.source-proof-row').last().evaluate(e=>{const a=e.getBoundingClientRect(),s=e.closest('.source-parallax-stage').getBoundingClientRect();return Math.min(a.bottom,s.bottom)-Math.max(a.top,s.top)});

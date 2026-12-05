@@ -22,3 +22,9 @@ const d=.0001,center=.10+.81/4,mid=.10+.81/8;
 const speed=x=>(score.station(x+d,5)-score.station(x-d,5))/(2*d);
 assert.ok(speed(center)<speed(mid)*.3,'reading beat slower than transition');
 console.log('Editorial pacing score: endpoints, monotonicity and station holds passed');
+
+vm.runInContext(fs.readFileSync('src/weighted-scroll.js','utf8'),context);
+const wheel=context.FieldWeightedModel;
+assert.equal(wheel.gain(120),.62);assert.equal(wheel.gain(12),.82);
+for(const hz of [60,120,144]){let p=0;for(let i=0;i<hz;i++){const next=wheel.advance(p,320,1000/hz);assert.ok(next>=p&&next<=320);p=next}assert.ok(Math.abs(320-p)<1)}
+console.log('Weighted wheel: monotonic settling at 60, 120 and 144 Hz passed');

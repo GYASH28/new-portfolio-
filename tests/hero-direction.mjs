@@ -24,16 +24,17 @@ try{
   assert.ok(g.portrait.width>100&&g.portrait.height>100,'portrait visible');
   if(width>=901){assert.equal(g.position,'relative');assert.ok(Math.abs(g.hero.height-height)<3,'full viewport');assert.ok(g.title.right<=g.portrait.left+12,'title and portrait safe areas')}
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'no overflow '+width);
-  const layers=await page.evaluate(()=>[...document.querySelectorAll('.hero :is(.cover-depth-field,.cover-spatial-lines,.cover-light-volume,.cover-sun,.portrait-frame,.cover-front-light,.cover-proof-print)')].map(el=>({name:el.className,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,pointer:getComputedStyle(el).pointerEvents})));
+  const layers=await page.evaluate(()=>[...document.querySelectorAll('.hero :is(.cover-depth-field,.cover-spatial-lines,.cover-light-volume,.cover-sun,.portrait-frame,.cover-front-light,.vox-foreground)')].map(el=>({name:el.className,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,pointer:getComputedStyle(el).pointerEvents})));
   assert.equal(layers.length,7,'all seven scene planes exist');
   assert.ok(layers.every(l=>l.display!=='none'));
-  assert.match(await page.locator('.cover-proof-print').getAttribute('href'),/^(?:#project\/circuitforge|\/project\/circuitforge\/?)$/,'authentic project route');
+  assert.equal(await page.locator('.cover-proof-print').count(),0,'no floating mockup');
+  assert.equal(await page.locator('.hero').getAttribute('data-art-direction'),'vox-editorial');
   await page.screenshot({path:dir+'/'+width+'x'+height+'-blueprint.png'});
   if(width>=901){
    await page.mouse.move(width*.7,height*.45);await page.waitForTimeout(500);
-   const before=await page.locator('.cover-proof-print').evaluate(el=>getComputedStyle(el).transform);
+   const before=await page.locator('.vox-foreground').evaluate(el=>getComputedStyle(el).transform);
    await page.mouse.move(width*.92,height*.67);await page.waitForTimeout(500);
-   assert.notEqual(await page.locator('.cover-proof-print').evaluate(el=>getComputedStyle(el).transform),before,'foreground tracks pointer');
+   assert.notEqual(await page.locator('.vox-foreground').evaluate(el=>getComputedStyle(el).transform),before,'foreground tracks pointer');
    await page.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).animationName),'none');
    assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).transform),'none');

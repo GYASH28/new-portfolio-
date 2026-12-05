@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ for(const width of [390,1440]){
+  const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  for(const path of ['/','/projects/','/about/','/contact/','/world/web/','/project/brace/']){
+   const response=await page.goto('http://127.0.0.1:4173'+path);assert(response?.ok(),path);
+   await page.locator('h1').first().waitFor();
+   const surfaces=page.locator('.fn-animo-surface');assert(await surfaces.count()>0,path+' surfaces');
+   if(path==='/'){assert.equal(await page.locator('.hero .fn-animo-pigment').count(),0);assert.equal(await page.locator('.hero .cover-sun').count(),1)}
+   else {assert.equal(await surfaces.first().getAttribute('data-animo-phase'),'paper',path+' white entry')}
+   await page.evaluate(()=>scrollTo(0,Math.min(420,document.documentElement.scrollHeight-innerHeight)));
+   await page.waitForTimeout(180);
+   await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(120);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow');
+   assert.deepEqual(errors,[],path+' runtime errors');
+  }
+  await page.goto('http://127.0.0.1:4173/');await page.locator('#fn-launch').click();
+  await page.locator('#fn-input').fill('Tell me about CircuitForge');
+  await page.locator('#fn-form button[type=submit]').click();
+  await page.waitForFunction(()=>document.querySelector('#fn-log .fn-message.fn-guide:last-child')!==null||document.querySelectorAll('#fn-log .fn-message.fn-guide').length>=2);
+  assert.equal(await page.locator('#fn-panel').evaluate(e=>e.open),true);
+  await page.locator('#fn-close').click();await page.waitForFunction(()=>!document.querySelector('#fn-panel').open);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('http://127.0.0.1:4173/about/');await page.locator('h1').first().waitFor();await page.waitForTimeout(150);
+  assert.equal(await page.locator('.fn-animo-surface[data-animo-phase]').count(),0);
+  assert.deepEqual(errors,[]);await page.close();
+ }
+}finally{await browser.close()}
+console.log('Animorio route and companion smoke tests passed');

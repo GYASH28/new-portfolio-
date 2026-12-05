@@ -23,6 +23,11 @@ try {
   assert.equal(await portrait.locator('.cover-photo').count(),1);
   assert.equal(await portrait.locator('.cover-print').count(),1);
   assert.equal(await portrait.locator('.lens-ring').count(),1);
+  const disc=page.locator('.cover-sun .fn-disc-grooves');
+  await disc.waitFor({state:'visible'});
+  const discPose=()=>disc.evaluate(el=>getComputedStyle(el).transform);
+  const discFirst=await discPose();await page.waitForTimeout(550);assert.notEqual(await discPose(),discFirst,'hero disc rotates at idle');
+  await shot('hero-disc');
   const particles=page.locator('.hero .fn-hero-particles');
   await particles.waitFor({state:'visible'});
   await page.waitForFunction(()=>Number(document.querySelector('.fn-hero-particles')?.dataset.particleFrame)>2);
@@ -33,7 +38,7 @@ try {
   assert.ok(second.frame>first.frame&&second.hash!==first.hash,'pixels really animate without mouse movement');
   await shot('hero-particles');
   await page.waitForTimeout(600);await shot('hero-particles-later');
-  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(180);const frozen=await state();await page.waitForTimeout(300);const frozen2=await state();assert.equal(frozen.hash,frozen2.hash,'reduced-motion freeze');assert.equal(frozen.frame,frozen2.frame);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(180);const frozen=await state();const discFrozen=await discPose();await page.waitForTimeout(300);const frozen2=await state();assert.equal(frozen.hash,frozen2.hash,'reduced-motion freeze');assert.equal(frozen.frame,frozen2.frame);assert.equal(await discPose(),discFrozen,'disc respects reduced motion');
   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(180);
   if(width===1440){await page.setViewportSize({width,height:570});await page.waitForTimeout(300);const short1=await state();await page.waitForTimeout(350);const short2=await state();assert.ok(short2.frame>short1.frame&&short2.hash!==short1.hash,'short viewport particles still animate');await page.setViewportSize({width,height});await page.waitForTimeout(250)}
   const story=page.locator('[data-story-film]');

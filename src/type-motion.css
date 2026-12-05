@@ -1,0 +1,72 @@
+/* Editorial text score. All values are reversible, bounded and tied to
+   document travel or an existing cinematic scene's progress. */
+.fn-type-filter{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+[data-type-reveal]{--type-p:1}
+.fn-type-word{display:inline-block;position:relative;--type-word-p:clamp(0,calc((var(--type-p,1) - var(--type-lag,0))/(1 - var(--type-lag,0))),1)}
+.fn-type-slice{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) [data-type-reveal=lead] .fn-type-word{
+  transform:translate3d(calc((1 - var(--type-word-p))*var(--type-side,1)*.14em),calc((1 - var(--type-word-p))*.62em),0) rotate(calc((1 - var(--type-word-p))*var(--type-side,1)*2deg));
+  opacity:calc(.12 + .88*var(--type-word-p));
+  clip-path:inset(calc((1 - var(--type-word-p))*100% - .14em) -.22em -.22em -.22em);
+ }
+ /* Sliced type: keep a single real word in the accessibility tree. The two
+    decorative copies have no text nodes and disappear at rest. */
+ html:not(.paused) [data-type-reveal=sliced] .fn-type-base{opacity:var(--type-word-p)}
+ html:not(.paused) [data-type-reveal=sliced] .fn-type-slice{
+  display:block;position:absolute;inset:0;pointer-events:none;
+  opacity:calc((1 - var(--type-word-p))*.98);
+  white-space:nowrap;
+ }
+ .fn-type-slice::before{content:attr(data-fragment)}
+ html:not(.paused) [data-type-reveal=sliced] .fn-type-left{
+  clip-path:inset(-.2em 49.5% -.2em -.2em);
+  transform:translate3d(calc((1 - var(--type-word-p))*-.14em),calc((1 - var(--type-word-p))*.48em),0);
+ }
+ html:not(.paused) [data-type-reveal=sliced] .fn-type-right{
+  clip-path:inset(-.2em -.2em -.2em 50%);
+  transform:translate3d(calc((1 - var(--type-word-p))*.14em),calc((1 - var(--type-word-p))*-.48em),0);
+ }
+ html:not(.paused) [data-type-reveal=sliced]{opacity:calc(.16 + .84*var(--type-p))}
+ /* The fixed gallery's focus and entry score drive text without a second
+    timeline; on a static/mobile gallery the default is fully readable. */
+ html:not(.paused) .exhibit-shot[data-exhibit-culled] [data-type-driver=gallery]{--type-p:0}
+ @media(min-width:1051px) and (min-height:700px){
+  html:not(.paused) .exhibit-pin [data-type-driver=gallery]{--type-p:clamp(0,calc((var(--focus,1) - .15)/.80),1)}
+  html:not(.paused) .exhibit-pin [data-type-driver=arrival]{--type-p:var(--arrival,1)}
+ }
+ /* Ink travels across the existing glyphs; retain the authored color. */
+ @supports ((background-clip:text) or (-webkit-background-clip:text)){
+  html:not(.paused) [data-type-reveal=ink],
+  html:not(.paused) [data-type-reveal=ink] em{
+   background-image:linear-gradient(105deg,currentColor 0%,currentColor calc(var(--type-p)*114% - 12%),color-mix(in srgb,currentColor 28%,transparent) calc(var(--type-p)*114% + 1%));
+   background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+ }
+ /* Text never becomes unreadable while entering the frame. */
+ html:not(.paused) [data-type-reveal=focus]{opacity:calc(.82 + .18*var(--type-p));filter:blur(calc((1 - var(--type-p))*1.2px));translate:0 calc((1 - var(--type-p))*5px)}
+ html:not(.paused) [data-type-reveal=fog]{opacity:calc(.42 + .58*var(--type-p));filter:blur(calc((1 - var(--type-p))*5px));translate:0 calc((1 - var(--type-p))*.16em)}
+ html:not(.paused) [data-type-reveal=distort]{opacity:calc(.48 + .52*var(--type-p));translate:0 calc((1 - var(--type-p))*.11em)}
+ html:not(.paused) [data-type-reveal=distort][data-type-distorting]{filter:url(#fn-type-displace)}
+ html:not(.paused) [data-type-reveal=stretch]{scale:1 calc(.78 + .22*var(--type-p));transform-origin:center bottom;opacity:calc(.48 + .52*var(--type-p))}
+ /* Letterbox typography belongs to the already-authored story beats. */
+ html:not(.paused) [data-story-progress] .fn-story-middle [data-type-reveal=letterbox]{--type-p:clamp(0,calc((var(--story-p,1) - .29)/.11),1)}
+ html:not(.paused) [data-story-progress] .fn-story-close [data-type-reveal=letterbox]{--type-p:clamp(0,calc((var(--story-p,1) - .72)/.16),1)}
+ html:not(.paused) [data-story-progress] [data-type-reveal=letterbox]{
+  clip-path:inset(calc((1 - var(--type-p))*51% - .14em) -.2em calc((1 - var(--type-p))*51% - .14em) -.2em);
+  translate:0 calc((1 - var(--type-p))*.13em);
+ }
+ /* Rest and keyboard focus are unfiltered, unmasked and readable. */
+ html:not(.paused) [data-type-reveal][data-type-driver=page]:not([data-type-active]){
+  filter:none;translate:none;scale:none;opacity:1;
+ }
+ html:not(.paused) [data-type-reveal]:focus-visible,
+ html:not(.paused) [data-type-reveal]:focus-within{--type-p:1!important;filter:none;opacity:1;translate:none;scale:none;clip-path:none}
+ @media(forced-colors:active){
+  html:not(.paused) [data-type-reveal=ink],html:not(.paused) [data-type-reveal=ink] em{background:none;-webkit-text-fill-color:currentColor}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ [data-type-reveal],.fn-type-word,.fn-type-base{transform:none!important;translate:none!important;scale:none!important;opacity:1!important;filter:none!important;clip-path:none!important}
+ .fn-type-slice{display:none!important}
+}

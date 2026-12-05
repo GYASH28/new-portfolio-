@@ -7,3 +7,5 @@ Sources consulted:
 The native implementation adapts the perspective/scale and active narrative concepts rather than adding React, Motion, Lenis, or demo assets. It uses the existing document scroll scheduler. The original project records, evidence, anchors, lightbox, and links remain intact. The five case studies without screenshots retain their evidence placeholders. All four project groups have distinct opening poses and palettes. Desktop supports a pinned opening and sticky chapter headings; compact screens retain normal reading flow.
 
 Browser coverage: tests/case-film.mjs. Screenshots are CI artifacts, not a manual visual approval.
+
+The second direction adapts the media-expansion behavior of [Arunachalam's Scroll media expansion hero](https://21st.dev/%40arunachalam/components/scroll-expansion-hero) using native CSS transforms and the existing scroll score. It is a behavior adaptation from the published demonstration, not a drop-in copy of the React source. Full-width evidence scenes and chapter-specific layouts are original Field Notes treatments.

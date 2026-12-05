@@ -307,12 +307,12 @@ function measureScrollLeaves(){
   const r=o.leaf.getBoundingClientRect(),style=getComputedStyle(o.visual);
   o.top=r.top+scrollY;o.height=o.visual.offsetHeight;o.hold=0;
   // Read authored colors rather than our previous frame during remeasurement.
-  const was=o.visual.hasAttribute('data-journey-active');
-  o.visual.removeAttribute('data-journey-active');
+  const was=o.visual.classList.contains('fn-journey-chapter');
+  if(was)o.visual.classList.remove('fn-journey-chapter');
   const original=getComputedStyle(o.visual),authored=original.getPropertyValue('--fn-chapter-pigment').trim();
   const bg=authored||(original.backgroundColor==='rgba(0, 0, 0, 0)'?(original.getPropertyValue('--world-paper').trim()||original.getPropertyValue('--base').trim()||'#142b2c'):original.backgroundColor);
   const ink=original.color;
-  if(was)o.visual.setAttribute('data-journey-active','');
+  if(was)o.visual.classList.add('fn-journey-chapter');
   sections.push({bg,ink});
  }
  t.chapters=[];
@@ -331,9 +331,11 @@ function measureScrollLeaves(){
 function updateScrollLeaves(y,h,off){
  const t=storyThread,model=globalThis.FieldScrollSeams;if(!t||!model)return;
  if(t.sun&&t.chapters.length){const exit=off?0:model.sunExit(t.chapters[0].top,y,h);const key=exit.toFixed(4);if(key!==t.lastSun){t.lastSun=key;t.sun.style.setProperty('--fn-sun-exit',key)}}
- for(const s of t.chapters){
+ for(const [i,s] of t.chapters.entries()){
+  const start=s.first?Math.max(0,s.top-navHeight):s.top-h*.74;
+  const end=t.chapters[i+1]?t.chapters[i+1].top-h*.74:s.top+s.travel;
   const p=off?1:model.arrival(s.top,y,h,s.first,navHeight);
-  const q=off?0:clamp((y+(s.first?navHeight:h*.74)-s.top)/Math.max(1,s.travel+(s.first?0:h*.74)));
+  const q=off?0:clamp((y-start)/Math.max(1,end-start));
   if(Math.abs(p-s.last)<.0004&&Math.abs(q-s.lastDot)<.0004&&p!==1&&p!==0)continue;
   if(p===s.last&&q===s.lastDot)continue;s.last=p;s.lastDot=q;
   const seed=model.traverse(q,s.w,s.h,s.index,t.origin);

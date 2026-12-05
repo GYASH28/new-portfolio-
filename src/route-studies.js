@@ -1,14 +1,14 @@
 /* Route-only motion studies. Never invoked by the scroll scheduler.
    Native snapshots contain the real portfolio pages; no mockup images imported. */
 (function(g){
- const effects=['origami','match','ribbon','reconstruct'];
+ const effects=['origami','ribbon','reconstruct'];
  function choose(from,to,back){
   // Symmetric pairs: browser Back reverses the direction of the same visual idea.
   const a=from.startsWith('project/'),b=to.startsWith('project/');
   const w=from.startsWith('world/'),v=to.startsWith('world/');
   if(a&&b)return 'reconstruct';
   if(a||b)return 'origami';
-  if(w||v)return 'match';
+  if(w||v)return 'ribbon';
   if((from==='home'&&to==='projects')||(to==='home'&&from==='projects'))return 'ribbon';
   return 'ribbon';
  }

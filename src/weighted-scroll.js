@@ -1,16 +1,17 @@
-/* Restrained wheel motion: native document position, no transformed scroll
-   wrapper, no second RAF, no snap. Touch, keyboard and scrollbars stay native. */
+/* Full-distance wheel input with time-based settling. Native document scroll
+   remains authoritative; the page surface deforms without changing its layout. */
 (function(g){
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const gain=d=>Math.abs(d)<40?.82:.62;
-function advance(position,target,dt){const next=position+(target-position)*(1-Math.exp(-Math.min(80,Math.max(1,dt))/105));return Math.abs(target-next)<.65?target:next}
-g.FieldWeightedModel=Object.freeze({gain,advance});
+const gain=()=>1;
+const accumulate=(target,delta,limit)=>clamp(target+delta,0,Math.max(0,limit));
+function advance(position,target,dt){const next=position+(target-position)*(1-Math.exp(-Math.min(80,Math.max(1,dt))/180));return Math.abs(target-next)<.65?target:next}
+g.FieldWeightedModel=Object.freeze({gain,advance,accumulate});
 if(!g.document)return;
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion:reduce)'),fine=matchMedia('(any-pointer:fine)');
 let target=0,position=0,expected=0,active=false,wake=null,max=0;
 const enabled=()=>fine.matches&&!reduce.matches&&!root.classList.contains('paused')&&!document.hidden&&!document.querySelector('dialog[open],.fn-intro');
-function cancel(){active=false;target=position=expected=g.scrollY}
+function cancel(){active=false;target=position=expected=g.scrollY;resetStretch()}
 function connect(callback){wake=callback;cancel()}
 function nested(el,dy){for(let n=el;n&&n!==document.body&&n!==root;n=n.parentElement){if(n.matches?.('input,textarea,select,[contenteditable=true],#fn-assistant,dialog'))return true;if(n.scrollHeight>n.clientHeight+2){const s=getComputedStyle(n);if(/auto|scroll|overlay/.test(s.overflowY))return true}}return false}
 g.addEventListener('wheel',e=>{
@@ -19,7 +20,7 @@ g.addEventListener('wheel',e=>{
  if(!max)return;
  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?g.innerHeight:1);
  if(!active||Math.abs(y-expected)>2){position=target=expected=y}
- const next=clamp(target+clamp(dy,-g.innerHeight*.65,g.innerHeight*.65)*gain(dy),Math.max(0,y-g.innerHeight*.65),Math.min(max,y+g.innerHeight*.65));
+ const next=accumulate(target,dy,max);
  if(next===y&&!active)return;
  e.preventDefault();target=next;active=true;wake?.();
 },{passive:false});
@@ -33,22 +34,40 @@ function step(dt,limit){
 }
 for(const ev of ['pointerdown','touchstart','keydown','popstate','pagehide','resize'])g.addEventListener(ev,cancel,{passive:true});
 document.addEventListener('visibilitychange',cancel);reduce.addEventListener('change',cancel);
-// Small elastic deformation on visible artwork only. A single observer
-// scopes the effect; no document-scale transforms or per-frame layout reads.
-let observer=null,surfaces=new Set(),elastic=0,applied=new Map();
-function clearSurface(el){el.style.removeProperty('--elastic');applied.delete(el)}
-function mount(main){observer?.disconnect();for(const el of applied.keys())clearSurface(el);surfaces.clear();elastic=0;
+// One page-wide composited surface, not selected artwork. Its stable clipping
+// wrapper prevents the transformed visual bounds from extending scroll travel.
+let surface=null,wrapper=null,elastic=0,origin=0,lastValue='',lastPivot='';
+function clearSurface(){
+ if(surface){surface.removeAttribute('data-page-stretch');surface.style.removeProperty('--fn-page-elastic');surface.style.removeProperty('--fn-page-pivot')}
+ lastValue=lastPivot='';
+}
+function resetStretch(){elastic=0;clearSurface()}
+function measure(){
+ clearSurface();
+ if(wrapper)origin=wrapper.getBoundingClientRect().top+g.scrollY;
+}
+function mount(main){
+ resetStretch();surface=null;wrapper=null;
  if(!main)return;
- observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)surfaces.add(e.target);else{surfaces.delete(e.target);clearSurface(e.target)}}},{rootMargin:'0px'});
- for(const el of main.querySelectorAll('.exhibit-pin,.fn-story-film,.atlas-chapter,.sp-travel,.dossier-chapter,.about-opening'))observer.observe(el);
+ surface=main;wrapper=main.parentElement;
+ if(!wrapper.classList.contains('fn-page-scroll-frame')){
+  const frame=document.createElement('div');frame.className='fn-page-scroll-frame';
+  wrapper.insertBefore(frame,main);frame.append(main);wrapper=frame;
+ }
+ measure();
 }
 function stretch(dt,velocity,off){
- const target=off||!fine.matches?0:clamp(Math.abs(velocity)/18,0,1);
- elastic+= (target-elastic)*(1-Math.exp(-Math.min(dt,80)/(target>elastic?85:155)));
- if(off||elastic<.005&&target===0)elastic=0;
- const value=elastic.toFixed(3);
- for(const el of surfaces){if(applied.get(el)!==value){if(elastic===0)clearSurface(el);else{el.style.setProperty('--elastic',value);applied.set(el,value)}}}
- return elastic>.005;
+ if(!surface||off||!fine.matches||reduce.matches){resetStretch();return false}
+ const target=clamp(Math.abs(velocity)/17,0,1);
+ elastic+=(target-elastic)*(1-Math.exp(-Math.min(80,Math.max(1,dt))/(target>elastic?85:170)));
+ if(elastic<.005&&target===0){resetStretch();return false}
+ if(elastic<.005)return target>0;
+ // All sections share the same vertical deformation about the viewport centre.
+ const value=elastic.toFixed(3),pivot=(g.scrollY+g.innerHeight*.5-origin).toFixed(1)+'px';
+ if(value!==lastValue){surface.style.setProperty('--fn-page-elastic',value);lastValue=value}
+ if(pivot!==lastPivot){surface.style.setProperty('--fn-page-pivot',pivot);lastPivot=pivot}
+ surface.setAttribute('data-page-stretch','');
+ return true;
 }
-g.FieldWeightedScroll=Object.freeze({connect,step,cancel,mount,stretch});
+g.FieldWeightedScroll=Object.freeze({connect,step,cancel,mount,measure,stretch});
 })(globalThis);

@@ -70,3 +70,24 @@
  [data-type-reveal],.fn-type-word,.fn-type-base{transform:none!important;translate:none!important;scale:none!important;opacity:1!important;filter:none!important;clip-path:none!important}
  .fn-type-slice{display:none!important}
 }
+
+
+/* A common optical entrance for every editorial sequence; the original eight
+   treatments still retain their distinct geometry and rhythm. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) [data-type-reveal=lead] .fn-type-word{
+  filter:blur(calc((1 - var(--type-word-p))*5px));
+  opacity:calc(.24 + .76*var(--type-word-p));
+  clip-path:inset(calc((1 - var(--type-word-p))*65% - .22em) -.24em -.24em -.24em);
+ }
+ html:not(.paused) [data-type-reveal=sliced] .fn-type-word{filter:blur(calc((1 - var(--type-word-p))*3.5px))}
+ html:not(.paused) [data-type-reveal=ink]{filter:blur(calc((1 - var(--type-p))*4px));translate:0 calc((1 - var(--type-p))*.14em)}
+ html:not(.paused) [data-type-reveal=focus]{filter:blur(calc((1 - var(--type-p))*2.8px));translate:0 calc((1 - var(--type-p))*9px);opacity:calc(.65 + .35*var(--type-p))}
+ html:not(.paused) [data-type-reveal=stretch]{filter:blur(calc((1 - var(--type-p))*4px))}
+ html:not(.paused) [data-type-driver=atlas]{--type-p:var(--atlas-title-p,1)}
+ html:not(.paused) [data-type-driver=film]{--type-p:calc(var(--atlas-approach,1)*var(--film-focus,1))}
+ html:not(.paused) [data-type-driver=station]{--type-p:var(--station-type-p,1)}
+ html:not(.paused) [data-type-driver=station-title]{--type-p:var(--station-entry-p,1)}
+ html:not(.paused) .fn-story-close [data-type-driver=story][data-type-reveal=focus]{--type-p:clamp(0,calc((var(--story-p,1) - .75)/.17),1)}
+ html:not(.paused) [data-type-reveal]:is(:focus-visible,:focus-within){--type-p:1!important;filter:none;translate:none;opacity:1}
+}

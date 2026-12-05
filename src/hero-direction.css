@@ -468,3 +468,21 @@ html:is(.paused,.hero-lite) .hero[data-art-direction=vox-editorial] .vox-foregro
 @media(prefers-reduced-motion:reduce){
  html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-foreground{transform:none}
 }
+
+/* Keep both palette settings readable; the alternate palette inverts the
+   paper and ink rather than reintroducing the old glossy scene. */
+html[data-route=home][data-theme=paper] .hero[data-art-direction=vox-editorial] .cover-paper{background:#f5eddd}
+html[data-route=home][data-theme=paper] .hero[data-art-direction=vox-editorial] .cover-depth-field{background:#e3b63a}
+html[data-route=home][data-theme=paper] .hero[data-art-direction=vox-editorial] .cover-paper-fold{background:#203c37}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .immersive-cue{bottom:clamp(25px,3.6vh,44px)}
+@media(prefers-reduced-motion:no-preference){
+ html[data-route=home][data-hero-visible]:not(.paused):not(.hero-lite) .hero[data-art-direction=vox-editorial] .fn-sun-atmosphere{animation:vox-print-register 12s ease-in-out infinite alternate!important}
+ @keyframes vox-print-register{from{transform:translate3d(-1.2%,0,0)}to{transform:translate3d(1.2%,.5%,0)}}
+}
+/* Entry optimization: on actual scroll travel preserve reveal transforms,
+   clip geometry and position, but avoid per-word Gaussian re-rasterization.
+   Native wheel distance, damping, hold and gallery station timing are unchanged. */
+html[data-route=home][data-gallery-travel] #selected :is(.fn-type-word,[data-type-reveal]){filter:none!important}
+html[data-route=home][data-gallery-travel] #selected .exhibit-light{will-change:auto}
+html[data-route=home][data-gallery-travel] #selected .exhibit-object{box-shadow:0 7px 0 var(--fn-frame-dark),0 18px 32px #0004}
+html[data-route=home][data-gallery-travel] .hero .cover-depth-field i{animation-play-state:paused}

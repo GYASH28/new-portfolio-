@@ -90,10 +90,11 @@ function storyState(p,mobile){
  const mid=phase(p,.29,.40)*(1-phase(p,.61,.74)),person=phase(p,.62,.85),close=phase(p,.72,.90);
  return {
  p,line,lineAlpha:1-phase(p,.15,.235),split:opening*100,titleScale:1-opening*.09,openAlpha:titleAlpha,
+ openFocus:6*phase(p,.035,.195),middleFocus:3.5*(1-phase(p,.29,.42))+3*phase(p,.63,.74),closeFocus:4*(1-phase(p,.72,.91)),
  middleY:lerp(-.35,mobile?-.245:-.32,phase(p,.30,.44)),middleAlpha:mid,middleScale:lerp(.95,1,phase(p,.31,.45)),
  ghostAlpha:phase(p,.15,.31)*(1-phase(p,.64,.84))*.20,ghostX:lerp(-.06,.08,p),light:phase(p,.12,.7),
  prints:(mobile?mobilePrints:prints).map((k,i)=>{const [x,y,s,r,t,a,c,z]=pose(p,k);return {x,y,s,r,t,a,c,z,caption:phase(p,.19,.29)*(1-phase(p,.68,.76))}}),
- personX:mobile?0:lerp(.44,.245,person),personY:mobile?lerp(.13,-.19,person):lerp(.12,0,person),personScale:lerp(1.10,1,person),personAlpha:person,personCut:lerp(28,0,person),personFocus:0,
+ personX:mobile?0:lerp(.44,.245,person),personY:mobile?lerp(.13,-.19,person):lerp(.12,0,person),personScale:lerp(1.10,1,person),personAlpha:person,personCut:lerp(28,0,person),personFocus:3.5*(1-person),
  closeX:mobile?0:lerp(-.35,-.245,close),closeY:mobile?lerp(.39,.27,close):lerp(.08,0,close),closeAlpha:close
  };
 }
@@ -117,7 +118,7 @@ function updateFilm(item,y,h,disabled){
  const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(p===item.last)return;item.last=p;
  const s=storyState(FieldPacing.story(p),item.w<=760),stage=item.stage,w=item.w,H=item.h;
  item.el.dataset.storyProgress=p.toFixed(4);
- for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);
+ for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'open-focus':f(s.openFocus)+'px','middle-focus':f(s.middleFocus)+'px','close-focus':f(s.closeFocus)+'px','middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);
  visible(stage,'middle',s.middleAlpha);visible(stage,'person',s.personAlpha);visible(stage,'close',s.closeAlpha);
  for(const [i,el] of item.prints.entries()){
   const a=s.prints[i],shown=a.a>.003;prop(el,'vis',shown?'visible':'hidden');

@@ -260,29 +260,7 @@ html[data-route=home].paused .hero-pin>.hero.cover,html[data-route=home].hero-li
 @media(prefers-reduced-motion:reduce){.hero-pin .cover .portrait-frame,.hero-pin .cover-portrait-shadow{transform:none}}
 
 
-/* Full-bleed Askane-inspired print surface. The portrait stack, inspection
-   lens, colour palette, composition and existing motion are untouched.
-   Two seamlessly repeating, lightweight textures follow the existing
-   pointer parallax without introducing a second animation loop. */
-.hero-pin .hero.cover .fn-hero-surface{
- position:absolute;inset:0;z-index:10;overflow:hidden;pointer-events:none;
-}
-.fn-hero-surface::before,.fn-hero-surface::after{
- content:"";position:absolute;inset:-12px;pointer-events:none;
- background-repeat:repeat;
-}
-.fn-hero-surface::before{
- background-image:url('/assets/img/hero-dot-surface.svg');
- background-size:96px 96px;
- opacity:.62;
- transform:translate3d(calc(var(--mx,0)*-5px),calc(var(--my,0)*-5px),0);
-}
-.fn-hero-surface::after{
- background-image:url('/assets/img/hero-grain-surface.svg');
- background-size:192px 192px;
- mix-blend-mode:soft-light;opacity:.50;
- transform:translate3d(calc(var(--mx,0)*8px),calc(var(--my,0)*8px),0);
-}
-@media(max-width:760px){.fn-hero-surface::before{opacity:.49}.fn-hero-surface::after{opacity:.40}}
-html.paused .fn-hero-surface::before,html.paused .fn-hero-surface::after{transform:none}
-@media(prefers-reduced-motion:reduce){.fn-hero-surface::before,.fn-hero-surface::after{transform:none}}
+
+/* Real animated atmospheric particles, not a translated image or texture.
+   Full hero coverage; above artwork, never intercepts clicks or the lens. */
+.hero-pin .hero.cover .fn-hero-particles{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:10;pointer-events:none}

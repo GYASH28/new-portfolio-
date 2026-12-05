@@ -144,3 +144,5 @@ html[data-route=home] .fn-story-film.fn-scroll-face{--story-paper:#e9dfcb;--stor
 
 /* Continuous film surfaces use their own transform layers; avoid rasterizing the entire document. */
 @media(prefers-reduced-motion:no-preference){html:not(.paused) .fn-story-print,html:not(.paused) .fn-story-person,html:not(.paused) .fn-story-close,html:not(.paused) .fn-story-middle{transition:none!important}html:not(.paused) .fn-story-print img{box-shadow:none}}
+
+@media(prefers-reduced-motion:no-preference){html:not(.paused) .fn-story-film[data-story-ready] .fn-story-grid{inset:0;transform:none;mask-image:none;opacity:.24;will-change:auto}html:not(.paused) .fn-story-film[data-story-ready] .fn-story-light{opacity:.55}}

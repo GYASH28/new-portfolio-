@@ -24,13 +24,14 @@ const mid=(a,b)=>[f((a[0]+b[0])/2),f((a[1]+b[1])/2)].join(' ');let d='M'+mid(pts
 function shot(p,w,h,i,origin=.72){
  p=clamp(p);const start=i===0?origin:i%2?.23:.77,land=i%2?.58:.43;
  const fall=clamp((p-.07)/.23),hit=phase(p,.29,.36),spread=phase(p,.35,.87),settle=phase(p,.87,1);
- const x=mix(start*w,land*w,ease(fall)),y=mix(-.10*h,.40*h,fall*fall);
+ const landing=i%3===1?h*.88:h*.40;
+ const x=mix(start*w,land*w,ease(fall)),y=mix(-.10*h,landing,fall*fall);
  const r=Math.max(16,Math.min(48,w*.036));
- const far=Math.max(...[[0,0],[w,0],[0,h],[w,h]].map(([a,b])=>Math.hypot(a-land*w,b-h*.40)));
+ const far=Math.max(...[[0,0],[w,0],[0,h],[w,h]].map(([a,b])=>Math.hypot(a-land*w,b-landing)));
  const radius=mix(r*.8,far*1.10,spread);
  return {p,x,y,r,rx:r*(1-.25*Math.sin(fall*Math.PI)+.40*hit),ry:r*(1+.52*Math.sin(fall*Math.PI)-.38*hit),drop:p>.07&&p<.36,field:p>=.35&&p<1,spread,settle,
-  path:i%3===1?curve(spread,w,h):blot(land*w,h*.40,radius,.16*(1-spread),p),
-  shadow:fall*(1-hit),spatter:Math.sin(Math.PI*phase(p,.30,.56)),impactX:land*w,impactY:h*.40}
+  path:i%3===1?curve(spread,w,h):blot(land*w,landing,radius,.16*(1-spread),p),
+  shadow:fall*(1-hit),spatter:Math.sin(Math.PI*phase(p,.30,.56)),impactX:land*w,impactY:landing}
 }
 g.FieldAnimorioModel=Object.freeze({curve,blot,shot,phase,luminance,blend});
 if(!g.document)return;
@@ -42,7 +43,7 @@ function surface(leaf,el,i){
  const fill=make('path','fn-animo-field',svg),rim=make('path','fn-animo-edge',svg),shadow=make('ellipse','fn-animo-shadow',svg),drop=make('ellipse','fn-animo-drop',svg),shine=make('ellipse','fn-animo-shine',svg),splashes=Array.from({length:7},()=>make('ellipse','fn-animo-splash',svg));
  el.prepend(svg);el.classList.add('fn-animo-surface');return {leaf,el,svg,fill,rim,shadow,drop,shine,splashes,i,top:0,w:1,h:1,target:'#142b2c',last:-1};
 }
-function clean(){for(const e of entries){e.svg.remove();e.el.classList.remove('fn-animo-surface');e.el.removeAttribute('data-animo-phase');e.el.style.removeProperty('--animo-bg');e.el.style.removeProperty('--animo-ink')}for(const d of details){d.el.classList.remove('fn-animo-detail');d.el.style.removeProperty('--animo-p');d.el.style.removeProperty('--animo-side')}entries=[];details=[];main=null;lastY=-1;lastOff=null}
+function clean(){for(const e of entries){e.svg.remove();e.el.classList.remove('fn-animo-surface');e.el.removeAttribute('data-animo-phase');e.el.style.removeProperty('--animo-bg');e.el.style.removeProperty('--animo-ink')}for(const d of details){d.el.classList.remove('fn-animo-detail');d.el.style.removeProperty('--animo-p');d.el.style.removeProperty('--animo-side')}entries=[];details=[];main=null;lastY=-1;lastOff=null;release()}
 function mount(node,route){
  clean();main=node;home=route==='home';if(!main)return;
  const selectors=home?':scope > .exhibit-pin,:scope > .sheet,:scope > .end-cover':':scope > .sheet,:scope > .end-cover,:scope > .atlas-hub > .atlas-chapter,:scope > .sp-world > .sp-travel,:scope > .sp-world > .sheet,:scope > .world-page > .sheet,:scope > .case-dossier > .sheet';
@@ -75,7 +76,8 @@ function update(y,h,disabled,force=false){
   const tint=luminance(e.target)<.35?blend('#ffffff',e.target,.25):blend('#ffffff',e.target,.77);
   const bg=p<.87?'#ffffff':blend(tint,e.target,phase(p,.87,1));
   e.el.style.setProperty('--animo-bg',bg);e.el.style.setProperty('--animo-ink',luminance(bg)>.179?'#142b2c':'#ffffff');
-  const s=shot(p,e.w,e.h,e.i,origin);e.svg.style.visibility=p>.07?'visible':'hidden';
+  if(p<=.07){e.svg.style.visibility='hidden';continue}
+  const s=shot(p,e.w,e.h,e.i,origin);e.svg.style.visibility='visible';
   e.fill.setAttribute('d',s.path);e.fill.style.fill=tint;e.fill.style.visibility=s.field&&p<.87?'visible':'hidden';
   e.rim.setAttribute('d',s.path);e.rim.style.stroke=blend(tint,'#bd633f',.45);e.rim.style.opacity=String((1-s.spread)*.65);e.rim.style.visibility=s.field&&p<.87?'visible':'hidden';
   setEllipse(e.shadow,s.impactX,s.impactY,s.r*.7*(.5+s.shadow),s.r*.13,s.drop);e.shadow.style.opacity=String(s.shadow*.22);

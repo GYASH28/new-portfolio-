@@ -32,7 +32,7 @@ function measure(){
 function update(y,h,disabled,force=false){
  if(!main||(!force&&lastY===y&&lastOff===disabled))return;lastY=y;lastOff=disabled;
  for(const item of fieldSections)updateFilm(item,y,h,disabled);
- for(const d of details){if(!disabled&&((d.last===1&&y>d.top+d.h+h*.25)||(d.last===0&&y+h<d.top-h*.2)))continue;const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.68),.06+(d.delay||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}
+ for(const d of details){if(!disabled&&((d.last===1&&y>d.top+d.h+h*.25)||(d.last===0&&y+h<d.top-h*.2)))continue;const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.58),.06+(d.delay||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}
 }
  // Magnetic button, adapted from the supplied demos, on actual controls only.
 const eligible='main .btn,main .textlink,main .atlas-enter,main .sp-case-link';
@@ -115,7 +115,7 @@ function updateFilm(item,y,h,disabled){
   return;
  }
  const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(Math.abs(p-item.last)<.00025&&p!==0&&p!==1||p===item.last)return;item.last=p;
- const s=storyState(p,item.w<=760),stage=item.stage,w=item.w,H=item.h;
+ const s=storyState(FieldPacing.story(p),item.w<=760),stage=item.stage,w=item.w,H=item.h;
  item.el.dataset.storyProgress=p.toFixed(4);
  for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);
  visible(stage,'middle',s.middleAlpha);visible(stage,'person',s.personAlpha);visible(stage,'close',s.closeAlpha);

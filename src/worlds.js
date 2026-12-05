@@ -55,7 +55,6 @@ function exhibitChapter(key, world, index, projects) {
     <div class="atlas-frame" data-film-direction="${key}">
       <div class="atlas-optics" aria-hidden="true"><i></i><i></i></div>
       <div class="atlas-copy">
-        ${index === 0 ? '<h1 tabindex="-1" class="sr-only">Projects</h1>' : ''}
         <div class="atlas-label">
           <h2 id="atlas-title-${key}" tabindex="-1">${esc(world.label)}</h2>
           <div class="atlas-actions">
@@ -72,6 +71,11 @@ function exhibitChapter(key, world, index, projects) {
   </section>`;
 }
 
+function filmOpening(projects){
+ const preferred=['merit-os','lernio-ai','circuitforge','brace','brayro-ai'];
+ const prints=preferred.map(slug=>projects.find(p=>p.slug===slug)).filter(p=>p?.images?.length);
+ return `<section class="atlas-film-opening" aria-labelledby="atlas-film-title"><div class="atlas-opening-stage"><div class="atlas-opening-light" aria-hidden="true"></div><div class="atlas-opening-prints" aria-hidden="true">${prints.map((p,i)=>`<figure class="atlas-opening-print" style="--print-i:${i}"><img src="${esc(asset(p.images[0].src))}" alt="" decoding="async" loading="eager"></figure>`).join('')}</div><h1 id="atlas-film-title" tabindex="-1">Projects<span aria-hidden="true">.</span></h1></div></section>`;
+}
 function hub(worlds, projects) {
   const keys = Object.keys(layouts);
   return `<div class="sp-hub atlas-hub" data-sheet="01">
@@ -79,6 +83,7 @@ function hub(worlds, projects) {
       ${keys.map((key, i) => `<a href="#atlas-${key}" data-anchor="atlas-${key}" aria-label="${esc(worlds[key].label)}"${i === 0 ? ' aria-current="location"' : ''}>${exhibitNames[key]}</a>`).join('')}
       <a class="atlas-all" href="#archive" data-anchor="archive">Project index <span aria-hidden="true">↓</span></a>
     </nav>
+    ${filmOpening(projects)}
     ${keys.map((key, i) => exhibitChapter(key, worlds[key], i, projects)).join('')}
   </div>`;
 }
@@ -112,6 +117,7 @@ function mountAtlas() {
   const frames=sections.map(section=>section.querySelector('.atlas-frame'));
   const filmProjects=sections.map(section=>[...section.querySelectorAll('.atlas-film-project')]);
   const rail=hub.querySelector('.atlas-index');
+  const opening=hub.querySelector('.atlas-film-opening'),openingStage=opening?.querySelector('.atlas-opening-stage');
   const ctl = new AbortController();
   const {signal} = ctl;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,6 +141,13 @@ function mountAtlas() {
     const rects = sections.map(section => section.getBoundingClientRect());
     const top=parseFloat(getComputedStyle(rail).top)||0;
     const line=top+rail.offsetHeight;
+    if(opening&&openingStage){
+      const r=opening.getBoundingClientRect(),travel=Math.max(1,opening.offsetHeight-openingStage.offsetHeight);
+      const p=off?1:clamp((line-r.top)/travel,0,1);
+      const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+      const poses={p,spread:ease((p-.08)/.46),title:ease((p-.03)/.29),exit:ease((p-.68)/.32)};
+      for(const [k,v] of Object.entries(poses))openingStage.style.setProperty('--opening-'+k,v.toFixed(4));
+    }
     const pointerRect = pointer?.stage.getBoundingClientRect();
     let closest = 0, distance = Infinity, moving = false;
 

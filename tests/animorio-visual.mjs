@@ -21,6 +21,7 @@ try {
    if(p===.20){assert.equal(state.display,'block');assert.equal(state.drop,'visible');assert.equal(state.field,'hidden')}
    if(p===.36||p===.58){assert.equal(state.display,'block');assert.equal(state.drop,'hidden');assert.equal(state.field,'visible');assert.equal(state.dropFill,state.fieldFill)}
    if(p===1)assert.equal(state.display,'none');
+   assert.ok(await page.locator('.fn-animo-surface[data-animo-phase=ink],.fn-animo-surface[data-animo-phase=fall]').count()<=1,'multiple active colour fields');
    await shot('ink-'+name);
   }
   await phaseAt(.58);const d=await page.locator('.fn-animo-field').first().getAttribute('d');await phaseAt(.95);await phaseAt(.58);assert.equal(await page.locator('.fn-animo-field').first().getAttribute('d'),d,'reverse geometry');

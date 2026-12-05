@@ -6,7 +6,6 @@
 .fn-animo-surface[data-animo-phase] :is(h1,h2,h3,.stamp,.sheet-head,.exhibit-copy p,.exhibit-category,.exhibit-count,.exhibit-link,.exhibit-all,.end-name,.end-copy>p,.end-title em,.atlas-copy,.sp-stage-top,.sp-station-info){color:var(--animo-ink,#142b2c)}
 .fn-animo-surface[data-animo-phase] .exhibit-shot{background-color:transparent;--exhibit-ink:var(--animo-ink,#142b2c)}
 .fn-animo-surface[data-animo-phase] .exhibit-light,.fn-animo-surface[data-animo-phase] .end-grain{opacity:.08}
-.fn-animo-splash{fill:#bd633f}.fn-animo-shine{fill:#f9d7a2;opacity:.6}.fn-animo-shadow{fill:#142b2c}.fn-animo-edge{fill:none;stroke-width:1.3;vector-effect:non-scaling-stroke}
 .fn-animo-detail[data-animo-detail=slit]{clip-path:inset(calc((1 - var(--animo-p,1))*43%) 0);scale:calc(1 + (1 - var(--animo-p,1))*.045);transform-origin:center}
 .fn-animo-detail[data-animo-detail=straighten]{rotate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*3deg);translate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*12px) 0;transform-origin:50% 20%}
 .fn-animo-detail[data-animo-detail=rule]{position:relative}
@@ -21,7 +20,6 @@ html.paused .fn-animo-pigment{display:none}
 @media(prefers-reduced-motion:reduce){.fn-animo-detail{clip-path:none!important;rotate:none!important;translate:none!important;scale:none!important}.fn-animo-pigment{display:none}.fn-animo-hover,.end-name span{transition:none!important;translate:none!important;scale:none!important}}
 
 /* Ink is a single continuous material; the SVG gradient owns both bead and field. */
-.fn-animo-shine{fill:#fff;opacity:.39}.fn-animo-edge{stroke-width:2}
 .fn-animo-surface[data-animo-phase] :is(.exhibit-shot,.atlas-copy,.sp-station-info){color:var(--animo-ink,#142b2c)}
 /* The following effects share scroll progress, not independent scroll loops. */
 .fn-animo-detail[data-animo-detail=paint]{background:linear-gradient(to bottom,currentColor calc(var(--animo-p,1)*100% - .4em),color-mix(in srgb,currentColor 42%,transparent) calc(var(--animo-p,1)*100% + .4em));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -61,3 +59,6 @@ html.paused .fn-animo-brace{display:none}
 
 .fn-animo-surface[data-animo-phase=paper] .fn-animo-pigment{display:none!important}
 .fn-animo-surface[data-animo-phase] .about-opening-disc{transition:none}
+
+/* Solid geometric disc only; no ink, shading, trails or secondary circles. */
+.fn-animo-circle{stroke:none;filter:none;opacity:1}

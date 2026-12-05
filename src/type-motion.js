@@ -78,6 +78,7 @@ function clean(){
  targets=[];filterHost?.remove();filterHost=displacement=null;lastScale=-1;
 }
 function measure(){
+ for(const t of targets){t.el.style.removeProperty('--type-p');t.el.removeAttribute('data-type-active');t.el.removeAttribute('data-type-distorting')}
  for(const t of targets){const r=t.el.getBoundingClientRect();t.top=r.top+g.scrollY;t.height=r.height;t.last=-1}
 }
 function update(y,h,off){
@@ -88,6 +89,7 @@ function update(y,h,off){
   t.last=q;t.el.style.setProperty('--type-p',String(q));
   t.el.toggleAttribute('data-type-active',!off&&q<1);
   if(t.effect==='distort'&&displacement){
+   t.el.toggleAttribute('data-type-distorting',!off&&q>0&&q<1);
    const scale=q<=0||q>=1||off?0:Math.round(Math.sin(q*Math.PI)*8*10)/10;
    if(scale!==lastScale){lastScale=scale;displacement.setAttribute('scale',String(scale))}
   }

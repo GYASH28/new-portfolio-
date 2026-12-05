@@ -27,8 +27,14 @@ try{
   assert.equal(await page.locator('.hero').getAttribute('data-cover-revision'),'approved-collage');
   assert.equal(await page.locator('.hero-topic,.hero-static-links,.cover-proof-print').count(),0,'no rejected hero information or bottom strip');
   assert.equal(await page.locator('.vox-cutout').count(),3);
+  assert.equal(await page.locator('.vox-chip').count(),0);
+  assert.equal(await page.locator('.hero').getAttribute('data-collage-art'),'transparent');
+  assert.equal(await page.locator('svg.vox-native-tear').count(),2);
+  assert.ok((await page.locator('.vox-native-seam .vox-tear-fill').getAttribute('d')).length>1200,'paper edge is detailed vector geometry');
+  const alphaImages=await page.locator('.vox-art').evaluateAll(async els=>Promise.all(els.map(async im=>{await im.decode();return {width:im.naturalWidth,height:im.naturalHeight}})));
+  assert.ok(alphaImages.every(im=>im.width>=1000&&im.height>=900),'original-resolution transparent artwork loaded');
   assert.equal(await page.locator('.hero-copy h1').getAttribute('aria-label'),'I build ideas into living systems.');
-  for(const [selector,slug] of [['.vox-ai','brace'],['.vox-learn','lernio-ai'],['.vox-chip','circuitforge']]){
+  for(const [selector,slug] of [['.vox-ai','circuitforge'],['.vox-learn','lernio-ai'],['.vox-assistant','brace']]){
    const a=page.locator(selector);assert.ok((await a.getAttribute('href')).includes(slug));
    assert.ok(await a.isVisible());
    await a.locator('img').evaluate(img=>img.decode());
@@ -40,6 +46,12 @@ try{
    assert.ok(frame.width>width*.29&&frame.width<width*.61,'balanced portrait composition');
   }
   await page.screenshot({path:dir+'/'+width+'x'+height+'-blueprint.png'});
+  if(width>=901){
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.vox-assistant-float')).animationName==='vox-assistant-hover');
+   const float=await page.locator('.vox-assistant-float').evaluate(el=>getComputedStyle(el).transform);
+   await page.waitForTimeout(650);
+   assert.notEqual(await page.locator('.vox-assistant-float').evaluate(el=>getComputedStyle(el).transform),float,'AI assistant floats independently');
+  }
   if(width>=901){
    await page.mouse.move(width*.7,height*.45);await page.waitForTimeout(500);
    const before=await page.locator('.portrait-frame').evaluate(el=>getComputedStyle(el).transform);
@@ -64,6 +76,7 @@ try{
    await page.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).animationName),'none');
    assert.equal(await page.locator('.vox-cutout').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+   assert.equal(await page.locator('.vox-assistant-float').evaluate(el=>getComputedStyle(el).animationName),'none');
   }
   assert.deepEqual(errors,[]);
   await page.close();

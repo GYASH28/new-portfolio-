@@ -108,6 +108,9 @@ function mountAtlas() {
   const sections = [...hub.querySelectorAll('.atlas-chapter')];
   const links = [...hub.querySelectorAll('.atlas-index a:not(.atlas-all)')];
   const arts = sections.map(section => section.querySelector('.atlas-diorama'));
+  const frames=sections.map(section=>section.querySelector('.atlas-frame'));
+  const filmProjects=sections.map(section=>[...section.querySelectorAll('.atlas-film-project')]);
+  const rail=hub.querySelector('.atlas-index');
   const ctl = new AbortController();
   const {signal} = ctl;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -129,26 +132,28 @@ function mountAtlas() {
     const amount = 1 - Math.exp(-dt / 45);
     const off = motionOff();
     const rects = sections.map(section => section.getBoundingClientRect());
-    const rail=hub.querySelector('.atlas-index');
     const top=parseFloat(getComputedStyle(rail).top)||0;
     const line=top+rail.offsetHeight;
     const pointerRect = pointer?.stage.getBoundingClientRect();
     let closest = 0, distance = Infinity, moving = false;
 
     rects.forEach((rect, i) => {
-      const section=sections[i],frame=section.querySelector('.atlas-frame');
+      const section=sections[i],frame=frames[i];
       const frameRect=frame.getBoundingClientRect();
       const pinned=!off&&getComputedStyle(frame).position==='sticky';
       const travel=Math.max(1,section.offsetHeight-frame.offsetHeight);
       const p=pinned?clamp((line-rect.top)/travel,0,1):0;
       const center=frameRect.top+frameRect.height/2;
       const gap=pinned?Math.max(rect.top-line,line-rect.bottom,0)+Math.abs(frameRect.top-line)*.01:Math.abs(center-height*.54);
-      const projects=[...section.querySelectorAll('.atlas-film-project')];
+      const projects=filmProjects[i];
       const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
       const approach=ease(p/.19), station=clamp((p-.19)/.74,0,1)*Math.max(0,projects.length-1);
+      const entry=pinned?ease(1-Math.max(0,rect.top-line)/(height*.62)):1;
+      const titleP=off?1:entry;
       const selected=Math.round(station);
       const film=frame.style;
       film.setProperty('--atlas-progress',p.toFixed(4));
+      film.setProperty('--atlas-title-p',titleP.toFixed(4));
       film.setProperty('--atlas-approach',approach.toFixed(4));
       film.setProperty('--atlas-focus',ease(1-Math.abs(station-selected)).toFixed(4));
       frame.toggleAttribute('data-atlas-pinned',pinned);
@@ -160,6 +165,7 @@ function mountAtlas() {
         project.style.setProperty('--film-focus',ease(1-distance).toFixed(4));
         const hidden=pinned&&(!active||approach<.25)&&!project.contains(document.activeElement);
         project.inert=hidden;project.toggleAttribute('data-film-active',!hidden);
+        project.toggleAttribute('data-film-visible',!pinned||alpha>.005||project.contains(document.activeElement));
       });
       if (gap < distance) {
         distance = gap;
@@ -322,6 +328,7 @@ function frame(t) {
   const approach = clamp(progress / .19);
   const typeFocus=off?1:Math.min(1,Math.max(0,(1-Math.abs(station-Math.round(station))-.4)/.6));
   stage.style.setProperty('--station-type-p',typeFocus.toFixed(3));
+  stage.style.setProperty('--station-entry-p',off?'1':Math.min(1,.35+approach*.65).toFixed(3));
   const focus = off ? 0 : approach * approach * (3 - 2 * approach);
   mx += (px - mx) * ease;
   my += (py - my) * ease;

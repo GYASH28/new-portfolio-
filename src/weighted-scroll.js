@@ -63,7 +63,9 @@ function mount(main){
 }
 function stretch(dt,velocity,off){
  if(!surface||off||!fine.matches||reduce.matches){resetStretch();return false}
- const target=stretchTarget(velocity);
+ // Only real weighted wheel travel drives deformation. Anchor jumps, route
+ // restoration, keyboard navigation and scrollbar dragging stay geometrically native.
+ const target=active?stretchTarget(velocity):0;
  elastic=advanceStretch(elastic,target,dt);
  if(elastic===0&&target===0){resetStretch();return false}
  if(elastic<.005)return target>0;

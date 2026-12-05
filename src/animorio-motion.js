@@ -111,16 +111,21 @@ function updateFilm(item,y,h,disabled){
  if(pinned!==item.pinned)measureFilm(item,y);
  if(disabled||!item.pinned){
   item.el.removeAttribute('data-story-progress');item.middle.removeAttribute('aria-hidden');item.close.removeAttribute('aria-hidden');item.close.inert=false;item.person.removeAttribute('aria-hidden');
-  for(const el of item.prints){el.removeAttribute('aria-hidden');el.style.removeProperty('transform');el.style.removeProperty('opacity');el._wasShown=false}
+  for(const el of item.prints){el.removeAttribute('aria-hidden');el.style.removeProperty('transform');el.style.removeProperty('opacity');el._filmTransform=null}
   return;
  }
- const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(Math.abs(p-item.last)<.00025&&p!==0&&p!==1||p===item.last)return;item.last=p;
+ const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(p===item.last)return;item.last=p;
  const s=storyState(FieldPacing.story(p),item.w<=760),stage=item.stage,w=item.w,H=item.h;
  item.el.dataset.storyProgress=p.toFixed(4);
  for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);
  visible(stage,'middle',s.middleAlpha);visible(stage,'person',s.personAlpha);visible(stage,'close',s.closeAlpha);
  for(const [i,el] of item.prints.entries()){
-  const a=s.prints[i],shown=a.a>.003;prop(el,'vis',shown?'visible':'hidden');if(shown||el._wasShown){const transform='translate3d(calc(-50% + '+f(a.x*w)+'px),calc(-50% + '+f(a.y*H)+'px),'+f(a.z*Math.min(w,H))+'px) rotateZ('+f(a.r)+'deg) rotateY('+f(a.t)+'deg) scale('+f(a.s)+')';if(el.style.transform!==transform)el.style.transform=transform;const alpha=String(f(a.a));if(el.style.opacity!==alpha)el.style.opacity=alpha;prop(el,'cut',f(a.c)+'%');prop(el,'caption',f(a.caption))}el._wasShown=shown;
+  const a=s.prints[i],shown=a.a>.003;prop(el,'vis',shown?'visible':'hidden');
+  // Deterministic geometry even while a print is outside the visible stage.
+  // Its hidden layer does not paint; caching avoids redundant style mutation.
+  const transform='translate3d(calc(-50% + '+f(a.x*w)+'px),calc(-50% + '+f(a.y*H)+'px),'+f(a.z*Math.min(w,H))+'px) rotateZ('+f(a.r)+'deg) rotateY('+f(a.t)+'deg) scale('+f(a.s)+')';
+  if(el._filmTransform!==transform){el._filmTransform=transform;el.style.transform=transform}
+  const alpha=String(f(a.a));if(el.style.opacity!==alpha)el.style.opacity=alpha;prop(el,'cut',f(a.c)+'%');prop(el,'caption',f(a.caption));
   attr(el,'aria-hidden',a.a<.05);const z=String(10+Math.round((a.z+1)*100));if(el.style.zIndex!==z)el.style.zIndex=z;
  }
  attr(item.middle,'aria-hidden',s.middleAlpha<.05);attr(item.person,'aria-hidden',s.personAlpha<.05);attr(item.close,'aria-hidden',s.closeAlpha<.05);if(item.close.inert!==(s.closeAlpha<.05))item.close.inert=s.closeAlpha<.05;

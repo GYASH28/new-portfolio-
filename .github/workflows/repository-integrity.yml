@@ -1,0 +1,49 @@
+name: Independent repository integrity
+on:
+  push:
+    branches: [fix/full-page-scroll-elasticity]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/animorio-motion.mjs
+      - run: bash build.sh
+      - run: node tests/repository-integrity.mjs
+        env:
+          PROTECTED_BASE: 46991f266ff7cdd8602a6034d843b91b2d1c20ba
+  full-route-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash build.sh
+      - run: npm install --no-save --no-package-lock playwright@1.51.1 @axe-core/playwright@4.10.2
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: |
+          python3 -m http.server 4173 --directory site >/tmp/field-notes-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/run.mjs
+      - name: Existing cross-browser regression suite
+        if: always()
+        run: |
+          curl -fsS http://127.0.0.1:4173/ >/dev/null || (python3 -m http.server 4173 --directory site >/tmp/field-notes-http-2.log 2>&1 & sleep 2)
+          node tests/upgrade.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-route-regression
+          path: docs/verification-artifacts/
+          if-no-files-found: warn

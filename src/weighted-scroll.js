@@ -33,5 +33,22 @@ function step(dt,limit){
 }
 for(const ev of ['pointerdown','touchstart','keydown','popstate','pagehide','resize'])g.addEventListener(ev,cancel,{passive:true});
 document.addEventListener('visibilitychange',cancel);reduce.addEventListener('change',cancel);
-g.FieldWeightedScroll=Object.freeze({connect,step,cancel});
+// Small elastic deformation on visible artwork only. A single observer
+// scopes the effect; no document-scale transforms or per-frame layout reads.
+let observer=null,surfaces=new Set(),elastic=0,applied=new Map();
+function clearSurface(el){el.style.removeProperty('--elastic');applied.delete(el)}
+function mount(main){observer?.disconnect();for(const el of applied.keys())clearSurface(el);surfaces.clear();elastic=0;
+ if(!main)return;
+ observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)surfaces.add(e.target);else{surfaces.delete(e.target);clearSurface(e.target)}}},{rootMargin:'0px'});
+ for(const el of main.querySelectorAll('.exhibit-pin,.fn-story-film,.atlas-chapter,.sp-travel,.dossier-chapter,.about-opening'))observer.observe(el);
+}
+function stretch(dt,velocity,off){
+ const target=off||!fine.matches?0:clamp(Math.abs(velocity)/18,0,1);
+ elastic+= (target-elastic)*(1-Math.exp(-Math.min(dt,80)/(target>elastic?85:155)));
+ if(off||elastic<.005&&target===0)elastic=0;
+ const value=elastic.toFixed(3);
+ for(const el of surfaces){if(applied.get(el)!==value){if(elastic===0)clearSurface(el);else{el.style.setProperty('--elastic',value);applied.set(el,value)}}}
+ return elastic>.005;
+}
+g.FieldWeightedScroll=Object.freeze({connect,step,cancel,mount,stretch});
 })(globalThis);

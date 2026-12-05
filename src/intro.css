@@ -148,3 +148,18 @@ html:not([data-route=home]) .fn-replay{display:none}
 @keyframes fn-v2-pixel{0%,30%{opacity:0;scale:0}35%{opacity:1;scale:1}44%,100%{opacity:0;scale:0}}
 @keyframes fn-v2-shutter{0%,64%{transform:scaleY(0);transform-origin:top}76%,82%{transform:scaleY(1);transform-origin:top}82.1%{transform:scaleY(1);transform-origin:bottom}96%,100%{transform:scaleY(0);transform-origin:bottom}}
 @media(max-width:760px){.fn-v2-top{top:12%}.fn-v2-top span:last-child{display:none}.fn-v2-title{font-size:clamp(66px,18vw,118px)}.fn-v2-count{width:42%;bottom:18%}.fn-v2-small{font-size:9px}.fn-v2-strap{font-size:8px}.fn-v2-bottom{font-size:8px}.fn-v2-logo{width:min(56vw,235px)}}
+
+/* Larger, more deliberately composed opening, with Bauhaus registration panels. */
+.fn-v2-logo{width:clamp(220px,32vw,405px)}
+.fn-v2-title{font-size:clamp(90px,18vw,258px)}
+.fn-v2-word{z-index:2}
+.fn-v2-shutters{z-index:5}
+.fn-v2-pixels{z-index:3}
+.fn-v2-plate{position:absolute;inset:0;pointer-events:none;overflow:hidden;animation:fn-v2-plate var(--intro-time) both}
+.fn-v2-plate::before{content:'FIELD NOTES';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 clamp(200px,31vw,480px)/.75 var(--display,system-ui);letter-spacing:-.1em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px #eeb44c20}
+.fn-v2-plate .fn-v2-crop{position:absolute;inset:15% 9%;border:1px solid #eeb44c25}
+.fn-v2-crop::before,.fn-v2-crop::after{content:'';position:absolute;width:22px;height:22px;border-color:#eeb44c;border-style:solid}
+.fn-v2-crop::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.fn-v2-crop::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.fn-v2-plate .fn-v2-index{position:absolute;top:21%;left:11%;font:10px var(--mono,monospace);letter-spacing:.14em;color:#eeb44c80}
+@keyframes fn-v2-plate{0%,29%{opacity:0;scale:1.1}43%,68%{opacity:1;scale:1}76%,100%{opacity:0;scale:.98}}
+@media(max-width:760px){.fn-v2-title{font-size:clamp(76px,22vw,138px)}.fn-v2-logo{width:min(66vw,260px)}.fn-v2-small{margin-bottom:16px;letter-spacing:.19em}.fn-v2-strap{margin-top:20px;letter-spacing:.08em}.fn-v2-plate .fn-v2-index{font-size:8px}}

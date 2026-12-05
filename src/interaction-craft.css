@@ -41,3 +41,20 @@ html.paused [class*="fn-craft-"]{transition:none!important;translate:none!import
 /* One stable layer per viewport, not a viewport-sized repainted cursor trail. */
 #motion-trail{display:none!important}
 html:not(.paused) .motion-word{clip-path:none}
+
+/* Folder fan, split proof border, and spring-switch state. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .fn-craft-folder .folder-front{transition:transform 240ms cubic-bezier(.2,.8,.2,1)}
+ .fn-craft-proof{position:relative}
+ .fn-craft-proof::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid currentColor;opacity:0;transition:opacity 180ms}
+ .fn-craft-proof:is(:hover,:focus-within)::after{opacity:.28}
+ .fn-craft-signal:active{scale:.92;transition:scale 150ms}
+}
+.fn-fullscreen{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px}
+.fn-fullscreen[hidden]{display:none}
+.fn-fullscreen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.fn-fullscreen svg path{transform-box:fill-box;transform-origin:center;transition:transform 240ms cubic-bezier(.2,.8,.2,1)}
+.fn-fullscreen[aria-pressed=true] svg path{transform:rotate(180deg)}
+#lightbox:fullscreen{width:100vw;max-width:none;height:100vh;max-height:none;margin:0;background:#142b2c;color:#f7ead1}
+#lightbox:fullscreen img{max-height:calc(100vh - 130px);max-width:100%;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.fn-fullscreen svg path{transition:none}}

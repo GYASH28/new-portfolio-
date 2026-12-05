@@ -1,7 +1,7 @@
 /* Route-only motion studies. Never invoked by the scroll scheduler.
    Native snapshots contain the real portfolio pages; no mockup images imported. */
 (function(g){
- const effects=['liquid','origami','match','ribbon','reconstruct'];
+ const effects=['origami','match','ribbon','reconstruct'];
  function choose(from,to,back){
   // Symmetric pairs: browser Back reverses the direction of the same visual idea.
   const a=from.startsWith('project/'),b=to.startsWith('project/');
@@ -9,7 +9,7 @@
   if(a&&b)return 'reconstruct';
   if(a||b)return 'origami';
   if(w||v)return 'match';
-  if((from==='home'&&to==='projects')||(to==='home'&&from==='projects'))return 'liquid';
+  if((from==='home'&&to==='projects')||(to==='home'&&from==='projects'))return 'ribbon';
   return 'ribbon';
  }
  let maskStyle=null;
@@ -43,17 +43,14 @@
  function transition(commit,opts={}){
   const d=g.document;
   if(!d||typeof d.startViewTransition!=='function')return null;
-  const root=d.documentElement,kind=effects.includes(opts.effect)?opts.effect:'liquid';
-  let drop=null,vt=null,applied=false,ended=false;
+  const root=d.documentElement,kind=effects.includes(opts.effect)?opts.effect:'ribbon';
+  let vt=null,applied=false,ended=false;
   function apply(){if(!applied){applied=true;commit()}}
-  function clean(){if(ended)return;ended=true;drop?.remove();root.style.removeProperty('--fn-study-time');root.style.removeProperty('--fn-study-bg')}
+  function clean(){if(ended)return;ended=true;root.style.removeProperty('--fn-study-time');root.style.removeProperty('--fn-study-bg')}
   root.style.setProperty('--fn-study-time',opts.slow?'2800ms':g.innerWidth<760?'760ms':kind==='reconstruct'?'1120ms':'1060ms');
   root.style.setProperty('--fn-study-bg',opts.paper?'#e9dfcd':'#142b2c');
   try{
    if(kind==='reconstruct')fragmentFrames();
-   if(kind==='liquid'){
-    drop=d.createElement('div');drop.className='fn-study-droplet';drop.setAttribute('aria-hidden','true');d.body.append(drop);
-   }
    vt=d.startViewTransition(()=>apply());
   }catch{clean();return null}
   vt.ready.catch(()=>{});

@@ -456,7 +456,8 @@ html.paused .exhibit-world .sp-exit-links .sp-district { transform: none; transi
   transform:translate3d(calc(-50% - var(--film-distance,0)*20vw),calc(-50% + var(--film-distance,0)*4vh),0) scale(calc(.88 + .12*var(--film-focus,1)));
   opacity:var(--film-alpha,0);visibility:hidden;pointer-events:none;
  }
- html:not(.paused) .atlas-frame .atlas-film-project[data-film-active]{visibility:visible;pointer-events:auto}
+ html:not(.paused) .atlas-frame .atlas-film-project[data-film-visible]{visibility:visible}
+ html:not(.paused) .atlas-frame .atlas-film-project[data-film-active]{pointer-events:auto;z-index:1}
  html:not(.paused) .atlas-film-project .atlas-film-capture{background:transparent;box-shadow:none;border:0}
  html:not(.paused) .atlas-film-project .atlas-film-capture img{filter:blur(calc((1 - var(--film-focus,1))*3px))}
  html:not(.paused) .atlas-film-project h3{font-size:clamp(27px,3.4vw,57px);text-wrap:balance}

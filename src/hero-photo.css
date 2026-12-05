@@ -1,0 +1,24 @@
+/* Photo-based editorial collage. Enabled by build.sh only when all three assets exist. */
+html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building img{content:url('/assets/img/cwit.webp');clip-path:none;filter:none;object-fit:contain}
+@media(min-width:901px){
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-native-seam{display:none}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-paper{display:block;position:absolute;inset:0;width:100%;height:100%;clip-path:none;transform:none;background:transparent url('/assets/img/hero-paper-seam.webp') center/100% 100% no-repeat;z-index:2}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-paper::after{display:none}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-bottom-tear{position:absolute;inset:0;width:100%;height:100%;background:transparent url('/assets/img/hero-paper-foreground.webp') center/100% 100% no-repeat;clip-path:none;z-index:5}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-bottom-tear svg{display:none}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building{left:21%;bottom:-6%;width:36%;z-index:3;transform:none;filter:none}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] :is(.portrait-frame,.cover-portrait-shadow){inset:-12.2% 10% 2.2% 41%;clip-path:none;transform-origin:50% 100%}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .portrait-frame{transform:scale(1.05)}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-portrait-shadow{transform:translate(4px,7px) scale(1.05)}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-sun{left:64.2%;top:58.5%;width:32%;max-width:59vh}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy h1 .line>span{scale:1.12 1}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy p{white-space:nowrap;max-width:none;font-size:clamp(12px,min(1.2vw,2.08vh),21px)}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-actions{margin-top:3.6vh}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-ai{left:34.4%;top:26.5%;width:19%}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-brain{left:38.3%;top:11.7%;width:17.4%}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant{right:2.4%;bottom:11%;width:22%}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-learn{right:1.4%;top:15.5%;width:23.8%}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant-paper{clip-path:polygon(0 18%,13% 14%,23% 9%,34% 2%,41% 5%,48% 0,58% 5%,69% 3%,81% 6%,92% 4%,96% 10%,95% 19%,99% 28%,97% 39%,100% 49%,97% 61%,100% 72%,96% 87%,98% 96%,86% 98%,73% 96%,61% 100%,48% 97%,36% 99%,24% 95%,12% 99%,0 96%,3% 81%,0 69%,2% 55%,0 42%,3% 30%);filter:drop-shadow(0 2px 1px #f3e8d4)}
+ html[data-route=home] .ruler{display:none}
+}
+@media(max-width:900px){html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building{left:1%;width:38%;bottom:-4%}}

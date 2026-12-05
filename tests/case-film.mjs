@@ -9,9 +9,11 @@ for(const group of ['web','education','engineering','ai']){
  assert.ok(model.opening(0,group).pitch>0);
  assert.equal(model.opening(1,group).pitch,0);
  assert.equal(model.opening(1,group).focus,0);
+ assert.equal(model.opening(0,group).expand,0);assert.equal(model.opening(1,group).expand,1);
+ assert.equal(model.opening(1,group).gate,1);
  for(let i=0;i<=1000;i++){
   const p=i/1000,a=model.opening(p,group),b=model.opening(Math.min(1,p+.001),group);
-  assert.ok(a.pitch>=0&&a.pitch>=b.pitch&&a.scale<=b.scale&&a.focus>=b.focus);
+  assert.ok(a.pitch>=0&&a.pitch>=b.pitch&&a.scale<=b.scale&&a.focus>=b.focus&&a.expand<=b.expand&&a.copy<=b.copy&&a.gate<=b.gate);
  }
 }
 const records=vm.runInNewContext(fs.readFileSync('data.js','utf8')+'\nPROJECTS');
@@ -26,7 +28,7 @@ try{
    const response=await page.goto((process.env.TEST_URL||'http://127.0.0.1:4173')+'/project/'+p.slug+'/');
    assert.ok(response?.ok(),p.slug);
    const dossier=page.locator('[data-case-film-ready]');await dossier.waitFor();
-   assert.equal(await dossier.locator('h1').innerText(),p.name);
+   assert.equal((await dossier.locator('h1').textContent()).trim(),p.name);
    assert.equal(await dossier.locator('.dossier-chapter').count(),p.caseStudy.sections.length,p.slug+' preserved chapters');
    assert.equal(await dossier.locator('.dossier-gallery .dossier-photo').count(),p.images.length,p.slug+' evidence');
    assert.equal(await dossier.locator('.dossier-record').count(),p.images.length?0:1,p.slug+' honest evidence placeholder');
@@ -35,6 +37,8 @@ try{
     await page.locator('.case-film-opening').evaluate(el=>{const s=el.firstElementChild;scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-s.offsetHeight)*.6,behavior:'instant'})});
     await page.waitForFunction(()=>Number(document.querySelector('.dossier-opening').style.getPropertyValue('--case-p'))>.45);
     assert.equal(await dossier.locator('.dossier-opening').evaluate(e=>getComputedStyle(e).position),'sticky');
+    assert.ok(await dossier.locator('.dossier-opening').evaluate(e=>Number(e.style.getPropertyValue('--case-expand')))>.3,'proof expands with scroll');
+    if(p.images.length)assert.equal(await dossier.locator('.dossier-gallery').evaluate(e=>!!e.closest('.dossier-reading')),false,'gallery escapes reading column');
     if(['merit-os','lernio-ai','circuitforge','brace','examverse'].includes(p.slug))await page.screenshot({path:output+'/'+width+'-'+p.slug+'-opening.png'});
    }
    const chapter=dossier.locator('.dossier-chapter').first();await chapter.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));

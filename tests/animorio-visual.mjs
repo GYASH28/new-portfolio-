@@ -53,6 +53,10 @@ try {
   assert.equal(await story.count(),1);assert.equal(await story.locator('button').count(),0);assert.equal(await story.locator('[data-story-print]').count(),3);
   const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(650)};
   const samples=[];
+  await go(0);assert.equal(await story.locator('.fn-story-half-top').evaluate(el=>getComputedStyle(el).filter),'blur(0px)','opening headline stays sharp');
+  await go(.15);assert.ok(await story.locator('.fn-story-half-top').evaluate(el=>parseFloat(getComputedStyle(el).filter.match(/blur\(([\d.]+)/)?.[1]||'0'))>0,'opening focus pull engages');
+  assert.equal(await story.locator('.fn-story-ghost').evaluate(el=>getComputedStyle(el).display),'none','unnecessary ghost text suppressed');
+  await go(0);assert.equal(await story.locator('.fn-story-half-top').evaluate(el=>getComputedStyle(el).filter),'blur(0px)','reverse scroll restores sharp title');
   for(const [name,p] of [['opening',.015],['slit',.15],['build',.28],['unfold',.43],['row',.55],['handoff',.70],['portrait',.91],['return',.43]]){
    await go(p);const actual=Number(await story.getAttribute('data-story-progress'));assert.ok(Math.abs(actual-p)<.025,'scroll progress '+actual+' != '+p);
    const state=await story.evaluate(el=>[...el.querySelectorAll('[data-story-print]')].map(p=>Array.from(new DOMMatrixReadOnly(getComputedStyle(p).transform).toFloat64Array())));

@@ -55,8 +55,8 @@ try {
   const samples=[];
   for(const [name,p] of [['opening',.015],['slit',.15],['build',.28],['unfold',.43],['row',.55],['handoff',.70],['portrait',.91],['return',.43]]){
    await go(p);const actual=Number(await story.getAttribute('data-story-progress'));assert.ok(Math.abs(actual-p)<.025,'scroll progress '+actual+' != '+p);
-   const state=await story.evaluate(el=>[...el.querySelectorAll('[data-story-print]')].map(p=>getComputedStyle(p).transform));
-   if(name==='unfold')samples.push(state);if(name==='return'){const nums=x=>x.match(/-?(?:\d*\.)?\d+(?:e[+-]?\d+)?/gi).map(Number);for(let k=0;k<state.length;k++){const a=nums(state[k]),b=nums(samples[0][k]);assert.equal(a.length,b.length);assert.ok(a.every((v,j)=>Math.abs(v-b[j])<1.1),'reverse scrub geometry within 1.1px/matrix units')}};
+   const state=await story.evaluate(el=>[...el.querySelectorAll('[data-story-print]')].map(p=>Array.from(new DOMMatrixReadOnly(getComputedStyle(p).transform).toFloat64Array())));
+   if(name==='unfold')samples.push(state);if(name==='return'){for(let k=0;k<state.length;k++)assert.ok(state[k].every((v,j)=>Math.abs(v-samples[0][k][j])<1.1),'reverse scrub matrix geometry within 1.1 units')};
    await shot('story-'+name);
   }
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal(await story.locator('.fn-story-stage').evaluate(el=>getComputedStyle(el).position),'relative');

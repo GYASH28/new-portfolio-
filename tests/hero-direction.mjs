@@ -35,6 +35,22 @@ try{
    const before=await page.locator('.vox-foreground').evaluate(el=>getComputedStyle(el).transform);
    await page.mouse.move(width*.92,height*.67);await page.waitForTimeout(500);
    assert.notEqual(await page.locator('.vox-foreground').evaluate(el=>getComputedStyle(el).transform),before,'foreground tracks pointer');
+   if(width===1440){
+    const boundary=await page.locator('.exhibit-pin').evaluate(el=>el.getBoundingClientRect().top+scrollY);
+    await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),Math.max(0,boundary-400));
+    await page.waitForTimeout(300);
+    const result=await page.evaluate(async()=>{
+     const frames=[],start=performance.now(),y=scrollY;let previous=0,travelSeen=false;
+     await new Promise(resolve=>{function step(t){if(previous)frames.push(t-previous);previous=t;const p=Math.min(1,(t-start)/1800);scrollTo({top:y+p*1100,behavior:'instant'});travelSeen||=document.documentElement.hasAttribute('data-gallery-travel');if(p<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)});
+     return {travelSeen,frames:frames.length,p95Ms:frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)],end:scrollY,delta:scrollY-y};
+    });
+    assert.ok(result.travelSeen,'render-cost mode activates during actual handoff travel');
+    assert.ok(Math.abs(result.delta-1100)<2,'scroll distance preserved');
+    fs.writeFileSync(dir+'/handoff-performance.json',JSON.stringify(result,null,2));
+    console.log('HERO_HANDOFF '+JSON.stringify(result));
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await page.waitForTimeout(300);
+   }
    await page.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).animationName),'none');
    assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).transform),'none');

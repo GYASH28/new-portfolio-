@@ -192,3 +192,9 @@ html[data-route=home] .fn-story-film.fn-scroll-face{--story-paper:#e9dfcb;--stor
 @media(prefers-reduced-motion:reduce){
  .fn-story-half,.fn-story-middle h2,.fn-story-close h2,.fn-story-person img{filter:none!important}
 }
+
+@media(min-height:500px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .fn-story-film[data-story-ready] .fn-story-open .fn-story-half{filter:blur(calc(var(--story-entry-focus,0px) + var(--story-open-focus,0px)))}
+ .fn-story-half-top{transform:translate3d(0,calc(-50% - var(--story-split,0)*.43vh - var(--story-entry-split,0px)),0) scale(var(--story-title-scale,1))}
+ .fn-story-half-bottom{transform:translate3d(0,calc(-50% + var(--story-split,0)*.43vh + var(--story-entry-split,0px)),0) scale(var(--story-title-scale,1))}
+}

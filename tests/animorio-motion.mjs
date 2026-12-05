@@ -34,3 +34,14 @@ assert.equal(wheel.accumulate(100,-500,4000),0);
 assert.ok(wheel.advance(0,500,16.67)<60,'slow initial processing without losing distance');
 for(const hz of [60,120,144]){let p=0;for(let i=0;i<hz*1.5;i++){const next=wheel.advance(p,320,1000/hz);assert.ok(next>=p&&next<=320);p=next}assert.ok(Math.abs(320-p)<1)}
 console.log('Weighted wheel: monotonic settling at 60, 120 and 144 Hz passed');
+
+assert.equal(wheel.stretchTarget(.001),0);
+assert.equal(wheel.stretchTarget(-.09),0);
+assert.equal(wheel.stretchTarget(17),1);
+assert.equal(wheel.stretchTarget(-17),1);
+for(const hz of [60,120,144]){
+ let e=1,v=17;
+ for(let i=0;i<hz*2;i++){v*=Math.exp(-(1000/hz)/115);e=wheel.advanceStretch(e,wheel.stretchTarget(v),1000/hz)}
+ assert.equal(e,0,'elastic motion settles exactly at '+hz+' Hz');
+}
+console.log('Elastic surface settles without an endless animation loop');

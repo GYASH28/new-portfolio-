@@ -124,9 +124,9 @@ function mountAtlas() {
     frame = 0;
     if (!alive || document.hidden || !visible) return;
     const height = innerHeight;
-    const dt = Math.min(42, previous ? now - previous : 16.7);
+    const dt = Math.min(80, previous ? now - previous : 16.7);
     previous = now;
-    const amount = 1 - Math.exp(-dt / 105);
+    const amount = 1 - Math.exp(-dt / 55);
     const off = motionOff();
     const rects = sections.map(section => section.getBoundingClientRect());
     const pointerRect = pointer?.stage.getBoundingClientRect();
@@ -283,10 +283,10 @@ function frame(t) {
   raf = 0;
   if (!travel.isConnected || document.hidden) return;
   const off = reduce.matches || document.documentElement.classList.contains('paused');
-  const dt = Math.min(40, Math.max(1, t - (previous || t - 16)));
+  const dt = Math.min(80, Math.max(1, t - (previous || t - 16)));
   previous = t;
   const p = clamp((scrollY - top) / distance);
-  const ease = 1 - Math.exp(-dt / 100);
+  const ease = 1 - Math.exp(-dt / 52);
   progress = off ? p : progress + (p - progress) * ease;
   if (Math.abs(p - progress) < .001) progress = p;
   const station = clamp((progress - .15) / .7) * (list.length - 1);

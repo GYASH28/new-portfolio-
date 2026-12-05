@@ -374,7 +374,7 @@ function navigate(r,a='',source=null,animate=true,mode='push',restore=0,point=nu
   if(mode==='pop'&&!a)scrollTo({top:restore,behavior:'instant'});
  };
  if(same||!animate||motionOff()||document.hidden||!window.FieldScrollSeams?.transition){commit();return}
- const effect=window.FieldRouteStudies?.choose(previous,r,back)||'liquid';
+ const effect=window.FieldRouteStudies?.choose(previous,r,back)||'ribbon';
  root.dataset.swap='study';root.dataset.swapDirection=back?'back':'forward';root.dataset.routeStudy=effect;
  try{
   const opts={effect,reverse:back,paper:root.dataset.theme==='paper',slow:slowmo};

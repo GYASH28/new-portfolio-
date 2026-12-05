@@ -53,6 +53,7 @@ function mount(main){
  clean();if(!main)return;
  const rules=[
   ['lead','#source-title','source-opening'],
+  ['lead','.source-wall-head h2','source-wall-heading'],
   ['lead','.source-wall-item h3','source-wall'],
   ['lead','#atlas-film-title','opening'],
   ['sliced','.dossier-type h1','page'],

@@ -289,7 +289,8 @@ function frame(t) {
   const ease = 1 - Math.exp(-dt / 45);
   progress = off ? p : progress + (p - progress) * ease;
   if (Math.abs(p - progress) < .001) progress = p;
-  const station = clamp((progress - .11) / .78) * (list.length - 1);
+  const cameraProgress=off?progress:FieldPacing.station(progress,list.length,.08,.08);
+  const station=cameraProgress*(list.length-1);
   select(jump ?? Math.round(station));
 
   const approach = clamp(progress / .19);
@@ -298,7 +299,7 @@ function frame(t) {
   my += (py - my) * ease;
   camera.style.setProperty('--mx', off ? '0' : mx.toFixed(3));
   camera.style.setProperty('--my', off ? '0' : my.toFixed(3));
-  stage.style.setProperty('--sp', progress.toFixed(4));
+  stage.style.setProperty('--sp', cameraProgress.toFixed(4));
   stage.style.setProperty('--focus', focus.toFixed(3));
   stage.toggleAttribute('data-inspecting', focus > .13);
   if (!off && art && !navigator.connection?.saveData) primeExhibit(art, () => !signal.aborted);
@@ -321,7 +322,7 @@ addEventListener('pointerdown',event=>{
 },{passive:true,signal});
 buttons.forEach((button,index)=>button.addEventListener('click',()=>{
  measure();
- const target=list.length===1?.5:.11+.78*index/(list.length-1);
+ const target=list.length===1?.5:.08+.84*index/(list.length-1);
  jump=index;
  scrollTo({
   top:top+distance*target,

@@ -28,12 +28,12 @@ function render(worlds,projects,capture){
  const links=Object.keys(worlds).filter(k=>['web','education','engineering','ai'].includes(k));
  const preferred=['merit-os','lernio-ai','circuitforge','brace','brayro-ai','campusmate','fakhri-mart','interactive-quiz'];
  const proofs=preferred.map(slug=>projects.find(p=>p.slug===slug)).filter(p=>p?.images?.length);
- const card=(p)=>'<a class="source-proof" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'">'+capture(p,p.archive?.group)+'<span>'+esc(p.name)+'</span></a>';
+ const card=(p)=>'<a class="source-proof" tabindex="-1" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'">'+capture(p,p.archive?.group)+'<span>'+esc(p.name)+'</span></a>';
  const layout=buildLayout(projects.length,4);
  const position=layout.flatMap((row,r)=>row.map((i,c)=>i<0?null:{i,r,c})).filter(Boolean).sort((a,b)=>a.i-b.i);
  return '<div class="source-showcase" data-sheet="01"><nav class="source-worlds" aria-label="Project worlds">'+links.map(k=>'<a href="/world/'+k+'/">'+esc(worlds[k].label)+'</a>').join('')+'<a href="#archive" data-anchor="archive">Index ↓</a></nav>'+
  '<section class="source-parallax" aria-labelledby="source-title"><div class="source-parallax-stage"><h1 id="source-title" tabindex="-1">Projects<span aria-hidden="true">.</span></h1><div class="source-parallax-plane">'+[proofs.slice(0,3),proofs.slice(3,6),proofs.slice(6)].map((row,i)=>'<div class="source-proof-row" data-direction="'+(i%2?'-1':'1')+'">'+row.map(card).join('')+'</div>').join('')+'</div></div></section>'+
- '<section class="source-wall" aria-labelledby="source-wall-title"><div class="source-wall-head"><h2 id="source-wall-title">Selected <em>work.</em></h2></div><div class="source-wall-grid" style="--wall-rows:'+layout.length+'">'+position.map(({i,r,c})=>{const p=projects[i];return '<article class="source-wall-cell" style="--wall-row:'+(r+1)+';--wall-col:'+(c+1)+'"><a class="source-wall-item" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'"><div class="source-wall-image">'+capture(p,p.archive?.group)+'</div><h3>'+esc(p.name)+' <span aria-hidden="true">↗</span></h3></a></article>'}).join('')+'</div></section></div>';
+ '<section class="source-wall" aria-labelledby="source-wall-title"><div class="source-wall-head"><h2 id="source-wall-title">Selected <em>work.</em></h2></div><div class="source-wall-grid" style="--wall-rows:'+layout.length+'">'+position.map(({i,r,c})=>{const p=projects[i];return '<article class="source-wall-cell" data-wall-column="'+(c+1)+'" style="--wall-row:'+(r+1)+'"><a class="source-wall-item" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'"><div class="source-wall-image">'+capture(p,p.archive?.group)+'</div><h3>'+esc(p.name)+' <span aria-hidden="true">↗</span></h3></a></article>'}).join('')+'</div></section></div>';
 }
 function mount(main){
  clean();hero=main.querySelector('.source-parallax');

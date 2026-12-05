@@ -1,7 +1,7 @@
 name: Animorio portfolio QA
 on:
   push:
-    branches: [feat/animorio-motion-system]
+    branches: [feat/animorio-motion-system, fix/full-page-scroll-elasticity]
   pull_request:
     branches: [main]
 jobs:

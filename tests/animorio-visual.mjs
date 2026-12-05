@@ -70,7 +70,7 @@ try {
   assert.equal(await page.locator('.fn-animo-pigment,.fn-journey-art,.fn-study-droplet').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflows');
 
-  await page.goto(base+'/projects/');await page.locator('.atlas-chapter').first().waitFor();await page.waitForTimeout(200);await shot('projects');
+  await page.goto(base+'/projects/');await page.locator('.source-showcase').waitFor();await page.waitForTimeout(200);await shot('projects');
   await page.locator('#fn-launch').click();await page.waitForTimeout(600);await shot('companion');
   assert.deepEqual(errors,[],width+' browser errors');await page.close();
  }

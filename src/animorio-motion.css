@@ -126,3 +126,13 @@ html.paused .fn-film .fn-film-stage{height:auto;position:relative;overflow:visib
 html.paused .fn-film .fn-film-frames{display:grid;gap:32px}
 html.paused .fn-film .fn-film-index{display:none}
 @media(prefers-reduced-motion:reduce){.fn-film-frame,.fn-film-art,.fn-film-copy,.fn-film-plate{transform:none!important;clip-path:none!important;opacity:1!important}.fn-film-link span{transition:none}}
+
+/* Keep the text in a single readable composition while the art changes planes.
+   Never stack two competing headlines at the midpoint of a scroll transition. */
+@media(min-width:901px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .fn-film[data-film-ready] .fn-film-frame:not([data-film-active]) .fn-film-copy{visibility:hidden}
+ html:not(.paused) .fn-film[data-film-ready] .fn-film-frame[data-film-active] .fn-film-copy{visibility:visible}
+ html:not(.paused) .fn-film[data-film-ready] .fn-film-frame[data-film-active]{opacity:1}
+ html:not(.paused) .fn-film[data-film-ready] .fn-film-frame[data-film-active] .fn-film-art{opacity:var(--film-alpha,1)}
+ html:not(.paused) .fn-film[data-film-ready] .fn-film-copy{clip-path:inset(0 0 calc(var(--film-distance,0)*4%) 0)}
+}

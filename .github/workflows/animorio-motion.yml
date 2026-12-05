@@ -1,0 +1,22 @@
+name: Animorio portfolio QA
+on:
+  push:
+    branches: [feat/animorio-motion-system]
+  pull_request:
+    branches: [main]
+jobs:
+  build-and-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/animorio-motion.mjs
+      - run: bash build.sh
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --directory site > /tmp/field-notes-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/animorio-browser.mjs

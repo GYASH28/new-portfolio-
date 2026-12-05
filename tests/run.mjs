@@ -20,27 +20,18 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
    assert.equal(errors.length,0,errors.join('; '));
    if(path==='/projects/'){
-    const map=page.locator('.atlas-hub');
-    const chapters=map.locator('.atlas-chapter');
+    const map=page.locator('.source-showcase');
     const keys=['web','education','engineering','ai'];
-    assert.equal(await chapters.count(),keys.length,'four dioramas required');
-    for(const [i,key] of keys.entries()){
-     const chapter=chapters.nth(i);
-     const art=chapter.locator('.atlas-diorama');
-     const poster=art.locator('.atlas-poster');
-     const entrance=chapter.locator('a.atlas-enter[href^="/world/"]');
-     assert.equal(await entrance.getAttribute('href'),'/world/'+key+'/');
-     await chapter.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
-     await page.waitForFunction(key=>document.querySelector('.atlas-index a[aria-current="location"]')?.dataset.anchor==='atlas-'+key,key);
-     await poster.evaluate(img=>img.decode());
-     assert.equal(await poster.evaluate(img=>img.naturalWidth),1240,'incorrect poster size');
-     const bounds=await chapter.boundingBox();
+    assert.equal(await map.locator('.source-worlds a[href^="/world/"]').count(),keys.length,'four world routes required');
+    for(const key of keys){
+     const entrance=map.locator('.source-worlds a[href="/world/'+key+'/"]');
+     assert.equal(await entrance.count(),1);
      const target=await entrance.boundingBox();
-     assert(bounds.width>=width-1&&bounds.height>=.8*page.viewportSize().height,'chapter does not fill viewport');
      assert(target.x>=0&&target.x+target.width<=width+1&&target.height>=44,'entrance clipped or undersized');
-     await art.locator('.atlas-subject').waitFor();
-     assert.equal(await art.locator('.atlas-plane').count(),2,'foreground and set layers must decode');
     }
+    assert.equal(await map.locator('.source-proof-row').count(),3);
+    assert.equal(await map.locator('.source-wall-item').count(),13);
+    assert.ok(await map.locator('.source-parallax-stage').isVisible());
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
    }
    if(path==='/'&&width>=1280&&await page.locator('.exhibit-pin').count()){

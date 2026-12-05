@@ -254,7 +254,7 @@ html.paused .sp-travel{height:auto}html.paused .sp-stage{position:relative;heigh
 .exhibit-controls{display:none}
 .exhibit-object:focus-visible,.exhibit-link:focus-visible,.exhibit-all:focus-visible,.exhibit-controls button:focus-visible{outline:2px solid #eeb44c;outline-offset:5px}
 @media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
-html:not(.paused) .exhibit-pin{height:calc(100svh + 245vh)}
+html:not(.paused) .exhibit-pin{height:calc(100svh + 300svh)}
 html:not(.paused) #selected.exhibit-show{position:sticky;top:0;height:100svh;min-height:0;overflow:hidden}
 html:not(.paused) #selected .exhibit-header{position:absolute;inset:0 0 auto;padding:clamp(78px,10vh,112px) var(--edge) 14px;pointer-events:none}
 html:not(.paused) #selected .exhibit-header a{pointer-events:auto}
@@ -302,3 +302,9 @@ html[data-theme=paper] .exhibit-all{border-color:#26382e55}
 html[data-theme=paper] .exhibit-stops button span{background:#26382e55}
 html[data-theme=paper] .exhibit-stops button[aria-pressed=true] span{background:#98501e}
 @media(prefers-reduced-motion:reduce){.exhibit-pin{height:auto}.exhibit-object,.exhibit-link span,.exhibit-corner{transition:none}.exhibit-object{transform:none}}
+
+@media(min-width:1051px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin #selected .exhibit-header{transform:translate3d(0,calc((1 - var(--arrival,1))*6vh),0);opacity:calc(.4 + .6*var(--arrival,1))}
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin #selected .exhibit-rail{transform:translate3d(0,calc((1 - var(--arrival,1))*3vh),0)}
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin #selected .exhibit-track{transition:none}
+}

@@ -19,7 +19,7 @@
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   // A fine spatial field of living pinpoints and a sparse drifting dust layer.
-  const spacing=Math.max(w<600?19:34,Math.sqrt(w*h/820));
+  const spacing=Math.max(w<600?22:37,Math.sqrt(w*h/640));
   const cols=Math.ceil(w/spacing),rows=Math.ceil(h/spacing);points=[];
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
    const n=j*cols+i+13,r=hash(n*5),q=hash(n*7);
@@ -32,7 +32,7 @@
  function paint(t,dt,pointer,rect,off,theme,visible,scrolling=false){
   if(!ctx||!w||!h||!visible)return;
   if(off&&wasOff&&lastPaint>=0)return;
-  if(!off&&lastPaint>=0&&t-lastPaint<(scrolling?66:32))return;
+  if(!off&&lastPaint>=0&&t-lastPaint<(scrolling?33:24))return;
   if(!off)clock+=Math.min(100,Math.max(0,lastPaint<0?dt:t-lastPaint))/1000;
   const mouse=!off&&pointer?.active&&rect&&pointer.x>=rect.left&&pointer.x<=rect.right&&pointer.y>=rect.top&&pointer.y<=rect.bottom;
   if(mouse){const tx=pointer.x-rect.left,ty=pointer.y-rect.top;if(!active){px=tx;py=ty}const q=1-Math.exp(-Math.max(1,dt)/100);px+=(tx-px)*q;py+=(ty-py)*q;active=true}else active=false;

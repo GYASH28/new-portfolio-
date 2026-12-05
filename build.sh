@@ -5,6 +5,7 @@ node --check app.js
 node --check data.js
 node --check src/worlds.js
 node --check src/hero-scroll.js
+node --check src/portrait-texture.js
 node --check src/scroll-seams.js
 node --check src/animorio-motion.js
 node --check src/route-studies.js

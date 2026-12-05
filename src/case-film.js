@@ -38,7 +38,7 @@ function update(y,h,off){
  if(!dossier)return;
  if(hero&&stage){
   const p=off?1:clamp((y-heroTop)/travel),q=Math.round(p*1000)/1000;
-  if(q!==last){last=q;const s=opening(q,group);for(const [k,v] of Object.entries({p:q,pitch:s.pitch+'deg',yaw:s.yaw+'deg',scale:s.scale,focus:s.focus+'px',title:s.title,exit:s.exit,expand:s.expand,copy:s.copy,gate:s.gate}))stage.style.setProperty('--case-'+k,String(v))}
+  if(q!==last){last=q;const s=opening(q,group);for(const [k,v] of Object.entries({p:q,pitch:s.pitch+'deg',yaw:s.yaw+'deg',scale:s.scale,focus:s.focus+'px',title:s.title,exit:s.exit,expand:s.expand,copy:s.copy,gate:s.gate}))stage.style.setProperty('--case-'+k,String(v));stage.querySelector('.dossier-type')?.toggleAttribute('data-copy-hidden',!off&&s.copy>.99)}
  }
  for(const t of chapters){const b=beat(y,h,t.top,t.h),p=off?1:Math.round(b.p*1000)/1000,r=off?1:Math.round(b.read*1000)/1000;
   if(p!==t.last){t.last=p;t.el.style.setProperty('--case-reveal',String(p))}

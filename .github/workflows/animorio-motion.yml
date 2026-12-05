@@ -30,11 +30,11 @@ jobs:
           from PIL import Image, ImageDraw
           from pathlib import Path
           import base64
-          root=Path('docs/verification-artifacts/no-ink-v4')
+          root=Path('docs/verification-artifacts/evidence-v5')
           for width in ('1440','390'):
               files=list(root.glob(width+'-*.jpg'))
               if not files: continue
-              order=['about-entry','about-scroll','about-bottom','about-return','intro-construction','intro-type','intro-shutter','hero','projects','companion']
+              order=['process','tools','lab','hero','projects','companion','intro-construction','intro-type','intro-shutter']
               size=(320,200) if width=='1440' else (146,300)
               sheet=Image.new('RGB',(size[0]*3,(size[1]+24)*((len(order)+2)//3)), '#ffffff')
               draw=ImageDraw.Draw(sheet)
@@ -51,6 +51,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: no-ink-v4-visual-review
-          path: docs/verification-artifacts/no-ink-v4/
+          name: evidence-v5-visual-review
+          path: docs/verification-artifacts/evidence-v5/
           if-no-files-found: warn

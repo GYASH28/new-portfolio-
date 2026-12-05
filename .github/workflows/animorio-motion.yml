@@ -21,6 +21,7 @@ jobs:
           python3 -m http.server 4173 --directory site > /tmp/field-notes-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node tests/type-motion-browser.mjs
+          node tests/project-film.mjs
           node tests/intro-first-paint.mjs
           node tests/animorio-browser.mjs
           node tests/animorio-visual.mjs

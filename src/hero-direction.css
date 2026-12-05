@@ -486,3 +486,100 @@ html[data-route=home][data-gallery-travel] #selected :is(.fn-type-word,[data-typ
 html[data-route=home][data-gallery-travel] #selected .exhibit-light{will-change:auto}
 html[data-route=home][data-gallery-travel] #selected .exhibit-object{box-shadow:0 7px 0 var(--fn-frame-dark),0 18px 32px #0004}
 html[data-route=home][data-gallery-travel] .hero .cover-depth-field i{animation-play-state:paused}
+
+
+/* Portrait-first cover: one confident cutout, one signal-color print plane,
+   one real interactive index. Remove ornamental geometry competing for attention. */
+html[data-route=home] .hero[data-cover-revision=portrait-first]{
+ --cover-ink:#172b2a;--cover-paper:#f4ecdc;--cover-gold:#e9bb46;
+ background:#f4ecdc;
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-depth-field{
+ inset:0 0 0 43%;background:#203b37;clip-path:none;
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-depth-field b{opacity:.13}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-paper{
+ inset:0 51% 0 0;clip-path:none;background:#f4ecdc;
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] :is(.cover-paper-fold,.cover-spatial-lines,.cover-light-volume,.cover-front-light,.cover-orbit){display:none}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-body{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-copy{z-index:7;max-width:100%}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-copy h1{
+ font-size:clamp(40px,min(6.5vw,10.6vh),128px);line-height:.94;margin-bottom:clamp(15px,2vh,26px);
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-kicker{margin-bottom:clamp(13px,2vh,24px)}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-subline{max-width:38ch;font-size:clamp(14px,1.2vw,18px)}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .living{color:#172b2a}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .living::before{background:#e9bb46;inset:24% -.04em 3%}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-scene{inset:-11% -10% -11% -9%}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-sun{
+ width:min(84%,80svh);aspect-ratio:1;left:55%;top:48%;
+ transform:translate3d(calc(-50% - var(--mx,0)*9px),calc(-50% - var(--my,0)*6px),0) rotate(-5deg);
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-sun::before{display:none}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .fn-sun-face{background:#d9ac45;clip-path:polygon(0 0,100% 3%,97% 100%,1% 96%)}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .fn-sun-atmosphere{
+ background:radial-gradient(circle,#172b2a24 .65px,transparent 1px);background-size:6px 6px;
+ opacity:.45;
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .portrait-frame,
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-portrait-shadow{
+ inset:0 -3% -2% -3%;transform-origin:center bottom;
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .portrait-frame{
+ transform:translate3d(calc(var(--mx,0)*10px),calc(var(--my,0)*7px),0) scale(1.045);
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-portrait-shadow{
+ opacity:.24;transform:translate3d(10px,7px,0) scale(1.045);
+}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .fn-hero-particles{opacity:.13}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .network{opacity:.05}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .immersive-cue{color:#172b2a}
+.hero-topic{max-width:420px;margin-top:clamp(14px,2vh,24px);color:var(--cover-ink)}
+.hero-topic-choices{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px}
+.hero-topic-choices button{
+ font:650 13px/1.3 var(--body,sans-serif);color:inherit;background:transparent;
+ border:0;padding:9px 0;min-height:40px;cursor:pointer;position:relative;opacity:.58;
+}
+.hero-topic-choices button[aria-pressed=true]{opacity:1}
+.hero-topic-choices button[aria-pressed=true]::after{
+ content:"";position:absolute;bottom:4px;left:0;right:0;height:3px;background:#ca9a30;
+}
+.hero-topic-choices button:hover{opacity:1}
+.hero-topic-choices button:focus-visible,.hero-topic-record a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.hero-topic-record{padding-top:7px;min-height:96px}
+.hero-topic-record strong{font:700 clamp(16px,1.45vw,22px)/1.25 var(--body,sans-serif)}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-topic-record p{
+ font-size:13px;line-height:1.45;margin:3px 0 4px;max-width:44ch;
+}
+.hero-topic-record a{display:inline-flex;align-items:center;gap:7px;color:inherit;font-size:12px;font-weight:650;text-decoration:none;padding:4px 0}
+.hero-topic-record a:hover{text-decoration:underline;text-underline-offset:4px}
+html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-actions{margin-top:clamp(10px,1.4vh,18px)}
+html[data-route=home][data-theme=paper] .hero[data-cover-revision=portrait-first] .cover-depth-field{background:#d9ac45}
+html[data-route=home][data-theme=paper] .hero[data-cover-revision=portrait-first] .fn-sun-face{background:#203b37}
+html[data-route=home][data-theme=paper] .hero[data-cover-revision=portrait-first] .cover-paper{background:#f4ecdc}
+@media(min-width:901px) and (min-height:600px){
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin:not(.hero-fallback)>.hero[data-cover-revision=portrait-first]{
+ padding-top:max(calc(var(--nav) + 15px),8vh);padding-bottom:5.5vh;
+ }
+}
+@media(min-width:901px) and (max-height:760px){
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-copy h1{font-size:clamp(40px,min(5.8vw,9vh),100px)}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-subline{display:none}
+}
+@media(max-width:900px){
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-body{grid-template-columns:1fr;gap:22px}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .hero-copy h1{font-size:clamp(39px,11.5vw,78px)}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-paper{inset:0 0 auto;height:calc(100% - clamp(330px,75vw,540px));clip-path:none}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-depth-field{inset:40% 0 0}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .portrait-stage{height:clamp(330px,82vw,560px)}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-scene{inset:0 -5% -6%}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-sun{width:70%}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .portrait-frame,html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-portrait-shadow{inset:0;transform:none}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .immersive-cue{color:#f4ecdc}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-route=home] .hero[data-cover-revision=portrait-first] :is(.portrait-frame,.cover-portrait-shadow){transform:none}
+ html[data-route=home] .hero[data-cover-revision=portrait-first] .cover-sun{transform:translate(-50%,-50%) rotate(-5deg)}
+}
+html:is(.paused,.hero-lite) .hero[data-cover-revision=portrait-first] :is(.portrait-frame,.cover-portrait-shadow){transform:none}

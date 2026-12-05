@@ -17,19 +17,20 @@ function opening(p,group){
 function beat(y,h,top,height){const p=phase((y+h-top)/Math.max(1,h),.08,.67);const read=clamp((y+h*.46-top)/Math.max(1,height));return {p,read}}
 g.FieldCaseModel=Object.freeze({opening,beat});
 if(!g.document)return;
-let dossier=null,hero=null,stage=null,chapters=[],photos=[],heroTop=0,travel=1,group='web',last=-1;
+let dossier=null,hero=null,stage=null,chapters=[],photos=[],beats=[],heroTop=0,travel=1,group='web',last=-1;
 function mount(main){
  clean();dossier=main.querySelector('.case-dossier');if(!dossier)return;
  group=dossier.dataset.caseGroup;
  hero=dossier.querySelector('.case-film-opening');stage=hero?.querySelector('.dossier-opening');
  chapters=[...dossier.querySelectorAll('.dossier-chapter')].map(el=>({el,top:0,h:1,last:-1,read:-1}));
+ beats=[...dossier.querySelectorAll('.chapter-content > p,.chapter-content > ul,.chapter-content > .fn-diagram,.chapter-content > .fn-decision,.decision-register .point,.flow-stop')].map(el=>({el,top:0,h:1,last:-1}));
  photos=[...dossier.querySelectorAll('.chapter-exhibit,.dossier-gallery .dossier-photo,.dossier-facts,.dossier-next,.world-case-related')].map(el=>({el,top:0,h:1,last:-1}));
  dossier.setAttribute('data-case-film-ready','');
 }
 function measure(){
  if(!dossier)return;
  if(hero&&stage){const r=hero.getBoundingClientRect();heroTop=r.top+g.scrollY;travel=Math.max(1,hero.offsetHeight-stage.offsetHeight);last=-1}
- for(const t of [...chapters,...photos]){const r=t.el.getBoundingClientRect();t.top=r.top+g.scrollY;t.h=r.height;t.last=-1;t.read=-1}
+ for(const t of [...chapters,...photos,...beats]){const r=t.el.getBoundingClientRect();t.top=r.top+g.scrollY;t.h=r.height;t.last=-1;t.read=-1}
 }
 function update(y,h,off){
  if(!dossier)return;
@@ -42,7 +43,8 @@ function update(y,h,off){
   if(r!==t.read){t.read=r;t.el.style.setProperty('--case-read',String(r))}
  }
  for(const t of photos){const b=beat(y,h,t.top,t.h),p=off?1:Math.round(b.p*1000)/1000;if(p!==t.last){t.last=p;t.el.style.setProperty('--case-reveal',String(p))}}
+ for(const t of beats){const p=off?1:Math.round(phase((y+h-t.top)/Math.max(1,h),.04,.44)*1000)/1000;if(p!==t.last){t.last=p;t.el.style.setProperty('--case-beat',String(p))}}
 }
-function clean(){dossier?.removeAttribute('data-case-film-ready');dossier=hero=stage=null;chapters=[];photos=[];last=-1}
+function clean(){dossier?.removeAttribute('data-case-film-ready');dossier=hero=stage=null;chapters=[];photos=[];beats=[];last=-1}
 g.FieldCaseFilm=Object.freeze({mount,measure,update,clean});
 })(globalThis);

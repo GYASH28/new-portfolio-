@@ -15,25 +15,25 @@
   if(!ctx||!rect||!rect.width||!rect.height)return;
   const W=Math.round(rect.width),H=Math.round(rect.height);
   if(W===w&&H===h)return;
-  w=W;h=H;const dpr=Math.min(g.devicePixelRatio||1,1.5);
+  w=W;h=H;const dpr=Math.min(g.devicePixelRatio||1,1.25);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   // A fine spatial field of living pinpoints and a sparse drifting dust layer.
-  const spacing=Math.max(w<600?9:13,Math.sqrt(w*h/5300));
+  const spacing=Math.max(w<600?13:22,Math.sqrt(w*h/1700));
   const cols=Math.ceil(w/spacing),rows=Math.ceil(h/spacing);points=[];
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
    const n=j*cols+i+13,r=hash(n*5),q=hash(n*7);
    points.push({x:(i+.1+hash(n*11)*.8)*spacing,y:(j+.1+hash(n*17)*.8)*spacing,r:.75+r*.90,a:.30+q*.38,s:1.1+hash(n*23)*1.7,phase:hash(n*31)*TAU,dx:9+hash(n*41)*15,dy:-5-hash(n*47)*11,light:hash(n*53)>.38,dust:false});
   }
-  const dust=Math.min(650,Math.max(140,Math.round(w*h/2100)));
+  const dust=Math.min(200,Math.max(70,Math.round(w*h/6500)));
   for(let i=0;i<dust;i++){const n=i+91013;points.push({x:hash(n*7)*w,y:hash(n*13)*h,r:1.25+hash(n*23)*1.35,a:.40+hash(n*29)*.40,s:.9+hash(n*31)*1.2,phase:hash(n*37)*TAU,dx:12+hash(n*41)*28,dy:-14-hash(n*47)*30,light:hash(n*53)>.2,dust:true})}
   canvas.dataset.particleCount=String(points.length);lastPaint=-1;
  }
- function paint(t,dt,pointer,rect,off,theme,visible){
+ function paint(t,dt,pointer,rect,off,theme,visible,scrolling=false){
   if(!ctx||!w||!h||!visible)return;
   if(off&&wasOff&&lastPaint>=0)return;
-  if(!off&&lastPaint>=0&&t-lastPaint<15)return;
-  if(!off)clock+=Math.min(40,Math.max(0,dt))/1000;
+  if(!off&&lastPaint>=0&&t-lastPaint<(scrolling?66:32))return;
+  if(!off)clock+=Math.min(100,Math.max(0,lastPaint<0?dt:t-lastPaint))/1000;
   const mouse=!off&&pointer?.active&&rect&&pointer.x>=rect.left&&pointer.x<=rect.right&&pointer.y>=rect.top&&pointer.y<=rect.bottom;
   if(mouse){const tx=pointer.x-rect.left,ty=pointer.y-rect.top;if(!active){px=tx;py=ty}const q=1-Math.exp(-Math.max(1,dt)/100);px+=(tx-px)*q;py+=(ty-py)*q;active=true}else active=false;
   wasOff=off;lastPaint=t;ctx.clearRect(0,0,w,h);

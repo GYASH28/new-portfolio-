@@ -143,11 +143,11 @@ function mountAtlas() {
       const pinned=!off&&getComputedStyle(frame).position==='sticky';
       const travel=Math.max(1,section.offsetHeight-frame.offsetHeight);
       const p=pinned?clamp((line-rect.top)/travel,0,1):0;
-      const center=frameRect.top+frameRect.height/2;
+      const center=pinned?frameRect.top+frameRect.height/2:rect.top+rect.height/2;
       const gap=pinned?Math.max(rect.top-line,line-rect.bottom,0)+Math.abs(frameRect.top-line)*.01:Math.abs(center-height*.54);
       const projects=filmProjects[i];
       const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
-      const approach=ease(p/.19), station=clamp((p-.19)/.74,0,1)*Math.max(0,projects.length-1);
+      const approach=ease(p/.19), station=FieldPacing.station(clamp((p-.19)/.74,0,1),projects.length,.025,.025)*Math.max(0,projects.length-1);
       const entry=pinned?ease(1-Math.max(0,rect.top-line)/(height*.62)):1;
       const titleP=off?1:entry;
       const selected=Math.round(station);

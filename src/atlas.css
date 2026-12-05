@@ -471,3 +471,148 @@ html.paused .exhibit-world .sp-exit-links .sp-district { transform: none; transi
   html:not(.paused) .atlas-film-project h3{font-size:clamp(24px,5.7vw,42px)}
  }
 }
+
+
+/* Four authored film grammars. Shared station data, different spatial direction.
+   Optical layers are purely decorative, never additional interface content. */
+.atlas-optics{display:none}
+@media(min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .atlas-frame{perspective:1300px;--atlas-aperture:0;--atlas-exit:0}
+ html:not(.paused) .atlas-optics{display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+ .atlas-optics i{display:block;position:absolute;pointer-events:none}
+ html:not(.paused) .atlas-chapter .atlas-frame .atlas-copy h2{font-size:clamp(54px,8.4vw,154px);line-height:.94}
+ html:not(.paused) .atlas-chapter .atlas-frame .atlas-film-project h3{font-size:clamp(30px,4.7vw,77px);line-height:1.02;letter-spacing:-.04em}
+ html:not(.paused) .atlas-frame .atlas-film-project .atlas-film-capture{aspect-ratio:16/10}
+ /* 01 — product gallery. Wide proofs travel along a horizontal cinematic
+    track, while the room recedes into the left edge like a physical set. */
+ html:not(.paused) [data-film-direction=web]{
+  background:radial-gradient(ellipse at 63% 38%,#fdf8ed,#e6d6bb 85%)!important;
+ }
+ html:not(.paused) [data-film-direction=web] .atlas-copy{
+  top:44%;left:var(--edge);width:42vw;
+  transform:translate3d(0,calc(-50% - var(--atlas-approach)*25vh),0) scale(calc(1 - var(--atlas-approach)*.44));
+ }
+ html:not(.paused) [data-film-direction=web] .atlas-stage{
+  left:69%;top:54%;width:min(74vw,1180px,calc((100svh - var(--nav) - var(--rail-height))*1.5));
+  transform:translate3d(calc(-50% - var(--atlas-approach)*43vw),calc(-50% + var(--atlas-approach)*21vh),0) scale(calc(1 - var(--atlas-approach)*.58));
+  opacity:calc(1 - var(--atlas-approach)*.32);
+ }
+ html:not(.paused) [data-film-direction=web] .atlas-film-project{
+  left:64%;top:54%;width:min(62vw,1040px,calc((100svh - var(--nav) - var(--rail-height) - 130px)*1.6));
+  transform:translate3d(calc(-50% - var(--film-distance)*54vw),-50%,0) rotateY(var(--film-turn,0deg)) scale(calc(.89 + var(--film-focus)*.11));
+ }
+ html:not(.paused) [data-film-direction=web] .atlas-film-capture{
+  clip-path:inset(0 calc((1 - var(--film-open,1))*16%) 0);
+ }
+ html:not(.paused) [data-film-direction=web] .atlas-optics i:first-child{
+  left:0;right:0;top:74%;height:1px;background:#97785d33;
+  transform:scaleX(var(--atlas-aperture));transform-origin:left;
+ }
+ /* 02 — learning folio. Overhead paper composition, vertical turnover,
+    asymmetric title placement and a physical page aperture. */
+ html:not(.paused) [data-film-direction=education]{
+  background:radial-gradient(ellipse at 35% 35%,#f0f2df,#cbd9c4 83%)!important;
+ }
+ html:not(.paused) [data-film-direction=education] .atlas-copy{
+  left:auto;right:var(--edge);top:24%;width:42vw;text-align:right;
+  transform:translate3d(0,calc(-50% - var(--atlas-approach)*4vh),0) scale(calc(1 - var(--atlas-approach)*.35));transform-origin:right top;
+ }
+ html:not(.paused) [data-film-direction=education] .atlas-copy h2{margin-left:auto}
+ html:not(.paused) [data-film-direction=education] .atlas-actions{justify-content:flex-end}
+ html:not(.paused) [data-film-direction=education] .atlas-stage{
+  left:35%;top:52%;width:min(65vw,1000px,calc((100svh - var(--nav) - var(--rail-height))*1.36));
+  transform:translate3d(calc(-50% + var(--atlas-approach)*31vw),calc(-50% + var(--atlas-approach)*23vh),0) rotate(calc(var(--atlas-approach)*8deg)) scale(calc(1 - var(--atlas-approach)*.56));
+  opacity:calc(1 - var(--atlas-approach)*.42);
+ }
+ html:not(.paused) [data-film-direction=education] .atlas-film-project{
+  left:38%;top:53%;width:min(58vw,940px,calc((100svh - var(--nav) - var(--rail-height) - 130px)*1.43));
+  transform:translate3d(calc(-50% + var(--film-distance)*6vw),calc(-50% - var(--film-distance)*51vh),0) rotateZ(var(--film-turn,0deg)) scale(calc(.86 + var(--film-focus)*.14));
+ }
+ html:not(.paused) [data-film-direction=education] .atlas-film-capture{
+  background:#f4f1e4;box-shadow:0 18px 38px #24392b20;
+  clip-path:inset(calc((1 - var(--film-open,1))*24%) 0 0);
+ }
+ html:not(.paused) [data-film-direction=education] .atlas-optics i:first-child{
+  width:48vw;height:63%;left:9%;top:16%;border:1px solid #607c5836;
+  transform:rotate(-6deg) translate3d(calc(var(--atlas-approach)*8vw),0,0);opacity:calc(.3 + var(--atlas-approach)*.4);
+ }
+ /* 03 — engineering. A centered blueprint opening splits into a horizontal
+    inspection stage with a drawing-board aperture and alternating directions. */
+ html:not(.paused) [data-film-direction=engineering]{
+  background:radial-gradient(ellipse at 50% 48%,#f7f0db,#cfc2a5 100%)!important;
+ }
+ html:not(.paused) [data-film-direction=engineering] .atlas-optics{
+  background-image:linear-gradient(#5b665516 1px,transparent 1px),linear-gradient(90deg,#5b665516 1px,transparent 1px);
+  background-size:42px 42px;mask-image:radial-gradient(ellipse,#000,transparent 78%);
+  opacity:calc(.28 + var(--atlas-approach)*.48);
+ }
+ html:not(.paused) [data-film-direction=engineering] .atlas-optics i:first-child{
+  left:9%;right:9%;top:50%;height:1px;background:#786b4c70;transform:scaleX(var(--atlas-aperture));
+ }
+ html:not(.paused) [data-film-direction=engineering] .atlas-copy{
+  left:50%;top:17%;width:min(84vw,1100px);text-align:center;
+  transform:translate3d(-50%,calc(-50% - var(--atlas-approach)*5vh),0) scale(calc(1 - var(--atlas-approach)*.46));transform-origin:center;
+ }
+ html:not(.paused) [data-film-direction=engineering] .atlas-copy h2{max-width:none;margin:auto}
+ html:not(.paused) [data-film-direction=engineering] .atlas-actions{justify-content:center}
+ html:not(.paused) [data-film-direction=engineering] .atlas-stage{
+  left:50%;top:59%;width:min(75vw,950px,calc((100svh - var(--nav) - var(--rail-height))*.99));
+  transform:translate3d(calc(-50% - var(--atlas-approach)*36vw),-50%,0) scale(calc(1 - var(--atlas-approach)*.54));opacity:calc(1 - var(--atlas-approach)*.38);
+ }
+ html:not(.paused) [data-film-direction=engineering] .atlas-film-project{
+  left:64%;top:60%;width:min(57vw,900px,calc((100svh - var(--nav) - var(--rail-height) - 150px)*1.35));
+  transform:translate3d(calc(-50% - var(--film-distance)*31vw),calc(-50% + var(--film-distance)*13vh),0) scale(calc(.84 + var(--film-focus)*.16));
+ }
+ html:not(.paused) [data-film-direction=engineering] .atlas-film-capture{
+  clip-path:inset(calc((1 - var(--film-open,1))*48%) 0);
+ }
+ /* 04 — AI. A dark optical chamber. Art advances toward the viewer, then
+    dissolves behind large proof surfaces arriving in depth. */
+ html:not(.paused) [data-film-direction=ai]{
+  background:radial-gradient(ellipse at 50% 45%,#344b47 0%,#142827 55%,#091716 100%)!important;
+ }
+ html:not(.paused) [data-film-direction=ai] .atlas-copy{
+  left:50%;top:21%;width:min(88vw,1100px);text-align:center;
+  transform:translate3d(-50%,calc(-50% - var(--atlas-approach)*7vh),0) scale(calc(1 - var(--atlas-approach)*.43));transform-origin:center;
+ }
+ html:not(.paused) [data-film-direction=ai] .atlas-copy h2{max-width:none;margin:auto}
+ html:not(.paused) [data-film-direction=ai] .atlas-actions{justify-content:center}
+ html:not(.paused) [data-film-direction=ai] .atlas-stage{
+  left:50%;top:59%;width:min(73vw,960px,calc((100svh - var(--nav) - var(--rail-height))*1.0));
+  transform:translate3d(-50%,-50%,calc(var(--atlas-approach)*70px)) scale(calc(1 + var(--atlas-approach)*.28));
+  opacity:calc(1 - var(--atlas-approach)*.85);
+ }
+ html:not(.paused) [data-film-direction=ai] .atlas-film-project{
+  left:50%;top:62%;width:min(68vw,1100px,calc((100svh - var(--nav) - var(--rail-height) - 150px)*1.48));
+  transform:translate3d(calc(-50% + var(--film-distance)*19vw),-50%,calc((1 - var(--film-focus))*-420px)) rotateY(var(--film-turn,0deg)) scale(calc(.7 + var(--film-focus)*.3));
+ }
+ html:not(.paused) [data-film-direction=ai] .atlas-film-capture{
+  clip-path:inset(0 calc((1 - var(--film-open,1))*38%) 0);
+ }
+ html:not(.paused) [data-film-direction=ai] .atlas-optics i:first-child{
+  inset:13% 22%;border:1px solid #d9b87f2e;border-radius:50%;
+  transform:scale(calc(.7 + var(--atlas-aperture)*.65));opacity:calc(.8 - var(--atlas-approach)*.4);
+ }
+ html:not(.paused) [data-film-direction=ai] .atlas-optics i:last-child{
+  inset:5% 15%;border:1px solid #d9b87f14;border-radius:50%;
+  transform:scale(calc(.8 + var(--atlas-aperture)*.42));
+ }
+ /* Each scene closes through light rather than a new interstitial screen. */
+ html:not(.paused) .atlas-frame::after{
+  content:"";position:absolute;inset:0;z-index:7;pointer-events:none;
+  background:linear-gradient(0deg,var(--exhibit-paper),transparent 75%);
+  opacity:calc(var(--atlas-exit)*.2);
+ }
+ @media(max-width:900px){
+  html:not(.paused) .atlas-chapter .atlas-frame .atlas-copy{top:clamp(24px,6vh,54px);width:calc(100% - 2*var(--edge));left:var(--edge);right:auto;transform:scale(calc(1 - var(--atlas-approach)*.26));transform-origin:left top;text-align:left}
+  html:not(.paused) .atlas-chapter .atlas-frame .atlas-copy h2{font-size:clamp(42px,10vw,78px);margin:0;max-width:18ch}
+  html:not(.paused) .atlas-chapter .atlas-frame .atlas-actions{justify-content:flex-start}
+  html:not(.paused) .atlas-chapter .atlas-frame .atlas-stage{left:50%;top:56%;width:min(90vw,calc((100svh - var(--nav) - var(--rail-height))*.96));transform:translate3d(-50%,calc(-50% - var(--atlas-approach)*17vh),0) scale(calc(1 - var(--atlas-approach)*.56))}
+  html:not(.paused) .atlas-chapter .atlas-frame .atlas-film-project{left:50%;top:67%;width:min(90vw,calc((100svh - var(--nav) - var(--rail-height))*.94))}
+  html:not(.paused) .atlas-chapter .atlas-frame .atlas-film-project h3{font-size:clamp(26px,6.5vw,43px)}
+  html:not(.paused) [data-film-direction=web] .atlas-film-project{transform:translate3d(calc(-50% - var(--film-distance)*58vw),-50%,0) scale(calc(.9 + var(--film-focus)*.1))}
+  html:not(.paused) [data-film-direction=education] .atlas-film-project{transform:translate3d(-50%,calc(-50% - var(--film-distance)*35vh),0) rotateZ(var(--film-turn,0deg)) scale(calc(.89 + var(--film-focus)*.11))}
+  html:not(.paused) [data-film-direction=engineering] .atlas-film-project{transform:translate3d(calc(-50% - var(--film-distance)*34vw),calc(-50% + var(--film-distance)*8vh),0) scale(calc(.89 + var(--film-focus)*.11))}
+  html:not(.paused) [data-film-direction=ai] .atlas-film-project{transform:translate3d(-50%,-50%,calc((1 - var(--film-focus))*-220px)) rotateY(var(--film-turn,0deg)) scale(calc(.85 + var(--film-focus)*.15))}
+ }
+}

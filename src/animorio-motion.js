@@ -115,6 +115,9 @@ function updateFilm(item,y,h,disabled){
   for(const el of item.prints){el.removeAttribute('aria-hidden');el.style.removeProperty('transform');el.style.removeProperty('opacity');el._filmTransform=null}
   return;
  }
+ const entry=phase((y+h*.65-item.top)/Math.max(1,h*.65),0,1);
+ prop(item.stage,'entry-focus',f((1-entry)*5)+'px');
+ prop(item.stage,'entry-split',f((1-entry)*22)+'px');
  const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(p===item.last)return;item.last=p;
  const s=storyState(FieldPacing.story(p),item.w<=760),stage=item.stage,w=item.w,H=item.h;
  item.el.dataset.storyProgress=p.toFixed(4);

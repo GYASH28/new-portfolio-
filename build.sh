@@ -36,6 +36,19 @@ const file = 'site/styles.css';
 const css = fs.readFileSync(file, 'utf8').replace(/(@font-face\{[^}]*font-family:News;[^}]*font-display:)swap/, '$1optional');
 fs.writeFileSync(file, css);
 JS
+# Activate photographic collage only when the complete asset set is present.
+node - <<'JS'
+const fs = require('node:fs');
+const assets = ['cwit.webp','hero-paper-seam.webp','hero-paper-foreground.webp'];
+if (assets.every(name => fs.existsSync('site/assets/img/' + name)) && fs.existsSync('site/src/hero-photo.css')) {
+  const path = 'site/index.html';
+  const html = fs.readFileSync(path, 'utf8');
+  fs.writeFileSync(path, html.replace('</head>', '<link rel="stylesheet" href="/src/hero-photo.css?v=1"></head>'));
+  console.log('Hero artwork: photographic CWIT and torn-paper assets enabled');
+} else {
+  console.log('Hero artwork: existing safe fallback (photographic assets not installed)');
+}
+JS
 node scripts/social-cards.cjs
 node build-routes.cjs
 echo "Live Notebook static site built"

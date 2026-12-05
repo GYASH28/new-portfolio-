@@ -18,7 +18,7 @@ try{
   }
   await page.goto('http://127.0.0.1:4173/');await page.locator('.fn-intro').waitFor({state:'detached',timeout:9000});await page.locator('#motion').click();assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('paused')),true);await page.locator('#motion').click();assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('paused')),false);
   if(width===1440){
-   await page.mouse.move(230,220);await page.locator('.fn-field-cursor[data-visible]').waitFor();assert.equal(await page.locator('.fn-field-cursor').count(),1);
+   await page.mouse.move(230,220);await page.locator('.fn-field-cursor[data-visible] .fn-cursor-ring').waitFor();assert.equal(await page.locator('.fn-field-cursor').count(),1);
    await page.locator('.hero .cover-cta').hover();await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='action');
    await page.locator('#motion').click();assert.equal(await page.locator('.fn-field-cursor[data-visible]').count(),0);await page.locator('#motion').click();
    await page.locator('.exhibit-pin').evaluate(e=>scrollTo({top:e.getBoundingClientRect().top+scrollY+(e.offsetHeight-innerHeight)*.35,behavior:'instant'}));await page.waitForTimeout(150);

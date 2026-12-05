@@ -12,10 +12,12 @@ function opening(p,group){
  p=clamp(p);const settle=phase(p,0,.65);
  const pitch={web:13,education:8,engineering:18,ai:10}[group]??13;
  const yaw={web:0,education:-3,engineering:4,ai:-5}[group]??0;
- return {pitch:pitch*(1-settle),yaw:yaw*(1-settle),scale:.93+.07*settle,title:phase(p,.28,1),focus:2.5*(1-settle),exit:phase(p,.88,1)};
+ const expand=phase(p,.20,.77),exit=phase(p,.88,1);
+ return {pitch:pitch*(1-settle),yaw:yaw*(1-settle),scale:.93+.07*settle,title:phase(p,.28,1),focus:2.5*(1-settle),exit,expand,copy:phase(p,.12,.48),gate:phase(p,.78,1)};
 }
+function mediaScore(y,h,top,height){const p=clamp((y+h*.82-top)/Math.max(1,h*.64));return phase(p,.03,.95)}
 function beat(y,h,top,height){const p=phase((y+h-top)/Math.max(1,h),.08,.67);const read=clamp((y+h*.46-top)/Math.max(1,height));return {p,read}}
-g.FieldCaseModel=Object.freeze({opening,beat});
+g.FieldCaseModel=Object.freeze({opening,beat,mediaScore});
 if(!g.document)return;
 let dossier=null,hero=null,stage=null,chapters=[],photos=[],beats=[],heroTop=0,travel=1,group='web',last=-1;
 function mount(main){
@@ -36,13 +38,13 @@ function update(y,h,off){
  if(!dossier)return;
  if(hero&&stage){
   const p=off?1:clamp((y-heroTop)/travel),q=Math.round(p*1000)/1000;
-  if(q!==last){last=q;const s=opening(q,group);for(const [k,v] of Object.entries({p:q,pitch:s.pitch+'deg',yaw:s.yaw+'deg',scale:s.scale,focus:s.focus+'px',title:s.title,exit:s.exit}))stage.style.setProperty('--case-'+k,String(v))}
+  if(q!==last){last=q;const s=opening(q,group);for(const [k,v] of Object.entries({p:q,pitch:s.pitch+'deg',yaw:s.yaw+'deg',scale:s.scale,focus:s.focus+'px',title:s.title,exit:s.exit,expand:s.expand,copy:s.copy,gate:s.gate}))stage.style.setProperty('--case-'+k,String(v))}
  }
  for(const t of chapters){const b=beat(y,h,t.top,t.h),p=off?1:Math.round(b.p*1000)/1000,r=off?1:Math.round(b.read*1000)/1000;
   if(p!==t.last){t.last=p;t.el.style.setProperty('--case-reveal',String(p))}
   if(r!==t.read){t.read=r;t.el.style.setProperty('--case-read',String(r))}
  }
- for(const t of photos){const b=beat(y,h,t.top,t.h),p=off?1:Math.round(b.p*1000)/1000;if(p!==t.last){t.last=p;t.el.style.setProperty('--case-reveal',String(p))}}
+ for(const t of photos){const p=off?1:Math.round(mediaScore(y,h,t.top,t.h)*1000)/1000;if(p!==t.last){t.last=p;t.el.style.setProperty('--case-reveal',String(p))}}
  for(const t of beats){const p=off?1:Math.round(phase((y+h-t.top)/Math.max(1,h),.04,.44)*1000)/1000;if(p!==t.last){t.last=p;t.el.style.setProperty('--case-beat',String(p))}}
 }
 function clean(){dossier?.removeAttribute('data-case-film-ready');dossier=hero=stage=null;chapters=[];photos=[];beats=[];last=-1}

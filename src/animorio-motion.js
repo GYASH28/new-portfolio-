@@ -114,7 +114,7 @@ function updateFilm(item,y,h,disabled){
   for(const el of item.prints)el.removeAttribute('aria-hidden');
   return;
  }
- const p=clamp((y-item.top)/item.travel);if(Math.abs(p-item.last)<.00025&&p!==0&&p!==1||p===item.last)return;item.last=p;
+ const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(Math.abs(p-item.last)<.00025&&p!==0&&p!==1||p===item.last)return;item.last=p;
  const s=storyState(p,item.w<=760),stage=item.stage,w=item.w,H=item.h;
  item.el.dataset.storyProgress=p.toFixed(4);
  for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);

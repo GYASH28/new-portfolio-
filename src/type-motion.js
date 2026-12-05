@@ -68,6 +68,7 @@ function mount(main){
   ['distort','.archive-heading h2','page'],
   ['stretch','.end-title','page'],
   ['lead','.exhibit-header h2','arrival'],
+  ['lead','.dossier-chapter .chapter-heading h2','case-chapter'],
   ['lead','.chapter-heading h2,.field-log h2,.section-intro h2,.contact h2,.contact h1,.world-collection-heading h2,.method h2','page'],
   ['focus','.exhibit-copy p','gallery'],
   ['focus','.fn-story-close p','story'],

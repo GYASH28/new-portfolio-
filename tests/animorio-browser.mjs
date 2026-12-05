@@ -7,12 +7,12 @@ try{
   for(const path of ['/','/projects/','/about/','/contact/','/world/web/','/project/brace/']){
    const response=await page.goto('http://127.0.0.1:4173'+path);assert(response?.ok(),path);
    await page.locator('h1').first().waitFor();
-   const surfaces=page.locator('.fn-animo-surface');assert(await surfaces.count()>0,path+' surfaces');
-   if(path==='/'){assert.equal(await page.locator('.hero .fn-animo-pigment').count(),0);assert.equal(await page.locator('.hero .cover-sun').count(),1)}
-   else {assert.equal(await surfaces.first().getAttribute('data-animo-phase'),'paper',path+' white entry')}
+   assert.equal(await page.locator('.fn-animo-pigment,.fn-journey-art,[data-animo-phase],.fn-study-droplet').count(),0);
+   if(path==='/')assert.equal(await page.locator('.hero .cover-sun').count(),1);
    await page.evaluate(()=>scrollTo(0,Math.min(420,document.documentElement.scrollHeight-innerHeight)));
    await page.waitForTimeout(180);
    await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(120);
+   assert.equal(await page.locator('.fn-animo-pigment,.fn-journey-art,[data-animo-phase]').count(),0);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow');
    assert.deepEqual(errors,[],path+' runtime errors');
   }

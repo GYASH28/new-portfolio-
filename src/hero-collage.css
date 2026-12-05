@@ -436,3 +436,104 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
   background-image:url('/assets/img/grain.webp');clip-path:var(--collage-tear);rotate:10deg;z-index:-1;
  }
 }
+
+/* Composition refinement: one continuous foreground mask, no independent
+   portrait clipping, real vector architecture, and reference-scale subject. */
+@media(min-width:901px){
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy{left:4.15%;top:20%;width:36%}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1{
+  font-size:clamp(49px,min(7.05vw,11.7vh),136px);letter-spacing:-.058em;line-height:.91;margin-bottom:3.35vh;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1 .line>span{scale:1.075 1;transform-origin:left center}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy p{font-size:clamp(13px,min(1.23vw,2.12vh),22px);white-space:normal;max-width:37ch}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-actions{margin-top:3.9vh}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-sun{
+  left:64.5%;top:60%;width:32%;max-width:59vh;transform:translate(-50%,-50%);aspect-ratio:1;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .fn-sun-face{background-color:#eeb500}
+ html[data-route=home] .hero[data-collage-art=transparent] .fn-sun-atmosphere{opacity:.86;background-size:5px 5px;mask-image:radial-gradient(ellipse at 42% 37%,transparent 32%,#000 87%)}
+ html[data-route=home] .hero[data-collage-art=transparent] :is(.portrait-frame,.cover-portrait-shadow){
+  inset:-6% 13% -4% 38%;clip-path:none;transform-origin:50% 100%;width:auto;height:auto;max-width:none;max-height:none;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .portrait-frame{transform:scale(1.16);filter:drop-shadow(1px 2px 0 #f5e8d4) drop-shadow(-1px -1px 0 #f5e8d4)}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-portrait-shadow{transform:translate(4px,7px) scale(1.16);opacity:.24}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-brain{left:38%;top:11.8%;width:17.5%;rotate:-4deg}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-brain::before{inset:12% 34% 26% -5%;rotate:9deg;opacity:.8}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-newsprint{left:32%;top:19%;width:14%;height:27%;rotate:-9deg;opacity:.91}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-ai{left:34.5%;top:26.7%;width:18.7%;z-index:6}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-learn{right:1.4%;top:15.2%;width:23.8%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant{right:2.6%;bottom:10.8%;width:22%;z-index:7}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant-paper{inset:-8% 0 2% -3%;rotate:-12deg}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-building{
+  left:20%;bottom:-4.5%;width:25%;z-index:3;transform:none;filter:none;opacity:1;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-building img{clip-path:none;image-rendering:auto}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-bottom-tear{
+  left:13%;right:0;bottom:-1%;height:39%;z-index:5;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-native-bottom{overflow:visible}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-spatial-lines{inset:1% 1% 32% 43%;opacity:.62}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-depth-field{background:radial-gradient(ellipse at 64% 44%,#153b35,#092925 78%)}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-dots-mid{left:40%;top:59%;width:11%;height:13%}
+}
+/* Desktop scroll navigation: stable layout and one moving highlight.
+   Only transform and opacity change for the bar entrance. No scroll listener,
+   new RAF loop, or animated layout dimensions. */
+@media(min-width:901px){
+ html[data-route=home] .dock.dock{
+  position:fixed;inset:0 0 auto;height:clamp(64px,11vh,104px);padding:3.25vh 4.1vw 0;
+  display:flex;align-items:flex-start;gap:0;background:transparent;border:0;box-shadow:none;color:#101714;
+  isolation:isolate;pointer-events:none;
+ }
+ html[data-route=home] .dock.dock::before{
+  content:"";position:absolute;inset:0 0 auto;height:72%;z-index:-1;pointer-events:none;
+  background:#102c29f5;border-bottom:1px solid #e9d9b72b;
+  box-shadow:0 8px 22px #071b1926;opacity:0;transform:translate3d(0,-100%,0);
+  transition:transform .62s cubic-bezier(.22,1,.36,1),opacity .42s ease;
+ }
+ html[data-route=home] .dock.dock :is(.brand,nav,.dock-tools){pointer-events:auto;transition:transform .62s cubic-bezier(.22,1,.36,1),color .4s ease,opacity .4s ease}
+ html[data-route=home] .dock.dock .brand{
+  position:relative;flex:none;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111714;box-shadow:none;border-radius:0;min-height:42px;min-width:0;
+ }
+ html[data-route=home] .dock.dock .brand svg{width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px);fill:#f2b600;padding:0;outline:0;transform:none;box-shadow:none;background:none}
+ html[data-route=home] .dock.dock .brand-name{font-size:clamp(14px,1.22vw,21px);font-weight:750;color:inherit;letter-spacing:-.045em}
+ html[data-route=home] .dock.dock .brand-name::after,html[data-route=home] .dock.dock .brand-name small{display:none}
+ html[data-route=home] .dock.dock nav{
+  position:relative;margin-left:4.8vw;width:auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;
+  gap:1.15vw;padding:0;height:44px;background:transparent;border:0;box-shadow:none;color:#111714;border-radius:0;isolation:isolate;
+ }
+ html[data-route=home] .dock.dock nav::before{
+  content:"";display:block;position:absolute;z-index:-1;left:0;top:3px;bottom:3px;height:auto;width:var(--nav-active-w,88px);
+  background:#f7b900;border:0;box-shadow:none;border-radius:0;
+  clip-path:polygon(4% 4%,100% 0,96% 91%,0 100%,2% 74%,0 58%,3% 42%,1% 22%);
+  transform:translate3d(var(--nav-active-x,0px),0,0);
+  transition:transform .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),clip-path .48s ease,border-radius .48s ease;
+ }
+ html[data-route=home] .dock.dock nav::after,html[data-route=home] .dock.dock nav :is(.nav-line,#dock-progress,.tab-glyph,.tab-code,.tab-corner){display:none}
+ html[data-route=home] .dock.dock nav .dock-tab{
+  min-width:0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 1.3vw;gap:0;
+  font:650 clamp(15px,1.22vw,21px)/1 var(--body,Arial,sans-serif);color:inherit;background:none;border:0;box-shadow:none;border-radius:0;isolation:auto;
+ }
+ html[data-route=home] .dock.dock nav .dock-tab[aria-current]::before{content:none;display:none}
+ html[data-route=home] .dock.dock nav .dock-tab[aria-current]{color:#111714}
+ html[data-route=home] .dock.dock nav .dock-tab:not([aria-current]):is(:hover,:focus-visible){color:inherit;background:none;text-decoration:underline;text-underline-offset:5px}
+ html[data-route=home] .dock.dock .dock-tools{margin-left:auto;align-self:flex-start;gap:3px;opacity:.85}
+ html[data-route=home] .dock.dock .dock-tools button{background:#102c2966;border-color:#e4d8bd40;color:#f3e8d1;box-shadow:none}
+ html[data-route=home][data-nav-compact] .dock.dock::before{opacity:1;transform:translate3d(0,0,0)}
+ html[data-route=home][data-nav-compact] .dock.dock :is(.brand,nav,.dock-tools){color:#f7ead1;transform:translate3d(0,-1.75vh,0)}
+ html[data-route=home][data-nav-compact] .dock.dock nav::before{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 75%,0 58%,0 42%,0 22%);border-radius:5px}
+ html[data-route=home][data-nav-compact] .dock.dock nav .dock-tab[aria-current]{color:#111714}
+ html[data-route=home][data-nav-compact] .dock.dock nav .dock-tab:not([aria-current]){color:#f7ead1}
+ html[data-route=home] .dock.dock nav .dock-tab:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+}
+@media(min-width:1250px){
+ html[data-route=home][data-nav-compact] .dock.dock nav{transform:translate3d(12vw,-1.75vh,0)}
+}
+@media(max-width:900px){
+ html[data-route=home] .dock nav .dock-tab[aria-current=location]{color:#142b2c}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-building{width:29%;bottom:-2%;left:4%}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-route=home] .dock.dock::before,html[data-route=home] .dock.dock :is(.brand,nav,.dock-tools),html[data-route=home] .dock.dock nav::before{transition:none!important}
+}
+html.paused[data-route=home] .dock.dock::before,html.paused[data-route=home] .dock.dock :is(.brand,nav,.dock-tools),html.paused[data-route=home] .dock.dock nav::before{transition:none!important}

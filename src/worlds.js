@@ -52,7 +52,8 @@ function exhibitArt(key, highPriority = false) {
 function exhibitChapter(key, world, index, projects) {
   const files = projects.filter(project => project.archive?.group === key);
   return `<section class="atlas-chapter" id="atlas-${key}" data-world="${key}" style="--atlas-stops:${files.length}" aria-labelledby="atlas-title-${key}">
-    <div class="atlas-frame">
+    <div class="atlas-frame" data-film-direction="${key}">
+      <div class="atlas-optics" aria-hidden="true"><i></i><i></i></div>
       <div class="atlas-copy">
         ${index === 0 ? '<h1 tabindex="-1" class="sr-only">Projects</h1>' : ''}
         <div class="atlas-label">
@@ -65,7 +66,7 @@ function exhibitChapter(key, world, index, projects) {
       </div>
       <figure class="atlas-stage">${exhibitArt(key, index === 0)}</figure>
       <div class="atlas-film-projects">
-        ${files.map((p,i)=>`<a class="atlas-film-project" data-film-project="${i}" href="${path(p)}" aria-label="View ${esc(p.name)}"><div class="atlas-film-capture">${capture(p,key)}</div><h3>${esc(p.name)} <span aria-hidden="true">↗</span></h3></a>`).join('')}
+        ${files.map((p,i)=>`<a class="atlas-film-project" data-film-project="${i}" data-film-side="${i%2===0?'left':'right'}" href="${path(p)}" aria-label="View ${esc(p.name)}"><div class="atlas-film-capture">${capture(p,key)}</div><h3>${esc(p.name)} <span aria-hidden="true">↗</span></h3></a>`).join('')}
       </div>
     </div>
   </section>`;
@@ -147,7 +148,13 @@ function mountAtlas() {
       const gap=pinned?Math.max(rect.top-line,line-rect.bottom,0)+Math.abs(frameRect.top-line)*.01:Math.abs(center-height*.54);
       const projects=filmProjects[i];
       const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
-      const approach=ease(p/.19), station=FieldPacing.station(clamp((p-.19)/.74,0,1),projects.length,.025,.025)*Math.max(0,projects.length-1);
+      const key=section.dataset.world;
+      const timing={web:[.12,.92],education:[.20,.91],engineering:[.23,.93],ai:[.16,.92]}[key]||[.19,.93];
+      const [start,end]=timing;
+      const approach=ease(p/start);
+      const station=FieldPacing.station(clamp((p-start)/(end-start),0,1),projects.length,.025,.025)*Math.max(0,projects.length-1);
+      const aperture=ease((p-.025)/Math.max(.01,start-.025));
+      const exit=ease((p-.94)/.06);
       const entry=pinned?ease(1-Math.max(0,rect.top-line)/(height*.62)):1;
       const titleP=off?1:entry;
       const selected=Math.round(station);
@@ -155,14 +162,20 @@ function mountAtlas() {
       film.setProperty('--atlas-progress',p.toFixed(4));
       film.setProperty('--atlas-title-p',titleP.toFixed(4));
       film.setProperty('--atlas-approach',approach.toFixed(4));
+      film.setProperty('--atlas-aperture',aperture.toFixed(4));
+      film.setProperty('--atlas-exit',exit.toFixed(4));
       film.setProperty('--atlas-focus',ease(1-Math.abs(station-selected)).toFixed(4));
       frame.toggleAttribute('data-atlas-pinned',pinned);
       projects.forEach((project,j)=>{
         const delta=station-j,active=j===selected;
         const distance=Math.abs(delta),alpha=pinned?approach*ease(1-distance):1;
+        const focus=ease(1-distance);
+        const signed=clamp(delta,-1,1);
         project.style.setProperty('--film-alpha',alpha.toFixed(4));
         project.style.setProperty('--film-distance',clamp(delta,-1,1).toFixed(4));
-        project.style.setProperty('--film-focus',ease(1-distance).toFixed(4));
+        project.style.setProperty('--film-focus',focus.toFixed(4));
+        project.style.setProperty('--film-open',ease((focus-.12)/.88).toFixed(4));
+        project.style.setProperty('--film-turn',(signed*(key==='education'?12:key==='ai'?32:5)).toFixed(2)+'deg');
         const hidden=pinned&&(!active||approach<.25)&&!project.contains(document.activeElement);
         project.inert=hidden;project.toggleAttribute('data-film-active',!hidden);
         project.toggleAttribute('data-film-visible',!pinned||alpha>.005||project.contains(document.activeElement));

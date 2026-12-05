@@ -16,6 +16,12 @@ try{
   const chapters=page.locator('.atlas-chapter');
   await chapters.first().waitFor();
   assert.equal(await chapters.count(),4);
+  assert.equal(await page.locator('#atlas-film-title').count(),1);
+  assert.equal(await page.locator('.atlas-opening-print').count(),5,'real project opening prints');
+  const opening=page.locator('.atlas-film-opening');
+  await opening.evaluate(el=>{const f=el.querySelector('.atlas-opening-stage');scrollTo({top:el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(f).top)||0)+(el.offsetHeight-f.offsetHeight)*.55,behavior:'instant'})});
+  await page.waitForFunction(()=>Number(document.querySelector('.atlas-opening-stage').style.getPropertyValue('--opening-spread'))>.85);
+  await page.screenshot({path:output+'/'+width+'-opening.png'});
   const hrefs=await page.locator('.atlas-film-project').evaluateAll(els=>els.map(e=>e.getAttribute('href')).sort());
   assert.deepEqual(hrefs,Array.from(records,p=>'/project/'+p.slug+'/').sort(),'all authentic projects remain reachable');
   for(const key of ['web','education','engineering','ai']){

@@ -405,3 +405,68 @@ html.paused .exhibit-world .sp-near .sp-object {
 html.paused .exhibit-world .sp-exit-links .sp-district { transform: none; transition: none; }
 
 @media(prefers-reduced-motion:no-preference){html:not(.paused) .exhibit-world .sp-travel{height:calc(100svh + var(--stops)*96svh)}}
+
+
+/* Continuous exhibition: one viewport, real artifacts, no additional chrome.
+   Normal document flow is the fallback for pause, reduced motion and short screens. */
+.atlas-frame{display:contents}
+.atlas-film-projects{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(20px,3vw,48px);margin-block:24px}
+.atlas-film-project{min-width:0;display:block;text-decoration:none;color:inherit}
+.atlas-film-capture{display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;background:color-mix(in srgb,var(--exhibit-ink) 8%,transparent)}
+.atlas-film-capture img{display:block;width:100%;height:100%;object-fit:contain}
+.atlas-film-capture .sp-specimen{width:100%;height:100%;padding:18px;display:grid;place-items:center;text-align:center;gap:4px}
+.atlas-film-capture .sp-specimen svg{width:min(28%,105px);height:auto}
+.atlas-film-project h3{margin:13px 0 0;font:800 clamp(25px,3vw,48px)/1.03 var(--display,sans-serif);letter-spacing:-.025em}
+.atlas-film-project h3 span{font:400 .6em var(--body,sans-serif);color:var(--exhibit-accent)}
+.atlas-film-project:focus-visible{outline:2px solid var(--exhibit-accent);outline-offset:6px}
+.atlas-copy h1.sr-only + .atlas-label{border:0;padding:0;margin:0}
+.atlas-copy h1.sr-only + .atlas-label h2{font-size:clamp(49px,7.3vw,122px);margin:0}
+@media(min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .atlas-chapter[data-world]{
+  display:block;padding:0;min-height:calc(100svh - var(--nav) - var(--rail-height));
+  height:calc(100svh - var(--nav) - var(--rail-height) + max(145svh, var(--atlas-stops)*78svh));
+  scroll-margin-top:calc(var(--nav) + var(--rail-height));border:0;
+  background:var(--exhibit-paper);
+ }
+ html:not(.paused) .atlas-chapter .atlas-frame{
+  position:sticky;top:calc(var(--nav) + var(--rail-height));height:calc(100svh - var(--nav) - var(--rail-height));
+  display:block;overflow:clip;isolation:isolate;
+  background:radial-gradient(ellipse at 49% 43%,var(--exhibit-light),var(--exhibit-paper) 78%);
+ }
+ html:not(.paused) .atlas-frame::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 20% 12%,#fff7e92b,transparent 55%);
+ }
+ html:not(.paused) .atlas-chapter .atlas-copy{
+  display:block;position:absolute;z-index:5;left:var(--edge);top:50%;width:min(37vw,620px);
+  transform:translate3d(0,calc(-50% - var(--atlas-approach,0)*min(24vh,220px)),0) scale(calc(1 - var(--atlas-approach,0)*.31));transform-origin:left center;
+ }
+ html:not(.paused) .atlas-chapter .atlas-copy h2{
+  max-width:11ch;font-size:clamp(54px,7.3vw,124px);line-height:.96;letter-spacing:-.036em;
+ }
+ html:not(.paused) .atlas-chapter .atlas-actions{margin-top:clamp(12px,2.5vh,28px)}
+ html:not(.paused) .atlas-chapter .atlas-stage{
+  position:absolute;left:63%;top:50%;width:min(68vw,calc((100svh - var(--nav) - var(--rail-height)) * 1.34),1080px);margin:0;
+  transform:translate3d(calc(-50% - var(--atlas-approach,0)*37vw),calc(-50% + var(--atlas-approach,0)*12vh),0) scale(calc(1 - var(--atlas-approach,0)*.42));
+  transform-origin:center;opacity:calc(1 - var(--atlas-approach,0)*.24);z-index:1;
+ }
+ html:not(.paused) .atlas-frame .atlas-film-projects{display:block;position:absolute;inset:0;margin:0;pointer-events:none;z-index:3}
+ html:not(.paused) .atlas-frame .atlas-film-project{
+  position:absolute;left:68%;top:53%;width:min(53vw,calc((100svh - var(--nav) - var(--rail-height) - 100px)*1.45),950px);
+  transform:translate3d(calc(-50% - var(--film-distance,0)*20vw),calc(-50% + var(--film-distance,0)*4vh),0) scale(calc(.88 + .12*var(--film-focus,1)));
+  opacity:var(--film-alpha,0);visibility:hidden;pointer-events:none;
+ }
+ html:not(.paused) .atlas-frame .atlas-film-project[data-film-active]{visibility:visible;pointer-events:auto}
+ html:not(.paused) .atlas-film-project .atlas-film-capture{background:transparent;box-shadow:none;border:0}
+ html:not(.paused) .atlas-film-project .atlas-film-capture img{filter:blur(calc((1 - var(--film-focus,1))*3px))}
+ html:not(.paused) .atlas-film-project h3{font-size:clamp(27px,3.4vw,57px);text-wrap:balance}
+ html:not(.paused) .atlas-film-project:focus-visible{opacity:1}
+ @media(max-width:900px){
+  html:not(.paused) .atlas-chapter .atlas-copy{top:clamp(22px,5vh,50px);width:calc(100% - 2*var(--edge));transform:scale(calc(1 - var(--atlas-approach,0)*.22));transform-origin:left top}
+  html:not(.paused) .atlas-chapter .atlas-copy h2{max-width:18ch;font-size:clamp(44px,9vw,78px)}
+  html:not(.paused) .atlas-chapter .atlas-actions{margin-top:6px}
+  html:not(.paused) .atlas-chapter .atlas-stage{left:50%;top:55%;width:min(92vw,calc((100svh - var(--nav) - var(--rail-height))*.93));transform:translate3d(-50%,calc(-50% - var(--atlas-approach,0)*20vh),0) scale(calc(1 - var(--atlas-approach,0)*.53));opacity:calc(1 - var(--atlas-approach,0)*.66)}
+  html:not(.paused) .atlas-frame .atlas-film-project{left:50%;top:67%;width:min(88vw,calc((100svh - var(--nav) - var(--rail-height))*.86));transform:translate3d(calc(-50% - var(--film-distance,0)*40vw),-50%,0) scale(calc(.9 + .1*var(--film-focus,1)))}
+  html:not(.paused) .atlas-film-project h3{font-size:clamp(24px,5.7vw,42px)}
+ }
+}

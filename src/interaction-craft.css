@@ -39,7 +39,6 @@
 html.paused .fn-field-cursor{display:none!important}
 html.paused [class*="fn-craft-"]{transition:none!important;translate:none!important;scale:1!important}
 /* One stable layer per viewport, not a viewport-sized repainted cursor trail. */
-#motion-trail{display:none!important}
 html:not(.paused) .motion-word{clip-path:none}
 
 /* Folder fan, split proof border, and spring-switch state. */

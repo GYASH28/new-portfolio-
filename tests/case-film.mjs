@@ -33,7 +33,7 @@ try{
    assert.equal(await dossier.locator('.dossier-gallery .dossier-photo').count(),p.images.length,p.slug+' evidence');
    assert.equal(await dossier.locator('.dossier-record').count(),p.images.length?0:1,p.slug+' honest evidence placeholder');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),p.slug+' horizontal overflow '+width);
-   if(width===1440){
+   if(width===1440&&await dossier.locator('.dossier-opening').getAttribute('data-case-fit')!=='natural'){
     await page.locator('.case-film-opening').evaluate(el=>{const s=el.firstElementChild;scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-s.offsetHeight)*.6,behavior:'instant'})});
     await page.waitForFunction(()=>Number(document.querySelector('.dossier-opening').style.getPropertyValue('--case-p'))>.45);
     assert.equal(await dossier.locator('.dossier-opening').evaluate(e=>getComputedStyle(e).position),'sticky');

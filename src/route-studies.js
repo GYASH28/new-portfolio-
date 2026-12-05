@@ -1,9 +1,10 @@
 /* Route-only motion studies. Never invoked by the scroll scheduler.
    Native snapshots contain the real portfolio pages; no mockup images imported. */
 (function(g){
- const effects=['origami','ribbon','reconstruct','scan','card','grid'];
+ const effects=['origami','ribbon','reconstruct','scan','card','grid','project-aperture'];
  function choose(from,to,back){
   // Symmetric pairs: browser Back reverses the direction of the same visual idea.
+  if(from==='projects'||to==='projects')return 'project-aperture';
   const a=from.startsWith('project/'),b=to.startsWith('project/');
   const w=from.startsWith('world/'),v=to.startsWith('world/');
   if(a&&b)return 'reconstruct';
@@ -49,7 +50,7 @@
   let vt=null,applied=false,ended=false;
   function apply(){if(!applied){applied=true;commit()}}
   function clean(){if(ended)return;ended=true;root.style.removeProperty('--fn-study-time');root.style.removeProperty('--fn-study-bg')}
-  root.style.setProperty('--fn-study-time',opts.slow?'2800ms':g.innerWidth<760?'760ms':kind==='reconstruct'?'1120ms':'1060ms');
+  root.style.setProperty('--fn-study-time',opts.slow?'2800ms':g.innerWidth<760?'760ms':kind==='reconstruct'?'1120ms':kind==='project-aperture'?'1000ms':'1060ms');
   root.style.setProperty('--fn-study-bg',opts.paper?'#e9dfcd':'#142b2c');
   try{
    if(kind==='reconstruct')fragmentFrames();

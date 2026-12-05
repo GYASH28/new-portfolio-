@@ -30,11 +30,11 @@ jobs:
           from PIL import Image, ImageDraw
           from pathlib import Path
           import base64
-          root=Path('docs/verification-artifacts/animorio-v2')
+          root=Path('docs/verification-artifacts/dot-v3')
           for width in ('1440','390'):
               files=list(root.glob(width+'-*.jpg'))
               if not files: continue
-              order=['ink-paper','ink-fall','ink-impact','ink-spread','ink-coverage','ink-resolved','intro-construction','intro-type','intro-shutter','hero','projects','companion']
+              order=['dot-paper','dot-travel','dot-arrival','dot-expand','dot-coverage','dot-resolved','intro-construction','intro-type','intro-shutter','hero','projects','companion']
               size=(320,200) if width=='1440' else (146,300)
               sheet=Image.new('RGB',(size[0]*3,(size[1]+24)*((len(order)+2)//3)), '#ffffff')
               draw=ImageDraw.Draw(sheet)
@@ -51,6 +51,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: animorio-v2-visual-review
-          path: docs/verification-artifacts/animorio-v2/
+          name: dot-v3-visual-review
+          path: docs/verification-artifacts/dot-v3/
           if-no-files-found: warn

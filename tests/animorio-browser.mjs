@@ -24,6 +24,14 @@ try{
    await page.locator('.exhibit-pin').evaluate(e=>scrollTo({top:e.getBoundingClientRect().top+scrollY+(e.offsetHeight-innerHeight)*.35,behavior:'instant'}));await page.waitForTimeout(150);
    assert.ok(await page.locator('.exhibit-shot[data-exhibit-culled]').count()>0);assert.equal(await page.locator('.exhibit-track').evaluate(e=>getComputedStyle(e).transform),'none');
   }
+  if(width===1440){
+   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(300);await page.mouse.move(500,400);
+   await page.mouse.wheel(0,500);await page.waitForTimeout(900);
+   const y=await page.evaluate(()=>scrollY);assert.ok(y>285&&y<335,'restrained wheel gain: '+y);
+   await page.mouse.wheel(0,-500);await page.waitForTimeout(900);assert.ok(await page.evaluate(()=>scrollY)<3,'wheel reversal');
+   await page.locator('#motion').click();await page.mouse.move(500,400);await page.mouse.wheel(0,400);await page.waitForTimeout(400);
+   assert.ok(await page.evaluate(()=>scrollY)>360,'native scroll when paused');await page.locator('#motion').click();
+  }
   await page.locator('#fn-launch').click();
   await page.locator('#fn-input').fill('Tell me about CircuitForge');
   await page.locator('#fn-form button[type=submit]').click();

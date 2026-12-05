@@ -16,22 +16,22 @@ function off(){return root.classList.contains('paused')||matchMedia('(prefers-re
 function clean(){for(const d of details){d.el.classList.remove('fn-animo-detail');d.el.removeAttribute('data-animo-detail');for(const p of ['--animo-p','--animo-side','--animo-delay'])d.el.style.removeProperty(p)}details=[];fieldSections=[];main=null;lastY=-1;lastOff=null;release()}
 function mount(node,route){
  clean();main=node;if(!main)return;
- fieldSections=[...main.querySelectorAll('.fn-field-process,.fn-field-tools,.fn-field-lab')].map(el=>({el,top:0,last:-1}));
- main.querySelector('.fn-field-process')?.setAttribute('data-active-chapter','0');
+ fieldSections=[...main.querySelectorAll('[data-chapter-film]')].map(el=>({el,stage:el.querySelector('.fn-film-stage'),frames:[...el.querySelectorAll('[data-film-frame]')].map(node=>({node,top:0,last:-1})),ticks:[...el.querySelectorAll('[data-film-tick]')],label:el.querySelector('.fn-film-current'),top:0,travel:1,last:-1,active:-1,pinned:false}));
+ for(const item of fieldSections)item.el.setAttribute('data-film-ready','');
  const types=[['slit','.dossier-photo img,.case-hero img,.archive-zone .capture img,.world-case-related img,.experiment-list .capture img'],['straighten','.archive-zone .case-file,.world-collection .case-file,.experiment-list .case-file,.dossier-chapter .point'],['rule','.dossier-chapter h2,.archive-heading h2,.field-log h2,.world-collection-heading h2,.method h2,.section-intro h2,.contact h2'],['focus','.about-photo img,.dossier-visual img,.atlas-diorama img'],['tray','.tray .compartment,.method-track > span,.title-block > div,.sp-exit-links > *'],['trace','.method-track svg .trace-path,.end-trace path']];
- for(const [type,sel] of types)for(const [i,el] of [...main.querySelectorAll(sel)].slice(0,48).entries()){if(el.closest('.hero')||el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=type;el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}
+ for(const [type,sel] of types)for(const [i,el] of [...main.querySelectorAll(sel)].slice(0,48).entries()){if(el.closest('.hero,[data-chapter-film]')||el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=type;el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}
  measure(true);update(g.scrollY,g.innerHeight,off(),true);
 }
 function refreshDetails(){if(!main)return;details=details.filter(d=>d.el.isConnected);for(const [i,el] of [...main.querySelectorAll('.archive-zone .case-file,.archive-zone .capture img,.archive-ledger .index-row,.archive-proof img')].entries()){if(el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=el.matches('img')?'slit':el.matches('.index-row')?'ledger':'straighten';el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}}
 function measure(){
  refreshDetails();if(!main)return;
  const y=g.scrollY;for(const d of details){const r=d.el.getBoundingClientRect();d.top=r.top+y;d.h=r.height;d.last=-1}
- for(const item of fieldSections){item.top=item.el.getBoundingClientRect().top+y;item.last=-1}
+ for(const item of fieldSections){measureFilm(item,y)}
  lastY=-1;
 }
 function update(y,h,disabled,force=false){
  if(!main||(!force&&lastY===y&&lastOff===disabled))return;lastY=y;lastOff=disabled;
- for(const item of fieldSections){const p=disabled?1:phase((y+h-item.top)/Math.max(1,h*.65),.08,.9);if(Math.abs(p-item.last)>.002){item.last=p;item.el.style.setProperty('--field-reveal',String(f(p)))}}
+ for(const item of fieldSections)updateFilm(item,y,h,disabled);
  for(const d of details){const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.68),.06+Number(d.el.style.getPropertyValue('--animo-delay')||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}
 }
  // Magnetic button, adapted from the supplied demos, on actual controls only.
@@ -51,38 +51,52 @@ document.addEventListener('focusin',e=>{const row=e.target.closest('.archive-led
 document.addEventListener('pointerout',e=>{if(braceHost&&!braceHost.contains(e.relatedTarget))brace?.classList.remove('is-visible')});
 // Real clipboard action owns the confirmation; animate only after app confirms copy.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b||off())return;const obs=new MutationObserver(()=>{if(!/COPIED/i.test(b.textContent))return;obs.disconnect();const envelope=b.closest('.contact')?.querySelector('.envelope');envelope?.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -12px',rotate:'-3deg',offset:.32},{translate:'0 0',rotate:'0deg'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});b.animate([{scale:1},{scale:.94,offset:.2},{scale:1.035,offset:.65},{scale:1}],{duration:460,easing:'ease-out'})});obs.observe(b,{childList:true,subtree:true,characterData:true});setTimeout(()=>obs.disconnect(),1800)});
-// Crop-mark tabs, floor-plan reveals, turning slats and tabbed project folders.
-// Real controls retain native keyboard navigation and show actual project captures.
-let switchTimer=0;
-document.addEventListener('click',e=>{
- const button=e.target.closest('[data-process-tab],[data-tool-tab],[data-lab-tab]');
- if(!button||button.getAttribute('aria-pressed')==='true')return;
- const type=button.hasAttribute('data-process-tab')?'process':button.hasAttribute('data-tool-tab')?'tool':'lab';
- const section=button.closest('.fn-field-process,.fn-field-tools,.fn-field-lab');
- const index=button.getAttribute('data-'+type+'-tab');
- if(!section)return;
- for(const b of section.querySelectorAll('[data-'+type+'-tab]'))b.setAttribute('aria-pressed',String(b===button));
- for(const panel of section.querySelectorAll('[data-'+type+'-panel]'))panel.hidden=panel.getAttribute('data-'+type+'-panel')!==index;
- if(type==='process')section.dataset.activeChapter=index;
- section.classList.remove('fn-field-switching');section.querySelector('.fn-tool-shutter')?.remove();
- if(!off()){
-  void section.offsetWidth;section.classList.add('fn-field-switching');
-  if(type==='tool'){
-   const frame=section.querySelector('[data-tool-panel]:not([hidden]) .fn-tool-preview');
-   if(frame){frame.style.position='relative';const shutter=document.createElement('div');shutter.className='fn-tool-shutter';shutter.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const slat=document.createElement('i');slat.style.setProperty('--slat',String(i));shutter.append(slat)}frame.append(shutter);setTimeout(()=>shutter.remove(),750)}
+// All four chapters use the existing scroll scheduler. No automatic timelines,
+// no wheel interception and no duplicate RAF. The scroll position owns the shot.
+function measureFilm(item,y){
+ item.pinned=getComputedStyle(item.stage).position==='sticky';
+ item.top=item.el.getBoundingClientRect().top+y-(item.pinned?(parseFloat(getComputedStyle(item.stage).top)||0):0);
+ item.travel=Math.max(1,item.el.offsetHeight-item.stage.offsetHeight);
+ item.last=-1;
+ for(const f of item.frames){f.top=f.node.getBoundingClientRect().top+y;f.last=-1}
+}
+function updateFilm(item,y,h,disabled){
+ const pinned=!disabled&&g.innerWidth>=901&&g.innerHeight>=650;
+ if(pinned!==item.pinned)measureFilm(item,y);
+ const staticMode=disabled||!item.pinned;
+ if(staticMode){
+  item.el.toggleAttribute('data-film-static',disabled);
+  item.el.removeAttribute('data-film-progress');item.active=-1;
+  for(const f of item.frames){
+   f.node.removeAttribute('data-film-active');f.node.removeAttribute('data-film-visible');f.node.removeAttribute('aria-hidden');f.node.inert=false;
+   const q=disabled?1:phase((y+h-f.top)/Math.max(1,h*.52),.02,.9);
+   if(Math.abs(q-f.last)>.002){f.last=q;f.node.style.setProperty('--film-mobile',String(fix(q)))}
   }
-  setTimeout(()=>section.classList.remove('fn-field-switching'),800);
+  return;
  }
- measure();update(g.scrollY,g.innerHeight,off(),true);
-});
-// Split case-study: a restrained, cursor-led border shift lets the viewer inspect the evidence.
-document.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse'||off()||innerWidth<761)return;
- const stage=e.target.closest('.fn-lab-stage');if(!stage)return;
- const r=stage.getBoundingClientRect(),v=clamp((e.clientX-r.left)/Math.max(1,r.width));
- stage.style.setProperty('--split',(53+v*7).toFixed(2)+'%');
-},{passive:true});
-document.addEventListener('pointerout',e=>{const stage=e.target.closest('.fn-lab-stage');if(stage&&!stage.contains(e.relatedTarget))stage.style.removeProperty('--split')});
-
+ item.el.removeAttribute('data-film-static');
+ const p=clamp((y-item.top)/item.travel),n=item.frames.length;
+ if(Math.abs(p-item.last)<.0003)return;item.last=p;
+ // Hold the opening and closing compositions; cross the middle with scroll.
+ const t=clamp((p-.055)/.89)*(n-1),active=Math.round(t);
+ item.el.dataset.filmProgress=p.toFixed(4);
+ for(const [i,frame] of item.frames.entries()){
+  const d=t-i,dist=Math.min(1,Math.abs(d)),visibility=dist<.999;
+  const alpha=1-phase(dist,.12,.86);
+  frame.node.toggleAttribute('data-film-visible',visibility);
+  frame.node.toggleAttribute('data-film-active',active===i);
+  frame.node.inert=active!==i;
+  frame.node.setAttribute('aria-hidden',String(active!==i));
+  frame.node.style.setProperty('--film-alpha',String(fix(alpha)));
+  frame.node.style.setProperty('--film-offset',String(fix(clamp(d,-1,1))));
+  frame.node.style.setProperty('--film-distance',String(fix(dist)));
+  frame.node.style.setProperty('--film-entry',String(fix(i===0?phase(p,0,.15):1-phase(Math.max(0,-d),0,1))));
+  frame.node.style.zIndex=String(active===i?2:1);
+  item.ticks[i].style.setProperty('--tick-fill',String(fix(clamp(t-i+1))));
+  item.ticks[i].toggleAttribute('data-tick-active',active===i);
+ }
+ if(item.active!==active){item.active=active;item.label.textContent=item.frames[active].node.querySelector('.fn-film-eyebrow').textContent}
+}
+function fix(n){return Number(n.toFixed(3))}
 g.FieldAnimorio=Object.freeze({mount,measure,update,clean});
 })(globalThis);

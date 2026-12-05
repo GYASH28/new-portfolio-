@@ -17,7 +17,7 @@ function luminance(c){return color(c).map(x=>{x/=255;return x<=.04045?x/12.92:((
 // A single solid circle. No liquid paths, gradients, particles or impact effects.
 function shot(p,w,h,i,origin=.72,first=false){
  p=clamp(p);w=Math.max(1,w);h=Math.max(1,h);
- const r=Math.max(14,Math.min(36,Math.min(w,h)*.042));
+ const r=Math.max(19,Math.min(48,Math.min(w,h)*.055));
  const from=first?.74:i===0?origin:i%2?.24:.76;
  const to=first?.56:i%2?.68:.32;
  const travel=phase(p,.055,.36),spread=phase(p,.36,.86),settle=phase(p,.86,1);
@@ -76,12 +76,12 @@ function update(y,h,disabled,force=false){
   // before settling into the original chapter palette.
   const palette=['#eeb44c','#e4a984','#b6cfb6','#b9d0dd','#edd4a3'];
   const accent=palette[e.i%palette.length],lum=luminance(e.target);
-  let tint=lum<.35?accent:blend(e.target,accent,.44);
-  if(luminance(tint)<.27)tint=blend(tint,'#ffffff',.28);
+  let tint=home&&e.i===0?'#bd633f':lum<.35?accent:blend(e.target,accent,.44);
+  if(luminance(tint)<.179)tint=blend(tint,'#ffffff',.28);
   const bg=p<.86?'#ffffff':blend(tint,e.target,s.settle);
-  e.el.style.setProperty('--animo-bg',bg);
+  e.el.style.setProperty('--animo-bg',bg);e.el.style.setProperty('--animo-resolve',String(s.settle));
   e.el.style.setProperty('--animo-ink',luminance(bg)>=.179?'#000000':'#ffffff');
-  e.circle.setAttribute('cx',f(s.x));e.circle.setAttribute('cy',f(s.y));e.circle.setAttribute('r',f(s.r));e.circle.style.fill=tint;
+  e.circle.setAttribute('cx',f(s.x));e.circle.setAttribute('cy',f(s.y));e.circle.setAttribute('r',f(first&&p<.13?s.r*phase(p,.055,.13):s.r));e.circle.style.fill=tint;
   e.svg.style.display=s.visible?'block':'none';e.svg.style.visibility=s.visible?'visible':'hidden';
  }
  for(const d of details){const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.68),.06+Number(d.el.style.getPropertyValue('--animo-delay')||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}

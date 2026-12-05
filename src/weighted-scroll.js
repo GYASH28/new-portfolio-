@@ -6,7 +6,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const gain=()=>1;
 const accumulate=(target,delta,limit)=>clamp(target+delta,0,Math.max(0,limit));
 function advance(position,target,dt){const next=position+(target-position)*(1-Math.exp(-Math.min(80,Math.max(1,dt))/180));return Math.abs(target-next)<.65?target:next}
-g.FieldWeightedModel=Object.freeze({gain,advance,accumulate});
+function stretchTarget(velocity){const speed=Math.abs(velocity);return speed<.10?0:clamp(speed/17,0,1)}
+function advanceStretch(current,target,dt){
+ const next=current+(target-current)*(1-Math.exp(-Math.min(80,Math.max(1,dt))/(target>current?85:170)));
+ return target===0&&next<.005?0:next;
+}
+g.FieldWeightedModel=Object.freeze({gain,advance,accumulate,stretchTarget,advanceStretch});
 if(!g.document)return;
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion:reduce)'),fine=matchMedia('(any-pointer:fine)');
 let target=0,position=0,expected=0,active=false,wake=null,max=0;
@@ -58,9 +63,9 @@ function mount(main){
 }
 function stretch(dt,velocity,off){
  if(!surface||off||!fine.matches||reduce.matches){resetStretch();return false}
- const target=clamp(Math.abs(velocity)/17,0,1);
- elastic+=(target-elastic)*(1-Math.exp(-Math.min(80,Math.max(1,dt))/(target>elastic?85:170)));
- if(elastic<.005&&target===0){resetStretch();return false}
+ const target=stretchTarget(velocity);
+ elastic=advanceStretch(elastic,target,dt);
+ if(elastic===0&&target===0){resetStretch();return false}
  if(elastic<.005)return target>0;
  // All sections share the same vertical deformation about the viewport centre.
  const value=elastic.toFixed(3),pivot=(g.scrollY+g.innerHeight*.5-origin).toFixed(1)+'px';

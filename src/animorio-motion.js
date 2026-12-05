@@ -40,7 +40,7 @@ const make=(tag,cls,parent)=>{const x=document.createElementNS(ns,tag);if(cls)x.
 function off(){return root.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches}
 function surface(leaf,el,i){
  const svg=make('svg','fn-animo-pigment',null);svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('preserveAspectRatio','none');
- const defs=make('defs','',svg),grad=make('radialGradient','',defs);grad.id='fn-wet-ink-'+i;grad.setAttribute('cx','35%');grad.setAttribute('cy','30%');grad.setAttribute('r','72%');const stops=[make('stop','',grad),make('stop','',grad),make('stop','',grad)];[0,.55,1].forEach((x,j)=>stops[j].setAttribute('offset',x));const shadow=make('ellipse','fn-animo-shadow',svg),splashes=Array.from({length:14},()=>make('ellipse','fn-animo-splash',svg)),fill=make('path','fn-animo-field',svg),rim=make('path','fn-animo-edge',svg),drop=make('path','fn-animo-drop',svg),shine=make('ellipse','fn-animo-shine',svg);fill.setAttribute('fill','url(#'+grad.id+')');drop.setAttribute('fill','url(#'+grad.id+')');
+ const defs=make('defs','',svg),grad=make('radialGradient','',defs);grad.id='fn-wet-ink-'+i;grad.setAttribute('cx','35%');grad.setAttribute('cy','30%');grad.setAttribute('r','72%');const stops=[make('stop','',grad),make('stop','',grad),make('stop','',grad)];[0,.55,1].forEach((x,j)=>stops[j].setAttribute('offset',x));const shadow=make('ellipse','fn-animo-shadow',svg),splashes=Array.from({length:14},()=>make('ellipse','fn-animo-splash',svg)),fill=make('path','fn-animo-field',svg),rim=make('path','fn-animo-edge',svg),drop=make('path','fn-animo-drop',svg),shine=make('ellipse','fn-animo-shine',svg);fill.style.fill='url(#'+grad.id+')';drop.style.fill='url(#'+grad.id+')';
  el.prepend(svg);el.classList.add('fn-animo-surface');return {leaf,el,svg,fill,rim,shadow,drop,shine,splashes,stops,i,top:0,w:1,h:1,target:'#142b2c',last:-1};
 }
 function clean(){for(const e of entries){e.svg.remove();e.el.classList.remove('fn-animo-surface');e.el.removeAttribute('data-animo-phase');e.el.removeAttribute('data-animo-progress');e.el.style.removeProperty('--animo-bg');e.el.style.removeProperty('--animo-ink')}for(const d of details){d.el.classList.remove('fn-animo-detail');d.el.style.removeProperty('--animo-p');d.el.style.removeProperty('--animo-side')}entries=[];details=[];main=null;lastY=-1;lastOff=null;release()}
@@ -53,7 +53,9 @@ function mount(node,route){
  for(const [type,sel] of types)for(const [i,el] of [...main.querySelectorAll(sel)].slice(0,48).entries()){if(el.closest('.hero')||el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=type;el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}
  measure(true);update(g.scrollY,g.innerHeight,off(),true);
 }
+function refreshDetails(){if(!main)return;details=details.filter(d=>d.el.isConnected);for(const [i,el] of [...main.querySelectorAll('.archive-zone .case-file,.archive-zone .capture img,.archive-ledger .index-row,.archive-proof img')].entries()){if(el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=el.matches('img')?'slit':el.matches('.index-row')?'ledger':'straighten';el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}}
 function measure(force=false){
+ refreshDetails();
  if(!main)return;const w=main.clientWidth,h=g.innerHeight,y=g.scrollY,now=root.dataset.theme||'';nav=Number.parseFloat(getComputedStyle(root).getPropertyValue('--nav'))||0;
  const sun=home&&main.querySelector('.cover-sun');if(sun&&force){const r=sun.getBoundingClientRect();origin=clamp((r.left+r.width/2-main.getBoundingClientRect().left)/Math.max(1,w),.2,.85)}
  for(const e of entries){
@@ -96,5 +98,16 @@ let active=null;
 function release(){if(!active)return;active.style.removeProperty('--animo-mx');active.style.removeProperty('--animo-my');active.classList.remove('fn-animo-hover');active=null}
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||off())return release();const el=e.target.closest(eligible);if(!el||el.closest('.hero'))return release();if(active!==el){release();active=el;el.classList.add('fn-animo-hover');const r=el.getBoundingClientRect();el.dataset.animoDir=e.clientX<r.left+r.width/2?'left':'right'}const r=el.getBoundingClientRect();el.style.setProperty('--animo-mx',f(clamp((e.clientX-r.left-r.width/2)*.12,-5,5))+'px');el.style.setProperty('--animo-my',f(clamp((e.clientY-r.top-r.height/2)*.18,-4,4))+'px')},{passive:true});
 document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))release()});document.addEventListener('visibilitychange',release);
+// Animorio "Project list with a hugging brace": one moving indicator for the real ledger.
+let brace=null,braceHost=null;
+function follow(row){if(!row||off())return;const host=row.closest('.archive-ledger');if(!host)return;
+ if(braceHost!==host){brace?.remove();brace=document.createElement('i');brace.className='fn-animo-brace';brace.setAttribute('aria-hidden','true');host.append(brace);braceHost=host}
+ const r=row.getBoundingClientRect(),h=host.getBoundingClientRect();brace.style.setProperty('--brace-y',(r.top-h.top+host.scrollTop)+'px');brace.style.setProperty('--brace-h',r.height+'px');brace.classList.add('is-visible');
+}
+document.addEventListener('pointerover',e=>{const row=e.target.closest('.archive-ledger .index-row');if(row)follow(row)});
+document.addEventListener('focusin',e=>{const row=e.target.closest('.archive-ledger .index-row');if(row)follow(row)});
+document.addEventListener('pointerout',e=>{if(braceHost&&!braceHost.contains(e.relatedTarget))brace?.classList.remove('is-visible')});
+// Real clipboard action owns the confirmation; animate only after app confirms copy.
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b||off())return;const obs=new MutationObserver(()=>{if(!/COPIED/i.test(b.textContent))return;obs.disconnect();const envelope=b.closest('.contact')?.querySelector('.envelope');envelope?.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -12px',rotate:'-3deg',offset:.32},{translate:'0 0',rotate:'0deg'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});b.animate([{scale:1},{scale:.94,offset:.2},{scale:1.035,offset:.65},{scale:1}],{duration:460,easing:'ease-out'})});obs.observe(b,{childList:true,subtree:true,characterData:true});setTimeout(()=>obs.disconnect(),1800)});
 g.FieldAnimorio=Object.freeze({mount,measure,update,clean});
 })(globalThis);

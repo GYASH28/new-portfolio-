@@ -24,18 +24,20 @@ try{
   assert.ok(g.portrait.width>100&&g.portrait.height>100,'portrait visible');
   if(width>=901){assert.equal(g.position,'relative');assert.ok(Math.abs(g.hero.height-height)<3,'full viewport');assert.ok(g.title.right<=g.portrait.left+12,'title and portrait safe areas')}
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'no overflow '+width);
-  assert.equal(await page.locator('.hero').getAttribute('data-cover-revision'),'portrait-first');
-  assert.equal(await page.locator('.vox-foreground,.cover-proof-print').count(),0);
-  assert.equal(await page.locator('.hero-topic-choices button').count(),3);
-  for(const [slug,name] of [['lernio-ai','Lernio AI'],['circuitforge','CircuitForge'],['brace','B.R.A.C.E.']]){
-   const b=page.locator('[data-hero-topic-select="'+slug+'"]');await b.click();
-   assert.equal(await b.getAttribute('aria-pressed'),'true');
-   assert.equal(await page.locator('[data-hero-topic-name]').textContent(),name);
-   assert.ok((await page.locator('[data-hero-topic-link]').getAttribute('href')).includes(slug));
+  assert.equal(await page.locator('.hero').getAttribute('data-cover-revision'),'approved-collage');
+  assert.equal(await page.locator('.hero-topic,.hero-static-links,.cover-proof-print').count(),0,'no rejected hero information or bottom strip');
+  assert.equal(await page.locator('.vox-cutout').count(),3);
+  assert.equal(await page.locator('.hero-copy h1').getAttribute('aria-label'),'I build ideas into living systems.');
+  for(const [selector,slug] of [['.vox-ai','brace'],['.vox-learn','lernio-ai'],['.vox-chip','circuitforge']]){
+   const a=page.locator(selector);assert.ok((await a.getAttribute('href')).includes(slug));
+   assert.ok(await a.isVisible());
+   await a.locator('img').evaluate(img=>img.decode());
+   const b=await a.boundingBox();assert.ok(b.width>=44&&b.height>=44,'usable cutout target');
   }
+  for(const selector of ['.vox-brain img','.vox-building img'])await page.locator(selector).evaluate(img=>img.decode());
   if(width>=901){
    const frame=await page.locator('.portrait-frame').boundingBox();
-   assert.ok(frame.width>width*.46,'portrait should dominate the composition');
+   assert.ok(frame.width>width*.29&&frame.width<width*.61,'balanced portrait composition');
   }
   await page.screenshot({path:dir+'/'+width+'x'+height+'-blueprint.png'});
   if(width>=901){
@@ -61,7 +63,7 @@ try{
    }
    await page.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).animationName),'none');
-   assert.equal(await page.locator('.cover-light-volume').evaluate(el=>getComputedStyle(el).transform),'none');
+   assert.equal(await page.locator('.vox-cutout').first().evaluate(el=>getComputedStyle(el).animationName),'none');
   }
   assert.deepEqual(errors,[]);
   await page.close();

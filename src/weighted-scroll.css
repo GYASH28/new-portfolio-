@@ -1,0 +1,14 @@
+/* Restrained kinetic elasticity: only visual objects deform, not text,
+   layout, sticky containers, hit regions, or the hero. */
+@media (prefers-reduced-motion:no-preference) and (any-pointer:fine){
+ html:not(.paused) #selected .exhibit-rig,
+ html:not(.paused) .fn-story-film .fn-story-prints,
+ html:not(.paused) .atlas-chapter .atlas-diorama,
+ html:not(.paused) .sp-travel .atlas-world-set,
+ html:not(.paused) .dossier-chapter .dossier-photo img,
+ html:not(.paused) .about-opening .about-opening-art{
+  scale:calc(1 - var(--elastic,0)*.013) calc(1 + var(--elastic,0)*.038);
+  transform-origin:50% 50%;
+ }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}

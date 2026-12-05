@@ -150,7 +150,7 @@ html:not(.paused) .story-pin .story{position:sticky;top:0;height:100svh;padding:
 .story .story-map{padding:0;align-self:center}
 }
 @media(min-width:1051px) and (min-height:701px){
-html:not(.paused) .work-pin{height:calc(100svh + 245vh)}
+html:not(.paused) .work-pin{height:calc(100svh + 210vh)}
 html:not(.paused) .work-pin .selected{position:sticky;top:0;height:100svh;padding-top:clamp(90px,11vh,130px);padding-bottom:clamp(20px,3vh,40px)}
 .selected .film-progress,.hanging-heading .hanging-kicker{display:none}
 .hanging-pin .hanging-show{grid-template-rows:auto minmax(0,1fr)}
@@ -174,7 +174,7 @@ html[data-route=home] .end-cover .foot-top{display:none}
 @media(max-width:760px){
 html:is([data-route=world],[data-route=projects],[data-route=case],[data-route=about],[data-route=contact]) .dock{position:fixed}
 .sp-stage{height:100svh;min-height:0;padding:0}
-.sp-travel{height:calc(100svh + var(--stops)*78vh)}
+.sp-travel{height:calc(100svh + var(--stops)*96svh)}
 .sp-stage-top{top:75px;left:15px;right:15px;gap:10px}
 .sp-stage-top h1{font-size:24px}.sp-back{width:38px;height:38px}
 .sp-station-info{left:16px;right:16px;bottom:114px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -254,7 +254,7 @@ html.paused .sp-travel{height:auto}html.paused .sp-stage{position:relative;heigh
 .exhibit-controls{display:none}
 .exhibit-object:focus-visible,.exhibit-link:focus-visible,.exhibit-all:focus-visible,.exhibit-controls button:focus-visible{outline:2px solid #eeb44c;outline-offset:5px}
 @media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
-html:not(.paused) .exhibit-pin{height:calc(100svh + 245vh)}
+html:not(.paused) .exhibit-pin{height:calc(100svh + var(--gallery-travel,470svh))}
 html:not(.paused) #selected.exhibit-show{position:sticky;top:0;height:100svh;min-height:0;overflow:hidden}
 html:not(.paused) #selected .exhibit-header{position:absolute;inset:0 0 auto;padding:clamp(78px,10vh,112px) var(--edge) 14px;pointer-events:none}
 html:not(.paused) #selected .exhibit-header a{pointer-events:auto}
@@ -302,3 +302,14 @@ html[data-theme=paper] .exhibit-all{border-color:#26382e55}
 html[data-theme=paper] .exhibit-stops button span{background:#26382e55}
 html[data-theme=paper] .exhibit-stops button[aria-pressed=true] span{background:#98501e}
 @media(prefers-reduced-motion:reduce){.exhibit-pin{height:auto}.exhibit-object,.exhibit-link span,.exhibit-corner{transition:none}.exhibit-object{transform:none}}
+
+@media(min-width:1051px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin #selected .exhibit-header{transform:translate3d(0,calc((1 - var(--arrival,1))*3vh),0);opacity:calc(.65 + .35*var(--arrival,1))}
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin #selected .exhibit-rail{transform:translate3d(0,calc((1 - var(--arrival,1))*1.5vh),0)}
+ html[data-route=home]:not(.paused):not(.hero-lite) .exhibit-pin #selected .exhibit-track{transition:none}
+}
+
+/* Keep the camera moving at native display cadence; no CSS transition on scrubbed transforms. */
+@media(prefers-reduced-motion:no-preference){html:not(.paused) .sp-camera,html:not(.paused) .sp-plane,html:not(.paused) .atlas-diorama,html:not(.paused) #selected .exhibit-rig,html:not(.paused) #selected .exhibit-track{transition:none!important}}
+#selected .exhibit-floor-shadow{filter:none!important;background:radial-gradient(ellipse,#0007,transparent 72%)!important}
+.sp-back,.sp-case-link{backdrop-filter:none}

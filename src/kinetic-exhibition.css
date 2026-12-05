@@ -1,20 +1,17 @@
-/* Field Notes / kinetic sun and suspended exhibition.
-   Local art direction only. No route, color-field or project-world changes. */
-.hero-pin .cover .cover-sun{
- overflow:visible;clip-path:none;background:none;isolation:isolate;
- transform:translate3d(calc(var(--mx,0)*-23px + var(--fn-sun-drift,0)*38px),calc(var(--my,0)*-15px - var(--fn-sun-drift,0)*24px),0) scale(var(--fn-sun-zoom,1));
-}
-.fn-sun-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 32% 24%,#d48a5d 0%,#bd633f 45%,#a54c32 100%);box-shadow:inset 0 0 0 1px #ebbd9555,inset -15px -14px 60px #733e2c38}
-.fn-sun-face::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url('/assets/img/grain.webp');opacity:.55;mix-blend-mode:multiply}
-.fn-sun-face::after{content:"";position:absolute;inset:-8%;border-radius:50%;background:linear-gradient(115deg,transparent 22%,#f0cc9633 45%,#6e362c40 66%,transparent 80%);opacity:var(--fn-sun-light,0);transform:rotate(calc(var(--fn-sun-spin,0)*1deg))}
-.fn-sun-instrument{position:absolute;width:124%;height:124%;inset:-12%;overflow:visible;pointer-events:none;color:#f2c483}
-.fn-sun-engraving{transform-box:view-box;transform-origin:50% 50%;opacity:calc(.16 + var(--fn-sun-open,0)*.58);transform:rotate(calc(var(--fn-sun-sector,0)*1deg))}
-.fn-sun-orbital{transform-box:view-box;transform-origin:50% 50%;opacity:calc(.12 + var(--fn-sun-open,0)*.86);transform:rotate(calc(var(--fn-sun-spin,0)*1deg)) scale(calc(.86 + var(--fn-sun-open,0)*.14))}
-.fn-sun-sector{transform-box:view-box;transform-origin:50% 50%;opacity:calc(.12 + var(--fn-sun-open,0)*.74);transform:rotate(calc(var(--fn-sun-sector,0)*1deg))}
-html[data-theme=paper] .fn-sun-instrument{color:#8c442b}
+/* Field Notes / cinematic sun. Local portrait backdrop only. */
+.hero-pin .cover .cover-sun{overflow:visible;clip-path:none;background:none;isolation:isolate;transform:translate3d(calc(var(--mx,0)*-23px + var(--fn-sun-drift,0)*14px),calc(var(--my,0)*-15px - var(--fn-sun-drift,0)*9px),0) scale(calc(1 + var(--fn-sun-open,0)*.055))}
+.fn-sun-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;background:#bd633f;box-shadow:inset 0 0 0 1px #ebbd9566,inset -14px -18px 60px #6e352d22}
+.fn-sun-atmosphere,.fn-sun-penumbra{position:absolute;inset:-22%;pointer-events:none;border-radius:50%;will-change:transform,opacity}
+.fn-sun-atmosphere{background:radial-gradient(ellipse at 32% 25%,#f6c38b 0%,#dc9062 25%,#b75437 58%,#943c32 85%);transform:translate3d(-6%,-4%,0) scale(1.06);animation:fn-sun-breathe 8.6s cubic-bezier(.45,0,.55,1) infinite alternate}
+.fn-sun-penumbra{background:radial-gradient(ellipse at 76% 70%,#56262388 0%,#6b35294a 24%,transparent 62%);transform:translate3d(10%,5%,0);opacity:.76;animation:fn-sun-shadow 10.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+.fn-sun-face::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url('/assets/img/grain.webp');opacity:.34;mix-blend-mode:multiply;pointer-events:none}
+@keyframes fn-sun-breathe{0%{transform:translate3d(-9%,-7%,0) scale(1.04);opacity:.93}100%{transform:translate3d(10%,8%,0) scale(1.2);opacity:1}}
+@keyframes fn-sun-shadow{0%{transform:translate3d(13%,8%,0) scale(1.04);opacity:.78}100%{transform:translate3d(-11%,-8%,0) scale(1.15);opacity:.34}}
+/* Only the original disc changes; its silhouette and relative placement stay fixed. */
 html.paused .hero-pin .cover .cover-sun,html.hero-lite .hero-pin .cover .cover-sun{transform:none}
-@media(max-width:900px){.hero-pin .cover .cover-sun{transform:translate3d(calc(var(--mx,0)*-8px + var(--fn-sun-drift,0)*12px),calc(var(--fn-sun-drift,0)*-8px),0) scale(calc(1 + var(--fn-sun-open,0)*.065))}.fn-sun-instrument{width:118%;height:118%;inset:-9%}}
-@media(prefers-reduced-motion:reduce){.hero-pin .cover .cover-sun{transform:none}.fn-sun-orbital,.fn-sun-sector,.fn-sun-engraving{transform:none}}
+html.paused .hero-pin .cover :is(.fn-sun-atmosphere,.fn-sun-penumbra),html:not([data-hero-visible]) .hero-pin .cover :is(.fn-sun-atmosphere,.fn-sun-penumbra){animation-play-state:paused}
+@media(max-width:900px){.hero-pin .cover .cover-sun{transform:translate3d(calc(var(--mx,0)*-8px + var(--fn-sun-drift,0)*8px),calc(var(--fn-sun-drift,0)*-5px),0) scale(calc(1 + var(--fn-sun-open,0)*.035))}}
+@media(prefers-reduced-motion:reduce){.hero-pin .cover .cover-sun{transform:none}.fn-sun-atmosphere,.fn-sun-penumbra{animation:none!important}}
 
 /* The rail is structural. The mount, cords and framed object share a pivot. */
 #selected.exhibit-show{
@@ -82,3 +79,16 @@ html.paused #selected .exhibit-trolley{top:-2px}
 @media(max-width:760px){#selected .exhibit-visual{--rig-head:64px}#selected .exhibit-shot{min-height:0;gap:25px;padding-block:54px 80px}#selected .exhibit-copy h3{font-size:clamp(44px,11vw,72px)}#selected .exhibit-frame-label{height:26px}#selected .exhibit-floor-shadow{bottom:-5%}}
 
 html[data-route=home] #selected[data-journey-active] .exhibit-light{opacity:calc(var(--fn-journey-light,0)*.42)}
+
+
+
+/* Independent viewport-sized shots: avoid a giant horizontal texture. */
+@media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) #selected .exhibit-track{display:block;position:relative;width:100%;height:100%;transform:none!important;will-change:auto}
+ html:not(.paused) #selected .exhibit-shot{position:absolute;inset:0;width:100%;height:100%;contain:layout paint;transition:none;will-change:transform}
+ html:not(.paused) #selected .exhibit-shot[data-exhibit-culled]{visibility:hidden;will-change:auto;pointer-events:none}
+ html:not(.paused) #selected .exhibit-rig{transition:none!important;transform:rotate(calc(var(--hang-swing,0)*1.4deg + var(--rig-bank,0)*2deg))}
+ html:not(.paused) #selected .exhibit-light{transform:none}
+ html:not(.paused) #selected .exhibit-shot::before{mask-image:none;opacity:.12}
+}
+#selected .exhibit-floor-shadow{filter:none!important;background:radial-gradient(ellipse,#0007,transparent 72%)!important}

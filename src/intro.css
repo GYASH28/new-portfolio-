@@ -104,3 +104,68 @@ html:not([data-route=home]) .fn-replay{display:none}
 @media(max-width:760px){.fn-specimen-portrait{top:47%;height:35%}.fn-specimen-project{bottom:14%;height:25%}.fn-editorial-title{top:19%}}
 
 .fn-film-progress{color:#f1e7d0;background:#142b2ce6;padding:8px 10px;border-radius:2px;text-shadow:none;max-width:520px;margin-inline:auto}
+
+/* Opening film v2 — Logo loader, Blueprint logo, Origami unfolding logo,
+   Headline that arrives in pixels, Shutter grid transition. */
+.fn-intro-v2{position:absolute;inset:0;isolation:isolate;background:transparent;color:#f6ebd4;overflow:hidden}
+.fn-v2-ground{position:absolute;inset:0;background:#142b2c;animation:fn-v2-ground var(--intro-time) linear both}
+.fn-v2-grid{position:absolute;inset:0;background:linear-gradient(#eeb44c15 1px,transparent 1px),linear-gradient(90deg,#eeb44c15 1px,transparent 1px);background-size:clamp(28px,5vw,80px) clamp(28px,5vw,80px);mask-image:radial-gradient(ellipse,#000,transparent 75%);animation:fn-v2-grid var(--intro-time) both}
+.fn-v2-top,.fn-v2-bottom{position:absolute;left:6%;right:6%;display:flex;justify-content:space-between;font:600 clamp(9px,1vw,12px)/1.4 var(--mono,monospace);letter-spacing:.13em;animation:fn-v2-label var(--intro-time) both}
+.fn-v2-top{top:9%}.fn-v2-bottom{bottom:8%}
+.fn-v2-construction{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;animation:fn-v2-markout var(--intro-time) cubic-bezier(.7,0,.2,1) both}
+.fn-v2-logo{width:clamp(170px,25vw,320px);height:auto;overflow:visible;color:#eeb44c}
+.fn-v2-guides{opacity:.58}.fn-v2-guides>*{stroke-dasharray:1;animation:fn-v2-line var(--intro-time) both}
+.fn-v2-pieces path{transform-box:fill-box;transform-origin:center;animation:fn-v2-piece var(--intro-time) cubic-bezier(.18,.78,.22,1) both;animation-delay:calc(var(--d)*45ms)}
+.fn-v2-outline{stroke-dasharray:1;animation:fn-v2-outline var(--intro-time) both}
+.fn-v2-measure{display:flex;align-items:center;gap:12px;color:#eeb44c;font-size:9px;letter-spacing:.18em;margin-top:14px;animation:fn-v2-label var(--intro-time) both}
+.fn-v2-measure i{height:1px;width:38px;background:currentColor}
+.fn-v2-count{position:absolute;left:6%;bottom:17%;display:grid;gap:8px;width:min(26vw,230px);animation:fn-v2-countout var(--intro-time) both}
+.fn-v2-number{font:800 clamp(46px,8vw,110px)/.9 var(--display,system-ui);font-variant-numeric:tabular-nums;letter-spacing:-.07em;color:#eeb44c}
+.fn-v2-count-label{font-size:9px;letter-spacing:.12em}.fn-v2-rail{height:2px;background:#ffffff38;overflow:hidden}.fn-v2-rail i{display:block;height:100%;background:#eeb44c;transform-origin:left;animation:fn-v2-countbar var(--intro-time) both}
+.fn-v2-word{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:0;animation:fn-v2-wordout var(--intro-time) both}
+.fn-v2-small{font-size:11px;letter-spacing:.3em;color:#eeb44c;margin-bottom:20px;animation:fn-v2-wordlabel var(--intro-time) both}
+.fn-v2-title{font:800 clamp(72px,15vw,216px)/.83 var(--display,system-ui);letter-spacing:-.067em;white-space:nowrap;display:flex;clip-path:inset(-12% -5% -12% -5%)}
+.fn-v2-title span{display:inline-block;transform-origin:bottom;animation:fn-v2-glyph var(--intro-time) cubic-bezier(.2,.78,.19,1) both;animation-delay:calc(var(--ch)*34ms)}
+.fn-v2-title-two span{animation-delay:calc(70ms + var(--ch)*34ms)}.fn-v2-title-two span:last-child{color:#eeb44c}
+.fn-v2-strap{display:flex;align-items:center;gap:14px;margin-top:24px;font-size:10px;letter-spacing:.15em;animation:fn-v2-wordlabel var(--intro-time) both}.fn-v2-strap i{width:45px;height:1px;background:#eeb44c}
+.fn-v2-pixels{position:absolute;left:calc(50% - 32px);top:calc(50% - 32px);display:grid;grid-template-columns:repeat(4,16px);pointer-events:none}
+.fn-v2-pixels b{width:16px;height:16px;background:#eeb44c;animation:fn-v2-pixel var(--intro-time) both;animation-delay:calc(var(--i)*12ms)}
+.fn-v2-shutters{position:absolute;inset:0;display:flex;pointer-events:none}
+.fn-v2-shutters i{display:block;flex:1;background:#eeb44c;transform-origin:top;animation:fn-v2-shutter var(--intro-time) cubic-bezier(.66,0,.15,1) both;animation-delay:calc(var(--i)*16ms)}
+.fn-intro-skip{border-radius:999px;background:#142b2c}
+@keyframes fn-v2-ground{0%,81%{opacity:1}82%,100%{opacity:0}}
+@keyframes fn-v2-grid{0%{opacity:0;scale:.78}12%,35%{opacity:1;scale:1}44%,76%{opacity:.35;scale:1.14}77%,100%{opacity:0}}
+@keyframes fn-v2-line{0%,3%{stroke-dashoffset:1}20%,100%{stroke-dashoffset:0}}
+@keyframes fn-v2-piece{0%,5%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.64)}22%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes fn-v2-outline{0%,13%{stroke-dashoffset:1;opacity:0}27%,35%{stroke-dashoffset:0;opacity:1}40%,100%{opacity:0}}
+@keyframes fn-v2-markout{0%,31%{opacity:1;scale:1}42%,100%{opacity:0;scale:.3;translate:0 -12vh}}
+@keyframes fn-v2-label{0%,5%{opacity:0;translate:0 10px}18%,69%{opacity:1;translate:none}75%,100%{opacity:0}}
+@keyframes fn-v2-countout{0%,29%{opacity:1;translate:none}39%,100%{opacity:0;translate:0 -20px}}
+@keyframes fn-v2-countbar{0%{scale:0 1}32%,100%{scale:1}}
+@keyframes fn-v2-wordout{0%,34%{opacity:0}40%,69%{opacity:1}77%,100%{opacity:0;scale:1.035}}
+@keyframes fn-v2-glyph{0%,33%{opacity:0;transform:translateY(112%) scaleY(.68) rotate(-6deg)}50%,100%{opacity:1;transform:none}}
+@keyframes fn-v2-wordlabel{0%,40%{opacity:0;translate:0 12px}55%,100%{opacity:1;translate:none}}
+@keyframes fn-v2-pixel{0%,30%{opacity:0;scale:0}35%{opacity:1;scale:1}44%,100%{opacity:0;scale:0}}
+@keyframes fn-v2-shutter{0%,64%{transform:scaleY(0);transform-origin:top}76%,82%{transform:scaleY(1);transform-origin:top}82.1%{transform:scaleY(1);transform-origin:bottom}96%,100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:760px){.fn-v2-top{top:12%}.fn-v2-top span:last-child{display:none}.fn-v2-title{font-size:clamp(66px,18vw,118px)}.fn-v2-count{width:42%;bottom:18%}.fn-v2-small{font-size:9px}.fn-v2-strap{font-size:8px}.fn-v2-bottom{font-size:8px}.fn-v2-logo{width:min(56vw,235px)}}
+
+/* Larger, more deliberately composed opening, with Bauhaus registration panels. */
+.fn-v2-logo{width:clamp(220px,32vw,405px)}
+.fn-v2-title{font-size:clamp(90px,18vw,258px)}
+.fn-v2-word{z-index:2}
+.fn-v2-shutters{z-index:5}
+.fn-v2-pixels{z-index:3}
+.fn-v2-plate{position:absolute;inset:0;pointer-events:none;overflow:hidden;animation:fn-v2-plate var(--intro-time) both}
+.fn-v2-plate::before{content:'FIELD NOTES';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 clamp(200px,31vw,480px)/.75 var(--display,system-ui);letter-spacing:-.1em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px #eeb44c20}
+.fn-v2-plate .fn-v2-crop{position:absolute;inset:15% 9%;border:1px solid #eeb44c25}
+.fn-v2-crop::before,.fn-v2-crop::after{content:'';position:absolute;width:22px;height:22px;border-color:#eeb44c;border-style:solid}
+.fn-v2-crop::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.fn-v2-crop::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.fn-v2-plate .fn-v2-index{position:absolute;top:21%;left:11%;font:10px var(--mono,monospace);letter-spacing:.14em;color:#eeb44c80}
+@keyframes fn-v2-plate{0%,29%{opacity:0;scale:1.1}43%,68%{opacity:1;scale:1}76%,100%{opacity:0;scale:.98}}
+@media(max-width:760px){.fn-v2-title{font-size:clamp(76px,22vw,138px)}.fn-v2-logo{width:min(66vw,260px)}.fn-v2-small{margin-bottom:16px;letter-spacing:.19em}.fn-v2-strap{margin-top:20px;letter-spacing:.08em}.fn-v2-plate .fn-v2-index{font-size:8px}}
+
+/* Before the first RAF, the mounted film is an opaque continuation of the
+   pre-paint cover. No page, unstyled logo or navigation can flash through. */
+.fn-intro:not([data-running]){background:#142b2c}
+.fn-intro:not([data-running]) .fn-v2-ground{opacity:1}
+.fn-intro-system .fn-v2-title,.fn-intro-system .fn-v2-plate::before{font-family:system-ui,sans-serif}

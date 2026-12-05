@@ -1,0 +1,83 @@
+name: Animorio portfolio QA
+on:
+  push:
+    branches: [feat/animorio-motion-system]
+  pull_request:
+    branches: [main]
+jobs:
+  build-and-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/animorio-motion.mjs
+      - run: bash build.sh
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --directory site > /tmp/field-notes-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tests/intro-first-paint.mjs
+          node tests/animorio-browser.mjs
+          node tests/animorio-visual.mjs
+
+      - name: Create review contact sheets
+        if: always()
+        run: |
+          python3 -m pip install pillow --quiet
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import base64
+          root=Path('docs/verification-artifacts/continuous-story-v7')
+          for width in ('1440','390'):
+              files=list(root.glob(width+'-*.jpg'))
+              if not files: continue
+              order=['hero-disc','hero-particles','story-opening','story-slit','story-build','story-unfold','story-row','story-handoff','story-portrait','story-return']
+              size=(320,200) if width=='1440' else (146,300)
+              sheet=Image.new('RGB',(size[0]*3,(size[1]+24)*((len(order)+2)//3)), '#ffffff')
+              draw=ImageDraw.Draw(sheet)
+              for i,name in enumerate(order):
+                  file=root/(width+'-'+name+'.jpg')
+                  if not file.exists(): continue
+                  im=Image.open(file);im.thumbnail(size)
+                  x=i%3*size[0];y=i//3*(size[1]+24)
+                  sheet.paste(im,(x+(size[0]-im.width)//2,y))
+                  draw.text((x+5,y+size[1]+3),name,fill='#142b2c')
+              out=root/(width+'-contact-sheet.jpg');sheet.save(out,quality=65)
+              print('FRAME_SHEET_'+width+'='+base64.b64encode(out.read_bytes()).decode())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: continuous-story-v7-visual-review
+          path: docs/verification-artifacts/continuous-story-v7/
+          if-no-files-found: warn
+
+  scroll-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          git worktree add --detach /tmp/field-notes-before 11e4ad65366ca67e31cdfe549fe1d2cae2f3d539
+          (cd /tmp/field-notes-before && bash build.sh)
+          bash build.sh
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4174 --directory /tmp/field-notes-before/site >/tmp/before-http.log 2>&1 &
+          python3 -m http.server 4173 --directory site >/tmp/after-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          node tests/scroll-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scroll-performance-comparison
+          path: docs/verification-artifacts/continuous-story-v7/scroll-performance.json

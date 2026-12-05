@@ -124,9 +124,9 @@ function mountAtlas() {
     frame = 0;
     if (!alive || document.hidden || !visible) return;
     const height = innerHeight;
-    const dt = Math.min(42, previous ? now - previous : 16.7);
+    const dt = Math.min(80, previous ? now - previous : 16.7);
     previous = now;
-    const amount = 1 - Math.exp(-dt / 105);
+    const amount = 1 - Math.exp(-dt / 45);
     const off = motionOff();
     const rects = sections.map(section => section.getBoundingClientRect());
     const pointerRect = pointer?.stage.getBoundingClientRect();
@@ -283,13 +283,14 @@ function frame(t) {
   raf = 0;
   if (!travel.isConnected || document.hidden) return;
   const off = reduce.matches || document.documentElement.classList.contains('paused');
-  const dt = Math.min(40, Math.max(1, t - (previous || t - 16)));
+  const dt = Math.min(80, Math.max(1, t - (previous || t - 16)));
   previous = t;
   const p = clamp((scrollY - top) / distance);
-  const ease = 1 - Math.exp(-dt / 100);
+  const ease = 1 - Math.exp(-dt / 45);
   progress = off ? p : progress + (p - progress) * ease;
   if (Math.abs(p - progress) < .001) progress = p;
-  const station = clamp((progress - .15) / .7) * (list.length - 1);
+  const cameraProgress=off?progress:FieldPacing.station(progress,list.length,.08,.08);
+  const station=cameraProgress*(list.length-1);
   select(jump ?? Math.round(station));
 
   const approach = clamp(progress / .19);
@@ -298,7 +299,7 @@ function frame(t) {
   my += (py - my) * ease;
   camera.style.setProperty('--mx', off ? '0' : mx.toFixed(3));
   camera.style.setProperty('--my', off ? '0' : my.toFixed(3));
-  stage.style.setProperty('--sp', progress.toFixed(4));
+  stage.style.setProperty('--sp', cameraProgress.toFixed(4));
   stage.style.setProperty('--focus', focus.toFixed(3));
   stage.toggleAttribute('data-inspecting', focus > .13);
   if (!off && art && !navigator.connection?.saveData) primeExhibit(art, () => !signal.aborted);
@@ -321,7 +322,7 @@ addEventListener('pointerdown',event=>{
 },{passive:true,signal});
 buttons.forEach((button,index)=>button.addEventListener('click',()=>{
  measure();
- const target=list.length===1?.5:.15+.7*index/(list.length-1);
+ const target=list.length===1?.5:.08+.84*index/(list.length-1);
  jump=index;
  scrollTo({
   top:top+distance*target,

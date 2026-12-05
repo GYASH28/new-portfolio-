@@ -5,7 +5,12 @@ node --check app.js
 node --check data.js
 node --check src/worlds.js
 node --check src/hero-scroll.js
+node --check src/pacing.js
+node --check src/weighted-scroll.js
+node --check src/interaction-craft.js
+node --check src/hero-particles.js
 node --check src/scroll-seams.js
+node --check src/animorio-motion.js
 node --check src/route-studies.js
 for f in src/*.mjs; do node --check "$f"; done
 rm -rf site

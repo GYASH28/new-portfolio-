@@ -321,3 +321,150 @@ html[data-route=home][data-theme=paper] .hero-pin .cover .cover-proof-print{colo
 html:is(.paused,.hero-lite) .hero-pin .cover :is(.cover-depth-field i,.cover-depth-field b,.cover-paper-fold,.cover-spatial-lines,.cover-light-volume,.cover-front-light,.portrait-frame,.cover-portrait-shadow){transform:none;animation:none}
 html:is(.paused,.hero-lite) .hero-pin .cover .cover-sun{transform:translate(-50%,-54%)}
 html:is(.paused,.hero-lite) .hero-pin .cover .cover-proof-print{transform:rotate(3deg);animation:none}
+
+
+/* VOX-INSPIRED EDITORIAL MONTAGE — paper, ink, bold signal color.
+   An intentionally flat graphic language, composed in physical depth.
+   No orange planet, floating mockup, bloom, or ornamental UI. */
+html[data-route=home] .hero-pin>.hero[data-art-direction=vox-editorial]{
+ --cover-ink:#172b2a;--cover-paper:#f5eddd;--cover-gold:#f5cf45;
+ background:#f5eddd;isolation:isolate;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial]::before{
+ opacity:.19;background-image:url('/assets/img/grain.webp');background-size:240px;mask-image:none;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial]::after{
+ background:radial-gradient(ellipse,transparent 70%,#172b2a0e 100%);z-index:9;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-depth-field{
+ inset:0 0 0 48%;background:#e3b63a;clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-depth-field i{
+ inset:0;background:url('/assets/img/grain.webp');opacity:.55;animation:none!important;scale:1;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-depth-field b{
+ inset:0;background:radial-gradient(circle,#1b31282e .7px,transparent 1.1px);background-size:7px 7px;
+ mask-image:linear-gradient(125deg,transparent 8%,#000 62%);opacity:.5;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-paper{
+ inset:0 40% 0 0;background:#f5eddd;clip-path:polygon(0 0,100% 0,87% 100%,0 100%);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-paper-fold{
+ inset:0 auto 0 53%;width:9%;opacity:1;background:#203c37;
+ clip-path:polygon(73% 0,100% 0,28% 100%,0 100%);
+ transform:translate3d(calc(var(--mx,0)*-4px),0,0);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-paper-strip{
+ position:absolute;inset:auto 0 0;z-index:1;height:11%;background:#203c37;
+ clip-path:polygon(0 60%,46% 32%,65% 41%,100% 0,100% 100%,0 100%);pointer-events:none;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-body{
+ grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:0;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-copy{
+ z-index:7;align-self:center;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-kicker{
+ font-weight:700;letter-spacing:.055em;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-copy h1{
+ font-size:clamp(42px,min(7.1vw,13vh),154px);line-height:.93;letter-spacing:-.05em;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-copy h1 .line{
+ line-height:.99;padding-bottom:.03em;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .living{
+ position:relative;color:#172b2a;font-style:italic;z-index:0;padding-inline:.07em;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .living::before{
+ content:"";display:block;position:absolute;inset:18% -.05em 0;background:#f5cf45;
+ clip-path:polygon(0 8%,99% 0,100% 91%,2% 100%);transform:rotate(-3deg);z-index:-1;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-copy p{max-width:38ch}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-cta{background:#172b2a;color:#f5eddd}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-cta:hover{color:#172b2a}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-scene{inset:-3% -4% -5% -8%}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-sun{
+ width:80%;aspect-ratio:1.08;top:45%;left:52%;border-radius:0;
+ transform:translate3d(calc(-50% - var(--mx,0)*12px),calc(-50% - var(--my,0)*8px),0) rotate(-9deg);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-sun::before{
+ inset:-2% -5%;border-radius:0;background:#f7df83;
+ clip-path:polygon(1% 3%,100% 0,97% 99%,0 94%);animation:none!important;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .fn-sun-face{
+ border-radius:0;background:#203c37;box-shadow:none;
+ clip-path:polygon(0 0,100% 3%,97% 100%,2% 96%);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .fn-sun-face::after{border-radius:0;opacity:.3}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .fn-sun-atmosphere{
+ inset:0;border-radius:0;background:repeating-linear-gradient(135deg,transparent 0 14px,#f5eddd10 14px 15px,transparent 15px 28px);
+ animation:none!important;transform:none;opacity:1;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .fn-sun-penumbra{display:none}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-orbit{display:none}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-light-volume{
+ inset:8% -2% 11% 3%;background:radial-gradient(circle,#172b2a77 1px,transparent 1.4px);
+ background-size:8px 8px;mask-image:linear-gradient(40deg,transparent 39%,#000 67%,transparent 92%);
+ animation:none!important;opacity:.6;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-spatial-lines{
+ color:#f5eddd;opacity:.8;inset:0 -6% 4%;mask-image:none;z-index:2;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .portrait-frame,
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-portrait-shadow{
+ inset:1% -2% -4% -3%;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-photo{filter:none}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-print{opacity:.22}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-portrait-shadow{
+ filter:none;opacity:.30;transform:translate3d(calc(14px + var(--mx,0)*9px),9px,0);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-front-light{
+ inset:auto -6% -3% 48%;height:26%;background:#f5eddd;opacity:.94;
+ clip-path:polygon(0 30%,100% 0,100% 100%,15% 100%);z-index:5;
+ transform:translate3d(calc(var(--mx,0)*22px),calc(var(--my,0)*13px),0);
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-foreground{
+ position:absolute;bottom:-1%;right:-4%;width:46%;z-index:6;color:#203c37;
+ transform:translate3d(calc(var(--mx,0)*25px),calc(var(--my,0)*15px),0);pointer-events:none;
+}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-foreground svg{display:block;width:100%;height:auto}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .fn-hero-particles{opacity:.20;z-index:4}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .network{opacity:.10}
+html[data-route=home] .hero[data-art-direction=vox-editorial] .immersive-cue{color:#f5eddd}
+html[data-route=home][data-theme=paper] .hero[data-art-direction=vox-editorial]{
+ --cover-ink:#172b2a;--cover-paper:#f5eddd;background:#f5eddd;
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero[data-art-direction=vox-editorial].boot .cover-sun{
+ animation:vox-print-enter 860ms cubic-bezier(.16,.75,.24,1) both;
+ }
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero[data-art-direction=vox-editorial].boot .living::before{
+ animation:vox-highlight 500ms 350ms cubic-bezier(.2,.8,.2,1) both;
+ }
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero[data-art-direction=vox-editorial].boot .vox-foreground{
+ animation:vox-foreground-enter 800ms 260ms cubic-bezier(.2,.8,.2,1) both;
+ }
+ @keyframes vox-print-enter{from{opacity:0;translate:6% 2%;rotate:5deg}to{opacity:1;translate:none;rotate:none}}
+ @keyframes vox-highlight{from{clip-path:polygon(0 8%,0 8%,0 100%,0 100%)}to{clip-path:polygon(0 8%,99% 0,100% 91%,2% 100%)}}
+ @keyframes vox-foreground-enter{from{opacity:0;translate:40px 20px}to{opacity:1;translate:none}}
+}
+@media(max-width:900px){
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-body{grid-template-columns:minmax(0,1fr);gap:14px}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .hero-copy h1{font-size:clamp(38px,min(12vw,8vh),78px)}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-paper{
+  inset:0 0 auto;height:clamp(420px,calc(100% - 230px),690px);clip-path:polygon(0 0,100% 0,100% 95%,0 100%);
+ }
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-depth-field{inset:35% 0 0;clip-path:none}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-scene{inset:0}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-sun{width:64%}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .portrait-frame,
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .cover-portrait-shadow{inset:0}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-foreground{width:34%}
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-paper-strip{height:8%}
+}
+html:is(.paused,.hero-lite) .hero[data-art-direction=vox-editorial] .vox-foreground{transform:none}
+@media(prefers-reduced-motion:reduce){
+ html[data-route=home] .hero[data-art-direction=vox-editorial] .vox-foreground{transform:none}
+}

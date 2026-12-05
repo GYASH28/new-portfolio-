@@ -82,3 +82,28 @@ html.paused #selected .exhibit-trolley{top:-2px}
 @media(max-width:760px){#selected .exhibit-visual{--rig-head:64px}#selected .exhibit-shot{min-height:0;gap:25px;padding-block:54px 80px}#selected .exhibit-copy h3{font-size:clamp(44px,11vw,72px)}#selected .exhibit-frame-label{height:26px}#selected .exhibit-floor-shadow{bottom:-5%}}
 
 html[data-route=home] #selected[data-journey-active] .exhibit-light{opacity:calc(var(--fn-journey-light,0)*.42)}
+
+
+/* The terracotta disc is a kinetic engraved instrument, not a travelling dot.
+   Motion is contained in the original circular silhouette and its existing rim. */
+.hero-pin .cover .fn-sun-face::after{
+ inset:-15%;opacity:.7;
+ background:conic-gradient(from 35deg at 50% 50%,transparent 0deg,#f6d5a012 55deg,#f6d5a04a 95deg,transparent 146deg,#65351b38 220deg,transparent 310deg);
+ transform:rotate(0deg);
+ animation:fn-disc-light 13s linear infinite;
+}
+.fn-disc-lathe{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:.75}
+.fn-disc-lathe svg{display:block;width:100%;height:100%;overflow:visible}
+.fn-disc-lathe .fn-disc-grooves{transform-origin:150px 150px;animation:fn-disc-engrave 26s linear infinite}
+.fn-disc-lathe .fn-disc-sweep{transform-origin:150px 150px;animation:fn-disc-engrave 9s linear infinite reverse}
+.fn-disc-lathe .fn-disc-inner{transform-origin:150px 150px;animation:fn-disc-engrave 19s linear infinite reverse}
+.hero-pin .cover .fn-sun-orbital{opacity:.76;animation:fn-disc-orbit 24s linear infinite}
+.hero-pin .cover .fn-sun-sector{opacity:.68;animation:fn-disc-sector 15s linear infinite}
+.hero-pin .cover .fn-sun-engraving{opacity:.26;animation:fn-disc-sector 38s linear infinite reverse}
+@keyframes fn-disc-light{to{transform:rotate(360deg)}}
+@keyframes fn-disc-engrave{to{transform:rotate(360deg)}}
+@keyframes fn-disc-orbit{from{transform:rotate(calc(var(--fn-sun-spin,0)*1deg)) scale(1)}to{transform:rotate(calc(var(--fn-sun-spin,0)*1deg + 360deg)) scale(1)}}
+@keyframes fn-disc-sector{from{transform:rotate(calc(var(--fn-sun-sector,0)*1deg))}to{transform:rotate(calc(var(--fn-sun-sector,0)*1deg - 360deg))}}
+html.paused .hero-pin .cover :is(.fn-sun-face,.fn-disc-grooves,.fn-disc-inner,.fn-disc-sweep,.fn-sun-orbital,.fn-sun-sector,.fn-sun-engraving),html:not([data-hero-visible]) .hero-pin .cover :is(.fn-disc-grooves,.fn-disc-inner,.fn-disc-sweep,.fn-sun-orbital,.fn-sun-sector,.fn-sun-engraving){animation-play-state:paused}
+html.paused .hero-pin .cover .fn-sun-face::after,html:not([data-hero-visible]) .hero-pin .cover .fn-sun-face::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.hero-pin .cover :is(.fn-disc-grooves,.fn-disc-inner,.fn-disc-sweep,.fn-sun-orbital,.fn-sun-sector,.fn-sun-engraving),.hero-pin .cover .fn-sun-face::after{animation:none!important}}

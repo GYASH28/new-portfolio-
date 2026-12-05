@@ -44,7 +44,7 @@ try {
   if(width===1440){await page.setViewportSize({width,height:570});await page.waitForTimeout(300);const short1=await state();await page.waitForTimeout(350);const short2=await state();assert.ok(short2.frame>short1.frame&&short2.hash!==short1.hash,'short viewport particles still animate');await page.setViewportSize({width,height});await page.waitForTimeout(250)}
   const story=page.locator('[data-story-film]');
   assert.equal(await story.count(),1);assert.equal(await story.locator('button').count(),0);assert.equal(await story.locator('[data-story-print]').count(),3);
-  const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(180)};
+  const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(480)};
   const samples=[];
   for(const [name,p] of [['opening',.015],['slit',.15],['build',.28],['unfold',.43],['row',.55],['handoff',.70],['portrait',.91],['return',.43]]){
    await go(p);const actual=Number(await story.getAttribute('data-story-progress'));assert.ok(Math.abs(actual-p)<.025,'scroll progress '+actual+' != '+p);

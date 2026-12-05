@@ -113,3 +113,88 @@
  .case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo{min-height:clamp(260px,58svh,720px);display:grid;align-content:center}
  .case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo button{background:#172e2d}
 }
+
+
+/* Second direction: media expansion, editorial chapter cuts, proof screenings.
+   The primary screenshot travels from a two-column cover into its own frame.
+   Source: Arunachalam's Scroll media expansion hero (21st.dev). */
+.case-dossier[data-case-film-ready] .dossier-gallery{
+ background:var(--world-dark,#142b2c);color:var(--world-paper,#f1e8d8);
+ --fg:var(--world-paper,#f1e8d8);--rule:#ffffff25;--accent:var(--world-mark,#e5b778);
+ padding:clamp(64px,9vw,132px) var(--edge);
+}
+.case-dossier[data-case-film-ready] .gallery-heading{max-width:1440px;margin-inline:auto}
+.case-dossier[data-case-film-ready] .gallery-heading h2{font-size:clamp(52px,8.4vw,148px);line-height:.93;letter-spacing:-.04em;margin-bottom:clamp(28px,7vh,78px)}
+.case-dossier[data-case-film-ready] .case-proof-scene{position:relative;min-width:0}
+.case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo{
+ width:min(100%,1500px);margin-inline:auto;padding:0;background:#172e2d;border:1px solid #ffffff2b;border-radius:7px;box-shadow:0 22px 65px #07171660;min-height:0;overflow:hidden;
+}
+.case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo img{max-height:78svh}
+.case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo figcaption{padding:13px 16px;background:#f0e7d6}
+.case-dossier[data-case-film-ready] .dossier-gallery .gallery{gap:clamp(48px,12vh,144px)}
+.case-dossier[data-case-film-ready] .dossier-facts{background:linear-gradient(145deg,var(--case-paper),color-mix(in srgb,var(--case-paper),var(--case-glow) 12%))}
+.case-dossier[data-case-film-ready] .facts-heading h2{letter-spacing:-.04em}
+.case-dossier[data-case-film-ready] .dossier-chapter[data-case-beat=decisions] .fn-decision{border:0;border-top:1px solid var(--rule);padding:clamp(20px,3vw,40px) 0;background:none}
+.case-dossier[data-case-film-ready] .fn-decision h3{font-size:clamp(26px,3.1vw,52px);letter-spacing:-.03em;max-width:22ch}
+.case-dossier[data-case-film-ready] .fn-decision dt{font-size:12px;letter-spacing:.045em;color:var(--record-accent)}
+.case-dossier[data-case-film-ready] .fn-diagram{border:0;background:none;padding:0;min-width:0}
+.case-dossier[data-case-film-ready] .fn-diagram svg{display:block;width:100%;max-width:620px;height:auto;margin-inline:auto;color:var(--record-ink)}
+.case-dossier[data-case-film-ready] .fn-diagram figcaption{margin:14px 0;font-weight:600}
+.case-dossier[data-case-film-ready] .dossier-chapter[data-case-beat=implementation] .chapter-content>h3{font-size:clamp(23px,2.6vw,42px);letter-spacing:-.025em;margin-top:1.5em}
+.case-dossier[data-case-film-ready] .dossier-next.next-case{background-image:radial-gradient(ellipse at 73% 52%,#ffffff0c,transparent 65%)}
+@media(min-width:1051px){
+ .case-dossier[data-case-film-ready] .dossier-chapter:is([data-case-beat=experience],[data-case-beat=workflow]){
+  display:grid;grid-template-columns:1fr;gap:clamp(24px,5vh,56px);min-height:0;
+ }
+ .case-dossier[data-case-film-ready] .dossier-chapter:is([data-case-beat=experience],[data-case-beat=workflow]) .chapter-heading{position:static;text-align:left;grid-area:auto}
+ .case-dossier[data-case-film-ready] .dossier-chapter:is([data-case-beat=experience],[data-case-beat=workflow]) .chapter-content{grid-area:auto;max-width:none}
+ .case-dossier[data-case-film-ready] .fn-diagram{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:clamp(20px,4vw,64px);align-items:center}
+ .case-dossier[data-case-film-ready] .fn-diagram svg{grid-column:1;grid-row:1/3}
+ .case-dossier[data-case-film-ready] .fn-diagram figcaption,.case-dossier[data-case-film-ready] .fn-diagram ol{grid-column:2}
+ .case-dossier[data-case-film-ready] .fn-diagram ol{margin:0;padding-left:1.4em}
+ .case-dossier[data-case-film-ready] .dossier-chapter[data-case-beat=decisions]{grid-template-columns:1fr;gap:24px;min-height:0}
+ .case-dossier[data-case-film-ready] .dossier-chapter[data-case-beat=decisions] .chapter-heading{position:static;grid-area:auto;text-align:left}
+ .case-dossier[data-case-film-ready] .dossier-chapter[data-case-beat=decisions] .chapter-content{grid-area:auto;max-width:none}
+ .case-dossier[data-case-film-ready] .fn-decision dl{display:grid;grid-template-columns:minmax(88px,.26fr) minmax(0,1fr);gap:10px 26px}
+}
+@media(min-width:1051px) and (min-height:740px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .case-dossier[data-case-film-ready] .case-film-opening{min-height:235svh}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence{height:100svh;min-height:100svh;display:flex;justify-content:center}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-grid{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-type{
+  position:absolute;left:0;top:50%;width:37%;z-index:3;
+  transform:translate3d(calc(var(--case-copy,0)*-12vw),calc(-50% - var(--case-copy,0)*14vh),0);
+  opacity:calc(1 - var(--case-copy,0));translate:none;
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-type:focus-within{opacity:1;transform:translateY(-50%);background:var(--world-dark);padding:16px}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-visual{
+  position:absolute;inset:0;min-height:0;margin:0;padding:0;
+  transform:translate3d(calc((1 - var(--case-expand,0))*18.5vw),0,0);
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-device.case-hero{
+  width:min(86vw,1480px);max-width:100%;
+  transform:rotateX(var(--case-pitch,0deg)) rotateY(var(--case-yaw,0deg)) scale(calc(.57 + .43*var(--case-expand,0)));
+  transform-origin:center;
+  clip-path:inset(calc(var(--case-gate,0)*3%) 0 round 6px);
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-device img{max-height:70svh}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-graphic{opacity:calc(.24 - .15*var(--case-expand,0))}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-type:not(:focus-within){pointer-events:auto}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-type[data-copy-hidden]{pointer-events:none}
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening::after{
+  background:radial-gradient(ellipse at 50% 47%,transparent 55%,#071b1c18 100%),linear-gradient(0deg,var(--case-paper),transparent 40%);
+  background-size:100% 100%,100% calc(var(--case-gate,0)*100%);
+  background-repeat:no-repeat;background-position:center,bottom;
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .case-proof-scene{min-height:135svh}
+ html:not(.paused) .case-dossier[data-case-film-ready] .case-proof-scene .dossier-photo{
+  position:sticky;top:calc(var(--nav) + 26px);transform:none;translate:none;
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo img{
+  clip-path:inset(calc((1 - var(--case-reveal,1))*16%) 0 round 2px);
+  filter:blur(calc((1 - var(--case-reveal,1))*4px));
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo:focus-within img{clip-path:none;filter:none}
+}

@@ -55,3 +55,6 @@ main :is(.btn,.atlas-enter,.sp-case-link):not(.hero *):active{scale:.96}
 .end-links a span{transition:translate .35s cubic-bezier(.2,.8,.2,1)}.end-links a:hover span{translate:4px 0}
 html.paused .fn-animo-brace{display:none}
 @media(prefers-reduced-motion:reduce){.fn-animo-brace{display:none}.dock .dock-tab .tab-glyph,.end-links a span,.archive-ledger .index-row{transition:none!important;rotate:none!important;scale:none!important;translate:none!important}}
+
+/* Scroll owns the frame: never let legacy sheet transitions interpolate a second time. */
+.fn-animo-surface{transition-property:none!important}

@@ -95,3 +95,21 @@
 @media(prefers-reduced-motion:reduce){
  .case-dossier[data-case-film-ready] .dossier-device,.case-dossier[data-case-film-ready] .dossier-photo img,.case-dossier[data-case-film-ready] .chapter-exhibit{animation:none!important;transform:none!important;translate:none!important;filter:none!important;clip-path:none!important}
 }
+
+/* The reading rhythm follows the actual content types, not a repeated card. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) .case-dossier[data-case-film-ready] .chapter-content > :is(p,ul,.fn-diagram,.fn-decision),
+ html:not(.paused) .case-dossier[data-case-film-ready] .decision-register .point,
+ html:not(.paused) .case-dossier[data-case-film-ready] .flow-stop{
+  translate:0 calc((1 - var(--case-beat,1))*15px);
+  opacity:calc(.83 + .17*var(--case-beat,1));
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .chapter-content > .fn-diagram{
+  clip-path:inset(0 calc((1 - var(--case-beat,1))*12%) 0 0);
+ }
+ html:not(.paused) .case-dossier[data-case-film-ready] .chapter-content :is(.fn-diagram,.fn-decision):focus-within{translate:none;opacity:1;clip-path:none}
+}
+@media(min-width:1051px) and (min-height:740px){
+ .case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo{min-height:clamp(260px,58svh,720px);display:grid;align-content:center}
+ .case-dossier[data-case-film-ready] .dossier-gallery .dossier-photo button{background:#172e2d}
+}

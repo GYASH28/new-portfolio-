@@ -17,7 +17,7 @@ try{
   await chapters.first().waitFor();
   assert.equal(await chapters.count(),4);
   const hrefs=await page.locator('.atlas-film-project').evaluateAll(els=>els.map(e=>e.getAttribute('href')).sort());
-  assert.deepEqual(hrefs,records.map(p=>'/project/'+p.slug+'/').sort(),'all authentic projects remain reachable');
+  assert.deepEqual(hrefs,Array.from(records,p=>'/project/'+p.slug+'/').sort(),'all authentic projects remain reachable');
   for(const key of ['web','education','engineering','ai']){
    const chapter=page.locator('#atlas-'+key), frame=chapter.locator('.atlas-frame'),projects=chapter.locator('.atlas-film-project');
    const go=async p=>{
@@ -28,6 +28,10 @@ try{
    assert.equal(await frame.evaluate(e=>getComputedStyle(e).position),'sticky');
    const first=await chapter.locator('.atlas-film-project[data-film-active]').first().getAttribute('href');
    const firstP=await frame.evaluate(e=>Number(e.style.getPropertyValue('--atlas-progress')));
+   assert.equal(await frame.getAttribute('data-film-direction'),key,'distinct cinematic choreography');
+   assert.equal(await frame.locator('.atlas-optics').count(),1,'optical layers present');
+   const firstPose=await chapter.locator('.atlas-film-project[data-film-active]').first().evaluate(e=>getComputedStyle(e).transform);
+   assert.notEqual(firstPose,'none','active project spatial transform');
    await page.screenshot({path:output+'/'+width+'-'+key+'-first.png'});
    await go(.95);
    assert.equal(await chapter.locator('.atlas-film-project[data-film-active]').count(),1);

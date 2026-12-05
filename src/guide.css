@@ -131,3 +131,51 @@ html[data-theme=paper] #fn-panel {
 @media(max-height:410px){.fn-character{display:none}.fn-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}.fn-conversation{border:0;padding:0}.fn-suggestions{display:none}}
 html.paused #fn-assistant,html.paused #fn-assistant *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#fn-assistant,#fn-assistant *{animation:none!important;transition:none!important}}
+
+/* Animorio Assistant orb + Chat bubble FAQ, adapted to the approved NotebookAvatar.
+   State, transcript and keyboard remain real; no scripted fake conversations. */
+#fn-panel{--fn-pad:clamp(16px,4vw,68px);--fn-bg:#102524;--fn-panel:#193332;--fn-text:#f7edda;--fn-muted:#c8bdab;--fn-field:#172f2e;--fn-card:#ffffff0a;--fn-rule:#f6e4c221;background:radial-gradient(ellipse at 20% 46%,#395044 0,transparent 43%),radial-gradient(ellipse at 90% 80%,#47352255,transparent 40%),var(--fn-bg)}
+html[data-theme=paper] #fn-panel{background:radial-gradient(ellipse at 22% 45%,#fff6e7,transparent 60%),#eee4d4}
+.fn-head{padding-block:clamp(12px,2vh,24px)}.fn-head h2{font-size:clamp(28px,3.9vw,56px);font-weight:650;letter-spacing:-.045em}.fn-head h2 span{color:var(--fn-focus)}
+.fn-head-actions button{border-color:transparent;background:transparent;border-radius:18px}.fn-head-actions button:hover{background:var(--fn-card);border-color:var(--fn-rule)}
+.fn-character::before{display:none}
+.fn-character-art{isolation:isolate;width:min(100%,43vh,440px);overflow:visible}
+.fn-character-art::before{content:'';position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 34% 30%,#eeb44c35,transparent 62%),radial-gradient(circle,#53786733 36%,transparent 69%);z-index:-1;filter:blur(14px);animation:fn-animo-breathe 5.4s ease-in-out infinite}
+.fn-character-art::after{content:'';position:absolute;bottom:3%;left:24%;right:24%;height:9%;border-radius:50%;background:#0b181766;filter:blur(10px);z-index:-1;animation:fn-animo-shadow 5.4s ease-in-out infinite}
+.fn-character-art img,.fn-character-art canvas{position:relative;z-index:1;animation:fn-animo-float 5.4s ease-in-out infinite}
+.fn-animo-orbit{position:absolute;inset:12%;border:1px solid #eeb44c36;border-radius:50%;z-index:-1;transform:rotate(-20deg) scaleY(.82);pointer-events:none}
+.fn-animo-orbit::before{content:'';position:absolute;top:8%;left:16%;width:8px;height:8px;background:#eeb44c;border-radius:50%;box-shadow:0 0 20px #eeb44c66}
+.fn-animo-orbit-inner{inset:20%;border-style:dashed;opacity:.52;transform:rotate(30deg) scaleY(.9)}
+.fn-animo-orbit-inner::before{width:5px;height:5px;left:auto;right:10%}
+#fn-assistant[data-exchange=thinking] .fn-animo-orbit{animation:fn-animo-spin 2.2s linear infinite;border-color:#eeb44c9e}
+#fn-assistant[data-exchange=thinking] .fn-animo-orbit-inner{animation-direction:reverse;animation-duration:3.1s}
+#fn-assistant[data-exchange=reply] .fn-character-art::before{animation:fn-animo-reply .8s cubic-bezier(.2,.8,.2,1) 2}
+#fn-assistant[data-exchange=error] .fn-animo-orbit{border-color:#bd633f}
+.fn-state{border:1px solid var(--fn-rule);background:var(--fn-card);border-radius:999px;padding:7px 12px;color:var(--fn-focus);letter-spacing:.08em}
+.fn-animo-signal{height:19px;display:flex;align-items:center;gap:4px;justify-content:center;opacity:.6}
+.fn-animo-signal i{height:3px;width:3px;border-radius:4px;background:var(--fn-focus);transition:height .3s}
+#fn-assistant[data-exchange=listening] .fn-animo-signal i,#fn-assistant[data-exchange=thinking] .fn-animo-signal i{animation:fn-animo-wave .95s ease-in-out infinite}
+.fn-animo-signal i:nth-child(2){animation-delay:.12s!important}.fn-animo-signal i:nth-child(3){animation-delay:.24s!important}.fn-animo-signal i:nth-child(4){animation-delay:.36s!important}.fn-animo-signal i:nth-child(5){animation-delay:.48s!important}
+.fn-conversation{border-inline-start:0;padding-inline-start:0;max-width:800px;width:100%;margin-inline:auto}
+.fn-spoken{display:none}.fn-conversation{grid-template-rows:minmax(0,1fr)}
+#fn-log{padding:clamp(12px,2.2vw,28px) 4px 12px;scroll-behavior:auto}
+.fn-message{max-width:90%;width:fit-content;padding:14px 18px;margin:0 0 14px;border-radius:19px 19px 19px 5px;background:var(--fn-card);border:1px solid var(--fn-rule);animation:fn-animo-bubble .34s cubic-bezier(.16,.84,.24,1) both;transform-origin:bottom left}
+.fn-message.fn-user{margin-left:auto;padding:12px 17px;border:0;background:#eeb44c;color:#142b2c;border-radius:19px 19px 5px 19px;transform-origin:bottom right}
+.fn-user .fn-message-label{color:#4a3b23}.fn-message p{font-size:clamp(14px,1.18vw,17px);line-height:1.6}.fn-message-label{font-size:9px;letter-spacing:.10em}
+.fn-result{border-radius:10px;background:var(--fn-field);transition:translate .24s,background .24s}.fn-result:hover{translate:2px 0}
+.fn-animo-typing{display:flex;gap:5px;padding:15px 19px;width:max-content;border-radius:16px;background:var(--fn-card);margin:6px 0 16px}
+.fn-animo-typing i{width:7px;height:7px;border-radius:50%;background:var(--fn-focus);animation:fn-animo-type .8s ease-in-out infinite}.fn-animo-typing i:nth-child(2){animation-delay:.13s}.fn-animo-typing i:nth-child(3){animation-delay:.26s}
+#fn-form{padding:6px;border-radius:18px;box-shadow:0 12px 44px #09181724}#fn-form button{border-radius:12px;transition:scale .25s,background .25s}#fn-form button:active{scale:.9}#fn-form button:disabled{opacity:.45;cursor:wait}
+.fn-suggestions button{border-radius:999px;background:transparent;transition:background .2s,translate .2s}.fn-suggestions button:hover{background:var(--fn-card);translate:0 -2px}
+.fn-launch-art{transition:scale .3s,rotate .3s}.fn-launch-art:hover{scale:1.07;rotate:-5deg}
+@keyframes fn-animo-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes fn-animo-breathe{0%,100%{scale:.93;opacity:.75}50%{scale:1.08;opacity:1}}
+@keyframes fn-animo-shadow{0%,100%{scale:1;opacity:.62}50%{scale:.84;opacity:.36}}
+@keyframes fn-animo-spin{from{transform:rotate(0) scaleY(.84)}to{transform:rotate(360deg) scaleY(.84)}}
+@keyframes fn-animo-reply{0%,100%{scale:1;opacity:.8}40%{scale:1.16;opacity:1}}
+@keyframes fn-animo-wave{0%,100%{height:3px}50%{height:16px}}
+@keyframes fn-animo-bubble{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fn-animo-type{0%,100%{translate:0 0;opacity:.4}50%{translate:0 -4px;opacity:1}}
+@media(max-width:760px){.fn-character-art{width:clamp(66px,16vh,132px)}.fn-character-copy{gap:4px}.fn-animo-signal{display:none}.fn-message{max-width:95%;padding:11px 14px}.fn-head h2{font-size:clamp(25px,7vw,37px)}.fn-conversation{width:100%}}
+html.paused #fn-assistant *,html.paused #fn-assistant *::before,html.paused #fn-assistant *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#fn-assistant *,#fn-assistant *::before,#fn-assistant *::after{animation:none!important;transition:none!important}}

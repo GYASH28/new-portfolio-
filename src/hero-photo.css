@@ -1,15 +1,45 @@
-/* Reference composition: photographic artwork, one seam and one foreground.
-   Asset alpha is already shaped in 1648 × 928 coordinates. Never apply the
-   earlier procedural clip-path or a second paper edge over these layers. */
-html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building img{content:url('/assets/img/cwit.webp');clip-path:none;filter:none;object-fit:contain}
+/* Reference-locked photographic cover. All desktop art coordinates are relative
+   to the 16:9 stage. The outer hero-pin is only a full-bleed matte on other ratios.
+   Mobile retains the existing stacked layout. No route or companion logic changes. */
+html[data-route=home][data-hero-visible]{scrollbar-width:none}
+html[data-route=home][data-hero-visible]::-webkit-scrollbar{display:none}
+html[data-route=home][data-hero-visible] :is(#fn-assistant,.ruler,#probe,.dock-tools){visibility:hidden!important;pointer-events:none!important}
+html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building img{content:url('/assets/img/cwit.webp');clip-path:none;filter:grayscale(1) contrast(1.05);object-fit:contain}
 @media(min-width:901px){
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] :is(.vox-native-seam,.cover-paper-fold){display:none!important}
+ html[data-route=home]{
+  --ref-width:min(100vw,calc(100svh * 16 / 9));
+  --ref-height:calc(var(--ref-width) * 9 / 16);
+  --ref-x:calc((100vw - var(--ref-width)) / 2);
+  --ref-y:calc((100svh - var(--ref-height)) / 2);
+  --ref-unit:calc(var(--ref-width) / 100);
+ }
+ html[data-route=home] .hero-pin.fn-scroll-leaf{
+  position:relative!important;display:grid;place-items:center;width:100%;height:100svh!important;
+  min-height:0!important;max-height:none!important;overflow:hidden;isolation:isolate;
+  background:linear-gradient(90deg,#eddfc9 0 34%,#0b2925 34% 100%);
+ }
+ /* Continue the textured paper and ink across aspect-ratio differences, with
+    exact top and bottom seam coordinates; no unpainted bars or art cropping. */
+ html[data-route=home] .hero-pin.fn-scroll-leaf::before,
+ html[data-route=home] .hero-pin.fn-scroll-leaf::after{
+  content:"";position:absolute;inset:0 0 auto;height:calc(var(--ref-y) + 1px);pointer-events:none;z-index:-1;
+  background: url('/assets/img/grain.webp'),linear-gradient(90deg,#eee0cb 0 calc(var(--ref-x) + var(--ref-width)*.51),#092723 calc(var(--ref-x) + var(--ref-width)*.51) 100%);
+ }
+ html[data-route=home] .hero-pin.fn-scroll-leaf::after{
+  inset:auto 0 0;height:calc(var(--ref-y) + 1px);
+  background:url('/assets/img/grain.webp'),linear-gradient(90deg,#eee0cb 0 calc(var(--ref-x) + var(--ref-width)*.12),#092723 calc(var(--ref-x) + var(--ref-width)*.12) 100%);
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent]{
+  position:relative!important;inset:auto!important;margin:0!important;
+  width:var(--ref-width)!important;height:var(--ref-height)!important;aspect-ratio:16/9;
+  min-height:0!important;max-height:none!important;max-width:none!important;padding:0!important;
+  overflow:hidden;container-type:inline-size;isolation:isolate;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] :is(.vox-native-seam,.cover-paper-fold,.cover-orbit,.cover-negative,.cover-ruler,.cover-note,.lens-ring,.hero-top){display:none!important}
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-paper{
   display:block;position:absolute;inset:0;width:100%;height:100%;clip-path:none;transform:none;
   opacity:1;filter:none;mask:none;mix-blend-mode:normal;z-index:2;pointer-events:none;
-  background-color:transparent;
-  background-image:url('/assets/img/hero-paper-seam.webp'),linear-gradient(90deg,#eee0c9,#eee0c9);
-  background-size:96% 100%,4.3% 100%;background-position:right center,left center;background-repeat:no-repeat;
+  background:transparent url('/assets/img/hero-paper-seam.webp') center/100% 100% no-repeat;
  }
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-paper::before,
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-paper::after{display:none!important}
@@ -20,31 +50,87 @@ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-buildin
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-bottom-tear svg,
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-bottom-tear::before,
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-bottom-tear::after{display:none!important}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building{left:21.5%;bottom:-2%;width:25%;z-index:3;transform:none;filter:none;opacity:1}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building img{width:100%;height:auto}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy{
+  position:absolute;left:4.15%;top:20%;width:34%;height:65%;padding:0;margin:0;max-width:none;z-index:9;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-kicker{
+  position:absolute;top:0;left:.35cqw;margin:0;font-size:.94cqw;line-height:1.2;white-space:nowrap;letter-spacing:.06em;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy h1{
+  position:absolute;top:10.9%;left:0;margin:0;font-size:6.32cqw;letter-spacing:-.02em;line-height:.91;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy h1 .line{line-height:.91}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy h1 .line>span{scale:1;transform:none;letter-spacing:inherit}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] :is(.vox-for,.vox-highlight){letter-spacing:-.02em}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy p{
+  position:absolute;left:0;top:79.5%;margin:0;white-space:nowrap;max-width:none;font-size:1.13cqw;line-height:1.3;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-actions{
+  position:absolute;left:0;top:89.2%;margin:0;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-cta{
+  width:16.8cqw;height:3.65cqw;min-height:0;padding:0 1.9cqw;font-size:1.28cqw;letter-spacing:0;border-radius:.12cqw;
+ }
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] :is(.portrait-frame,.cover-portrait-shadow){
-  inset:-3% 13% -2% 40%;clip-path:none;transform-origin:50% 100%;
+  inset:auto auto -1% 36.4%;width:55.2%;height:99%;min-height:0;max-width:none;max-height:none;clip-path:none;
+  transform:none;transform-origin:50% 100%;
  }
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .portrait-frame{transform:scale(1.035);filter:drop-shadow(1px 1px 0 #eee1cb) drop-shadow(-1px -1px 0 #eee1cb)}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-portrait-shadow{transform:translate(3px,5px) scale(1.035);opacity:.2}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .portrait-frame{
+  filter:drop-shadow(.20cqw 0 0 #f6ebd8) drop-shadow(-.20cqw 0 0 #f6ebd8) drop-shadow(0 .20cqw 0 #f6ebd8) drop-shadow(0 -.20cqw 0 #f6ebd8);
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .portrait-frame img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-portrait-shadow{transform:translate(.15cqw,.3cqw);opacity:.17}
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-print{opacity:.07}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-sun{left:64.2%;top:59%;width:32%;max-width:59vh}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy{left:4.15%;top:20.1%;width:34%}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy h1{font-size:clamp(48px,min(6.9vw,11.7vh),136px);letter-spacing:-.056em}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy h1 .line>span{scale:1.065 1}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy p{white-space:normal;max-width:31vw;font-size:clamp(12px,min(1.18vw,2.05vh),21px)}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-actions{margin-top:3.6vh}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-ai{left:34.4%;top:26.5%;width:18.9%}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-brain{left:38.2%;top:12.1%;width:17.5%}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant{right:2.1%;bottom:11.3%;width:22%}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-learn{right:1.3%;top:15.5%;width:24%}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant-paper{
-  clip-path:var(--collage-tear);background-size:145px,17px 17px,17px 17px;filter:none;
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-sun{
+  left:64%;top:53%;width:32%;max-width:none;aspect-ratio:1;transform:translate(-50%,-50%);
  }
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-newsprint{opacity:.65}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-depth-field i{opacity:.30}
- html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-depth-field b{opacity:.55}
- html[data-route=home] .ruler{display:none}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .fn-sun-atmosphere{
+  background-size:.33cqw .33cqw;mask-image:radial-gradient(ellipse at 20% 78%,#000 0,transparent 52%);opacity:.95
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building{
+  left:23.5%;bottom:0;width:23.5%;z-index:3;transform:none;filter:none;opacity:1
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building img{width:100%;height:auto}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-brain{left:38.1%;top:10%;width:18%;rotate:-4deg;z-index:3}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-brain::before{inset:9% 40% 26% -3%;rotate:9deg}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-ai{left:34.25%;top:26.3%;width:16.7%;z-index:6;--depth:3}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-learn{left:75.2%;right:auto;top:15.4%;width:23.4%;--depth:3}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant{left:77.1%;right:auto;bottom:auto;top:57.4%;width:20.8%;--depth:3}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant-paper{
+  clip-path:var(--collage-tear);background-size:9cqw,1cqw 1cqw,1cqw 1cqw;filter:none;
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-assistant .vox-cutout-label{font-size:1.45cqw;padding:.55cqw .9cqw .65cqw}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-newsprint{left:32%;top:20.5%;width:10%;height:17%;rotate:-8deg;opacity:.88;color:#4c4132;z-index:2}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-newsprint span{font-size:.65cqw;line-height:1.35;opacity:.75}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-newsprint-top{left:46.6%;top:-2%;width:8%;height:16%;rotate:18deg;z-index:1}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-depth-field{background:radial-gradient(ellipse at 64% 44%,#153b35,#082824 78%)}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-depth-field i{opacity:.28}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-depth-field b{
+  opacity:.65;background-size:1.8cqw 1.8cqw;mask-image:radial-gradient(ellipse at 69% 35%,#000 10%,transparent 58%);
+ }
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-spatial-lines{position:absolute;inset:0;z-index:0;opacity:.78;mask:none;transform:none}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-spatial-lines svg{width:100%;height:100%;display:block}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-dots-top{right:1%;top:1%;width:10%;height:9%;mask:none;background-size:.95cqw .95cqw}
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-dots-mid{left:40%;top:59%;width:10%;height:12%;mask-image:linear-gradient(130deg,#000,transparent);background-size:.74cqw .74cqw}
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock{
+  padding:0;inset:0;position:fixed;height:0;width:100%;background:none;border:0;box-shadow:none;
+ }
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock .brand{
+  position:absolute;left:calc(var(--ref-x) + var(--ref-width)*.039);top:calc(var(--ref-y) + var(--ref-height)*.034);
+  gap:calc(var(--ref-unit)*.5);min-height:calc(var(--ref-unit)*2.5);padding:0;transform:none;
+ }
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock .brand svg{width:calc(var(--ref-unit)*2.15);height:calc(var(--ref-unit)*2.15)}
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock .brand-name{font-size:calc(var(--ref-unit)*1.2);letter-spacing:-.01em;word-spacing:normal;white-space:pre}
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav{
+  left:calc(var(--ref-x) + var(--ref-width)*.197);top:calc(var(--ref-y) + var(--ref-height)*.034);
+  height:calc(var(--ref-unit)*2.65);padding:0;gap:calc(var(--ref-unit)*1.05);transform:none;
+ }
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav .dock-tab{
+  height:100%;padding:0 calc(var(--ref-unit)*1.28);font-size:calc(var(--ref-unit)*1.12);letter-spacing:0;
+ }
+ html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav::before{
+  clip-path:none;border-radius:0;top:0;bottom:0;rotate:none;transform:translate3d(var(--nav-active-x,0px),0,0);
+ }
 }
 @media(max-width:900px){
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building{left:1%;width:38%;bottom:-4%}

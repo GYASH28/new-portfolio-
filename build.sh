@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 node --check app.js
+node tests/runtime-regression.mjs
 node --check data.js
 node --check src/worlds.js
 node --check src/hero-scroll.js

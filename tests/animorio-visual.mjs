@@ -19,19 +19,18 @@ try {
   await page.goto(base+'/?intro=1');await page.locator('.fn-intro-v2').waitFor();await page.waitForTimeout(600);await shot('intro-construction');await page.waitForTimeout(width===390?650:1000);await shot('intro-type');await page.waitForTimeout(width===390?650:750);await shot('intro-shutter');await page.locator('.fn-intro').waitFor({state:'detached',timeout:7000});await shot('hero');
   assert.equal(await page.locator('.hero .fn-animo-pigment').count(),0);
   const portrait=page.locator('.hero .portrait-frame');
-  await portrait.locator('.fn-portrait-stipple').waitFor({state:'visible'});
+  assert.equal(await portrait.locator('.fn-portrait-stipple').count(),0);
   assert.equal(await portrait.locator('.cover-photo').count(),1);
-  assert.equal(await portrait.locator('.photo').count(),1);
+  assert.equal(await portrait.locator('.cover-print').count(),1);
   assert.equal(await portrait.locator('.lens-ring').count(),1);
-  const texture=await portrait.evaluate(el=>{
-   const c=el.querySelector('canvas.fn-portrait-stipple'),px=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
-   let transparent=0,solid=0,dark=0,light=0;for(let i=0;i<px.length;i+=4){if(px[i+3]===0)transparent++;if(px[i+3]>240){solid++;if(px[i]<65)dark++;if(px[i]>195)light++}}
-   return {w:c.width,h:c.height,transparent,solid,dark,light,clip:getComputedStyle(el.querySelector('.photo')).clipPath};
+  const texture=await page.locator('.hero .fn-hero-surface').evaluate(el=>{
+   const hero=el.closest('.hero').getBoundingClientRect(),layer=el.getBoundingClientRect();
+   return {width:layer.width/hero.width,height:layer.height/hero.height,pointer:getComputedStyle(el).pointerEvents,dots:getComputedStyle(el,'::before').backgroundImage,grain:getComputedStyle(el,'::after').backgroundImage,clip:getComputedStyle(el.closest('.hero').querySelector('.photo')).clipPath,photo:getComputedStyle(el.closest('.hero').querySelector('.cover-photo')).opacity};
   });
-  assert.ok(texture.w>400&&texture.h>300&&texture.transparent>0&&texture.solid>1000&&texture.dark>1000&&texture.light>1000,'stipple preserves silhouette and tonal range');
-  assert.ok(texture.clip.startsWith('circle('),'existing lens stays circular');
-  await shot('hero-stipple');
-
+  assert.ok(texture.width>.99&&texture.height>.99,'texture covers full hero');
+  assert.equal(texture.pointer,'none');assert.ok(texture.dots.includes('hero-dot-surface.svg'));assert.ok(texture.grain.includes('hero-grain-surface.svg'));
+  assert.ok(texture.clip.startsWith('circle('));assert.equal(texture.photo,'1');
+  await shot('hero-full-surface');
   const story=page.locator('[data-story-film]');
   assert.equal(await story.count(),1);assert.equal(await story.locator('button').count(),0);assert.equal(await story.locator('[data-story-print]').count(),3);
   const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(180)};

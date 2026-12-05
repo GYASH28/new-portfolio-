@@ -150,7 +150,7 @@ html:not(.paused) .story-pin .story{position:sticky;top:0;height:100svh;padding:
 .story .story-map{padding:0;align-self:center}
 }
 @media(min-width:1051px) and (min-height:701px){
-html:not(.paused) .work-pin{height:calc(100svh + 245vh)}
+html:not(.paused) .work-pin{height:calc(100svh + 210vh)}
 html:not(.paused) .work-pin .selected{position:sticky;top:0;height:100svh;padding-top:clamp(90px,11vh,130px);padding-bottom:clamp(20px,3vh,40px)}
 .selected .film-progress,.hanging-heading .hanging-kicker{display:none}
 .hanging-pin .hanging-show{grid-template-rows:auto minmax(0,1fr)}

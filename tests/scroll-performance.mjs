@@ -14,17 +14,17 @@ try{
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const cdp=await page.context().newCDPSession(page);
    await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
-   await page.goto(base+route);await page.locator('h1').first().waitFor();
+   await page.goto(base+route+'?perf=1');await page.locator('h1').first().waitFor();
    await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(350);
-   const result=await page.evaluate(async({duration})=>{
+   const result=await page.evaluate(async()=>{
     const times=[],tasks=[];let last=0,observer;
     try{observer=new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration)));observer.observe({type:'longtask',buffered:false})}catch{}
     const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
-    const start=performance.now();
+    const duration=Math.max(2200,max/1250*1000/.85);const start=performance.now();
     await new Promise(resolve=>{function step(t){if(last)times.push(t-last);last=t;let p=Math.min(1,(t-start)/duration);window.scrollTo({top:max*(p<=.85?p/.85:1-(p-.85)/.15*.18),behavior:'instant'});if(p<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)});
-    observer?.disconnect();return {times,tasks,max};
-   },{duration:route==='/'?5600:2300});
-   const a=result.times;results[label][route]={frames:a.length,medianMs:+percentile(a,.5).toFixed(2),p95Ms:+percentile(a,.95).toFixed(2),over33ms:a.filter(x=>x>33.4).length,longTasks:result.tasks.length,scrollPx:result.max,errors};
+    observer?.disconnect();return {times,tasks,max,work:window.FieldScrollTiming||[]};
+   });
+   const a=result.times;results[label][route]={frames:a.length,medianMs:+percentile(a,.5).toFixed(2),p95Ms:+percentile(a,.95).toFixed(2),over33ms:a.filter(x=>x>33.4).length,longTasks:result.tasks.length,scrollPx:result.max,jsP95Ms:result.work.length?+percentile(result.work,.95).toFixed(2):null,errors};
    console.log('SCROLL_METRIC '+label+' '+route+' '+JSON.stringify(results[label][route]));
    if(label==='after')assert.deepEqual(errors,[],route+' runtime errors');
    await page.close();

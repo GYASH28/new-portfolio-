@@ -18,6 +18,13 @@ try {
   }
   await page.goto(base+'/?intro=1');await page.locator('.fn-intro-v2').waitFor();await page.waitForTimeout(600);await shot('intro-construction');await page.waitForTimeout(width===390?650:1000);await shot('intro-type');await page.waitForTimeout(width===390?650:750);await shot('intro-shutter');await page.locator('.fn-intro').waitFor({state:'detached',timeout:7000});await shot('hero');
   assert.equal(await page.locator('.hero .fn-animo-pigment').count(),0);
+  const heroStage=page.locator('.hero');
+  const initialHero=await heroStage.evaluate(el=>({top:el.getBoundingClientRect().top,height:el.getBoundingClientRect().height,position:getComputedStyle(el).position,copy:getComputedStyle(el.querySelector('.hero-copy')).transform,opacity:getComputedStyle(el.querySelector('.hero-copy')).opacity}));
+  assert.equal(initialHero.position,'relative','hero must not pin');
+  await page.evaluate(()=>scrollTo({top:200,behavior:'instant'}));await page.waitForTimeout(200);
+  const scrolledHero=await heroStage.evaluate(el=>({top:el.getBoundingClientRect().top,copy:getComputedStyle(el.querySelector('.hero-copy')).transform,opacity:getComputedStyle(el.querySelector('.hero-copy')).opacity}));
+  assert.ok(Math.abs(initialHero.top-scrolledHero.top-200)<2,'native hero travel');assert.equal(scrolledHero.copy,initialHero.copy);assert.equal(scrolledHero.opacity,initialHero.opacity);
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(200);
   const portrait=page.locator('.hero .portrait-frame');
   assert.equal(await portrait.locator('.fn-portrait-stipple').count(),0);
   assert.equal(await portrait.locator('.cover-photo').count(),1);

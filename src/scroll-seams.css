@@ -1,14 +1,6 @@
-/* Pigment Journey. The incoming chapter itself is the color field.
-   No standalone transition bands, fake pin tails, page snapshots or scroll lock. */
+/* Static chapter palettes and native scroll layout. */
 html[data-route=home] main{position:relative;isolation:isolate}
 html[data-route=home] .fn-scroll-leaf{position:relative}
-.fn-journey-art{position:absolute;top:0;left:0;width:100%;height:100%;display:block;pointer-events:none;overflow:hidden;z-index:-1;--fn-journey-energy:0}
-.fn-journey-fill{fill:var(--fn-journey-target)}
-.fn-journey-rim{fill:#bd633f;opacity:calc(var(--fn-journey-energy)*.64)}
-.fn-journey-cap{fill:var(--fn-journey-from)}
-/* Preserve the existing click-navigation fallback. */
-.fn-route-particles{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;contain:strict;z-index:19}
-@media(prefers-reduced-motion:reduce){.fn-route-particles{display:none!important}}
 /* Original destination palettes, preserving alternating dark/light contrast. */
 html[data-route=home] .fn-scroll-face[data-sheet="03"]{--fn-chapter-pigment:#304846}
 html[data-route=home] .fn-scroll-face[data-sheet="04"]{--fn-chapter-pigment:#f0dfc5}
@@ -30,53 +22,6 @@ html[data-route=home] #selected.fn-scroll-face.exhibit-show{background-color:var
 html[data-route=home] #selected.fn-scroll-face .exhibit-shot{background-color:var(--fn-chapter-pigment)}
 html[data-route=home] .fn-scroll-face.end-cover{background-color:var(--fn-chapter-pigment)}
 
-/* The source-derived wash lives on the existing surface itself. Keep all
-   foregrounds, project lighting, grain and layout rules otherwise unchanged. */
-html[data-route=home] .fn-journey-chapter.sheet:not(.hero),
-html[data-route=home] #selected.fn-journey-chapter.exhibit-show,
-html[data-route=home] .fn-journey-chapter.end-cover{background-color:var(--fn-journey-surface,var(--fn-chapter-pigment))}
-html[data-route=home] #selected.fn-journey-chapter .exhibit-shot{background-color:transparent}
-html[data-route=home] .fn-journey-chapter .fn-journey-art{isolation:isolate}
-html.paused .fn-journey-art,html.hero-lite .fn-journey-art{visibility:hidden!important}
-@media(prefers-reduced-motion:reduce){.fn-journey-art{visibility:hidden!important}}
 
-/* Original sun contracts only at the end of the hero's existing pin. */
-html[data-route=home]:not(.paused):not(.hero-lite) .hero.fn-scroll-face .cover-sun{translate:0 calc(var(--fn-sun-exit,0)*var(--fn-sun-drop,0px));scale:calc(1 - var(--fn-sun-exit,0)*.97)}
-@media(prefers-reduced-motion:reduce){html[data-route=home] .hero.fn-scroll-face .cover-sun{translate:none;scale:none}}
-
-/* White-first correction: actual incoming chapter, not a colored separator.
-   The hero and independent routes retain their original authored surfaces. */
-html[data-route=home] .fn-journey-chapter.sheet:not(.hero),
-html[data-route=home] #selected.fn-journey-chapter.exhibit-show,
-html[data-route=home] .footer.end-cover.fn-journey-chapter{
- background-color:var(--fn-journey-surface,#fff);
-}
-html[data-route=home] .fn-journey-chapter.sheet:not(.hero){
- --base:var(--fn-journey-surface,#fff);
-}
-.fn-journey-cap{fill:#fff}
-html[data-route=home] .fn-journey-chapter[data-journey-active]{
- --fg:var(--fn-journey-ink,#142b2c);
- --accent:var(--fn-journey-accent,#142b2c);
- --rule:var(--fn-journey-rule,#142b2c42);
- color:var(--fg);
-}
-html[data-route=home] #selected.fn-journey-chapter[data-journey-active],
-html[data-route=home] .footer.end-cover.fn-journey-chapter[data-journey-active]{
- color:var(--fn-journey-ink,#142b2c);
-}
-html[data-route=home] #selected.fn-journey-chapter[data-journey-active] .exhibit-shot{
- --exhibit-ink:var(--fn-journey-ink,#142b2c);
- color:var(--exhibit-ink);
-}
-html[data-route=home] #selected.fn-journey-chapter[data-journey-active] :is(.exhibit-copy p,.exhibit-link,.exhibit-count,.exhibit-next,.exhibit-category,.exhibit-link span,.exhibit-all){
- color:var(--fn-journey-ink,#142b2c);border-color:var(--fn-journey-rule,#142b2c42);
-}
-html[data-route=home] #selected.fn-journey-chapter[data-journey-active] .exhibit-light{opacity:calc(var(--fn-journey-light,0)*.57)}
-html[data-route=home] .footer.end-cover.fn-journey-chapter[data-journey-active] :is(.end-name,.end-copy>p,.end-title em,.end-trace,.end-email:hover,.end-name span:hover){
- color:var(--fn-journey-ink,#142b2c)
-}
-html[data-route=home] .fn-journey-chapter[data-journey-active] .btn{
- background:var(--fn-journey-ink,#142b2c);color:var(--fn-journey-surface,#fff);border-color:var(--fn-journey-ink,#142b2c);transition-property:transform
-}
-html[data-route=home] .fn-journey-chapter[data-journey-active] .end-grain{opacity:calc(var(--fn-journey-light,0)*.65)}
+.fn-route-curtain{position:fixed;inset:0;z-index:9990;pointer-events:none;background:var(--route-curtain,#142b2c);transform:scaleX(0);transform-origin:left center}
+@media(prefers-reduced-motion:reduce){.fn-route-curtain{display:none!important}}

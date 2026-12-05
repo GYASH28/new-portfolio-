@@ -23,14 +23,17 @@ try {
   assert.equal(await portrait.locator('.cover-photo').count(),1);
   assert.equal(await portrait.locator('.cover-print').count(),1);
   assert.equal(await portrait.locator('.lens-ring').count(),1);
-  const texture=await page.locator('.hero .fn-hero-surface').evaluate(el=>{
-   const hero=el.closest('.hero').getBoundingClientRect(),layer=el.getBoundingClientRect();
-   return {width:layer.width/hero.width,height:layer.height/hero.height,pointer:getComputedStyle(el).pointerEvents,dots:getComputedStyle(el,'::before').backgroundImage,grain:getComputedStyle(el,'::after').backgroundImage,clip:getComputedStyle(el.closest('.hero').querySelector('.photo')).clipPath,photo:getComputedStyle(el.closest('.hero').querySelector('.cover-photo')).opacity};
-  });
-  assert.ok(texture.width>.99&&texture.height>.99,'texture covers full hero');
-  assert.equal(texture.pointer,'none');assert.ok(texture.dots.includes('hero-dot-surface.svg'));assert.ok(texture.grain.includes('hero-grain-surface.svg'));
-  assert.ok(texture.clip.startsWith('circle('));assert.equal(texture.photo,'1');
-  await shot('hero-full-surface');
+  const particles=page.locator('.hero .fn-hero-particles');
+  await particles.waitFor({state:'visible'});
+  await page.waitForFunction(()=>Number(document.querySelector('.fn-hero-particles')?.dataset.particleFrame)>2);
+  const state=()=>particles.evaluate(el=>{const hero=el.closest('.hero').getBoundingClientRect(),layer=el.getBoundingClientRect(),p=el.getContext('2d').getImageData(0,0,el.width,el.height).data;let hash=0,lit=0,quadrants=[0,0,0,0];for(let i=3;i<p.length;i+=4){if(p[i]>0){lit++;const q=(i-3)/4,x=q%el.width,y=Math.floor(q/el.width);quadrants[(x>=el.width/2?1:0)+(y>=el.height/2?2:0)]++;hash=(Math.imul(hash^i,16777619)^p[i])>>>0}}return {w:layer.width/hero.width,h:layer.height/hero.height,pointer:getComputedStyle(el).pointerEvents,frame:Number(el.dataset.particleFrame),count:Number(el.dataset.particleCount),hash,lit,quadrants,photo:getComputedStyle(el.closest('.hero').querySelector('.cover-photo')).opacity}});
+  const first=await state();await page.waitForTimeout(350);const second=await state();
+  assert.ok(first.w>.99&&first.h>.99&&first.count>300&&first.lit>1000&&first.quadrants.every(n=>n>100),'full hero coverage');
+  assert.equal(first.pointer,'none');assert.equal(first.photo,'1');
+  assert.ok(second.frame>first.frame&&second.hash!==first.hash,'pixels really animate without mouse movement');
+  await shot('hero-particles');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(180);const frozen=await state();await page.waitForTimeout(300);const frozen2=await state();assert.equal(frozen.hash,frozen2.hash,'reduced-motion freeze');assert.equal(frozen.frame,frozen2.frame);
+  await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(180);
   const story=page.locator('[data-story-film]');
   assert.equal(await story.count(),1);assert.equal(await story.locator('button').count(),0);assert.equal(await story.locator('[data-story-print]').count(),3);
   const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(180)};

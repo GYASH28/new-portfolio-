@@ -11,13 +11,13 @@ async function initialize(){
 </button>
 <dialog id="fn-panel" aria-labelledby="fn-interview-title" hidden>
  <header class="fn-head">
-  <div class="fn-head-title"><p class="fn-mark">Field Notes / Dialogue</p><h2 id="fn-interview-title">Interview Mode</h2></div>
+  <div class="fn-head-title"><p class="fn-mark">Field Notes / Dialogue</p><h2 id="fn-interview-title">Your field guide<span aria-hidden="true">.</span></h2></div>
   <div class="fn-head-actions"><button id="fn-reset" type="button" aria-label="Reset conversation" title="New conversation">Reset</button><button id="fn-close" type="button" aria-label="Close interview">Close <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor"/></svg></button></div>
  </header>
  <div class="fn-stage">
   <div class="fn-character">
-   <div class="fn-character-art"><img src="/assets/avatar/idle.webp" alt="" width="192" height="192"><canvas width="192" height="192" aria-hidden="true" hidden></canvas></div>
-   <div class="fn-character-copy"><span class="fn-state" id="fn-state">Ready</span><span class="fn-mark" id="fn-context-title">Field Notes</span><button type="button" id="fn-context-action">Explore this page</button></div>
+   <div class="fn-character-art"><span class="fn-animo-orbit" aria-hidden="true"></span><span class="fn-animo-orbit fn-animo-orbit-inner" aria-hidden="true"></span><img src="/assets/avatar/idle.webp" alt="" width="192" height="192"><canvas width="192" height="192" aria-hidden="true" hidden></canvas></div>
+   <div class="fn-character-copy"><span class="fn-state" id="fn-state">Ready</span><span class="fn-animo-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="fn-mark" id="fn-context-title">Field Notes</span><button type="button" id="fn-context-action">Explore this page</button></div>
   </div>
   <section class="fn-conversation" aria-label="Conversation">
    <div class="fn-spoken" aria-hidden="true"><span class="fn-mark">On the record</span><p id="fn-spoken-copy"></p></div>
@@ -30,7 +30,7 @@ async function initialize(){
   <footer class="fn-footer"><span>Answers from the portfolio records</span><button id="fn-hints" type="button" aria-pressed="true" title="Toggle companion tips">Tips on</button></footer>
  </div>
 </dialog>`;
- document.body.append(host);
+ document.body.append(host);host.dataset.exchange='idle';
  host.dataset.roam='true';host.dataset.gesture='idle';
  const roamToggle=document.createElement('button');roamToggle.type='button';roamToggle.id='fn-roam';roamToggle.textContent='Roam on';roamToggle.setAttribute('aria-pressed','true');host.querySelector('.fn-head-actions').prepend(roamToggle);
  const expand=document.createElement('button');expand.type='button';expand.id='fn-expand';expand.textContent='Focus';expand.setAttribute('aria-label','Focus interview on transcript');expand.setAttribute('aria-pressed','false');host.querySelector('.fn-head-actions').prepend(expand);
@@ -101,7 +101,7 @@ async function initialize(){
  $('#fn-context-action').addEventListener('click',()=>{refreshContext();if(currentContext?.slug)state.last=currentContext.slug;submit(currentContext?.question||'Explore all projects')});
  refreshContext();syncHints();
  function welcome(){let project=catalog.find(p=>location.pathname.replace(/^\/|\/$/g,'')==='project/'+p.slug);return {text:project?'You’re viewing '+project.name+'. Want to know how it works, what was built, or what the record says about its status?':'Hey! I’m your guide to Field Notes. Ask me about Yash’s projects, compare two ideas, or find something relevant to what you’re looking for.',links:[],suggestions:project?['Tell me about this project','How was it built?','What is its status?']:['Explore all projects','Find work for a recruiter','Show AI projects']}}
- function reset(){history=[];state={};log.replaceChildren();let item=welcome();history.push(item);renderMessage(item);suggestions(item.suggestions);save()}
+ function reset(){cancelReply();request++;history=[];state={};log.replaceChildren();let item=welcome();history.push(item);renderMessage(item);suggestions(item.suggestions);save()}
  function stopTransition(){transition.forEach(a=>a.cancel());transition=[]}
  function origin(rect){const d=panel.getBoundingClientRect();return [rect.left+rect.width/2-d.left,rect.top+rect.height/2-d.top]}
  function toggle(open,options={}){
@@ -110,7 +110,7 @@ async function initialize(){
    const trigger=$('.fn-launch-art').getBoundingClientRect();stopTransition();closing=false;homePosition();gesture('stage');panel.hidden=false;
    if(typeof panel.showModal!=='function'){panel.hidden=true;return false}
    panel.showModal();document.documentElement.classList.add('fn-interview-open');launch.setAttribute('aria-expanded','true');host.classList.add('fn-open');
-   syncViewport();miniRest();refreshContext();avatar.open();log.scrollTop=log.scrollHeight;
+   syncViewport();miniRest();refreshContext();exchange('idle');avatar.open();log.scrollTop=log.scrollHeight;
    (matchMedia('(pointer:fine)').matches?input:$('#fn-close')).focus({preventScroll:true});
    if(motionAllowed()&&typeof panel.animate==='function'){
     const [x,y]=origin(trigger),r=art.getBoundingClientRect(),sx=trigger.width/Math.max(r.width,1),dx=(trigger.left+trigger.width/2)-(r.left+r.width/2),dy=(trigger.top+trigger.height/2)-(r.top+r.height/2);
@@ -120,14 +120,17 @@ async function initialize(){
    return true;
   }
   if(!panel.open||closing&&!options.immediate)return;
-  closing=true;stopTransition();
+  closing=true;stopTransition();cancelReply();request++;
   const finish=()=>{if(!closing)return;closing=false;stopTransition();avatar.close();panel.close();panel.hidden=true;launch.setAttribute('aria-expanded','false');host.classList.remove('fn-open','fn-expanded');document.documentElement.classList.remove('fn-interview-open');expand.setAttribute('aria-pressed','false');expand.textContent='Focus';expand.setAttribute('aria-label','Focus interview on transcript');if(options.restore!==false){const target=launch.getClientRects().length&&getComputedStyle(host).visibility!=='hidden'?launch:document.querySelector('main');target?.focus({preventScroll:true})}scheduleRoam(true)};
   if(motionAllowed()&&!options.immediate&&typeof panel.animate==='function'){
    const [x,y]=origin($('.fn-launch-art').getBoundingClientRect());
    const a=panel.animate([{clipPath:`circle(150vmax at ${x}px ${y}px)`,opacity:1},{clipPath:`circle(32px at ${x}px ${y}px)`,opacity:.4}],{duration:230,easing:'ease-in'});transition.push(a);a.finished.then(finish,()=>{});
   }else finish();
  }
- let actionTimer=0,recallIndex=-1,recallDraft='';
+ let actionTimer=0,recallIndex=-1,recallDraft='',replyTimer=0;
+ function cancelReply(){clearTimeout(replyTimer);replyTimer=0;log.querySelector('.fn-animo-typing')?.remove();form.querySelector('button[type=submit]').disabled=false;host.dataset.exchange='idle'}
+ function exchange(name){host.dataset.exchange=name;}
+ input.addEventListener('focus',()=>{if(!replyTimer)exchange('listening')});input.addEventListener('blur',()=>{if(!replyTimer&&host.dataset.exchange==='listening')exchange('idle')});
  function seeRecord(q,result){
   const explicit=/^\s*(?:open|take me to|go to)\b/i.test(q);
   const world=/^\s*(?:show me|take me to|open)\s+.*\b(?:work|world|projects?)\b/i.test(q);
@@ -138,14 +141,18 @@ async function initialize(){
   if(a)actionTimer=setTimeout(()=>{if(panel.open&&!closing)a.click()},motionAllowed()?740:0);
  }
  function submit(q){
-  clearTimeout(actionTimer);q=String(q||'').trim().slice(0,500);if(!q)return;
-  const user={text:q,user:true};history.push(user);renderMessage(user);input.value='';input.style.height='';recallIndex=-1;const id=++request;avatar.submitted(id);gesture('thinking');
+  clearTimeout(actionTimer);q=String(q||'').trim().slice(0,500);if(!q||replyTimer)return;
+  const user={text:q,user:true};history.push(user);renderMessage(user);input.value='';input.style.height='';recallIndex=-1;const id=++request;avatar.submitted(id);gesture('thinking');exchange('thinking');save();
+  form.querySelector('button[type=submit]').disabled=true;
+  const thinking=document.createElement('div');thinking.className='fn-animo-typing';thinking.setAttribute('role','status');thinking.setAttribute('aria-label','Reading portfolio records');thinking.innerHTML='<i></i><i></i><i></i>';log.append(thinking);log.scrollTop=log.scrollHeight;
+  const respond=()=>{replyTimer=0;thinking.remove();form.querySelector('button[type=submit]').disabled=false;if(id!==request)return;
   try{
    const result=/^(thanks|thank you|thx)[!. ]*$/i.test(q)?{text:'You’re welcome! I’m here whenever you want to explore more.',links:[],suggestions:['Explore all projects','Contact Yash'],last:state.last}:answer(q,catalog,state,location.pathname);
    result.compare=/\b(compare|versus|vs|difference)\b/i.test(q)&&result.links?.length===2&&result.links.every(l=>l.project);
    if(/^\s*(?:open|take me to|go to)\b/i.test(q)&&result.links?.[0]?.project){const p=catalog.find(p=>p.slug===result.links[0].project);if(p)result.text=p.name+' — '+(p.tagline||p.desc||'Project record');}
-   state.last=result.last;history.push(result);renderMessage(result);suggestions(result.suggestions||[]);save();avatar.received(id);gesture(/^(thanks|thank you|thx)/i.test(q)?'delight':'reply');seeRecord(q,result);
-  }catch{const result={text:'I couldn’t read that project record. You can still browse the complete archive.',links:[{label:'All projects',href:'/projects/'}]};history.push(result);renderMessage(result);save();avatar.failed(id);gesture('puzzled')}
+   state.last=result.last;history.push(result);exchange('reply');renderMessage(result);suggestions(result.suggestions||[]);save();avatar.received(id);gesture(/^(thanks|thank you|thx)/i.test(q)?'delight':'reply');seeRecord(q,result);
+  }catch{const result={text:'I couldn’t read that project record. You can still browse the complete archive.',links:[{label:'All projects',href:'/projects/'}]};history.push(result);renderMessage(result);save();avatar.failed(id);exchange('error');gesture('puzzled')}
+  }; if(motionAllowed())replyTimer=setTimeout(respond,320);else respond();
  }
  if(history.length){for(const item of history)if(typeof item.text==='string')renderMessage(item);suggestions(history.at(-1)?.suggestions||welcome().suggestions)}else reset();
  launch.addEventListener('click',()=>toggle(true));$('#fn-close').addEventListener('click',()=>{clearTimeout(actionTimer);toggle(false)});

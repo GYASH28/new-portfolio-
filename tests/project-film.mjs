@@ -12,6 +12,10 @@ assert.equal(model.parallax(0,1440).rx,3);assert.equal(model.parallax(.30,1440).
 assert.equal(Array.from(model.buildLayout(13,4).flat()).filter(n=>n>=0).length,13);
 assert.equal(model.buildLayout(13,4).length,7,'balanced rows');
 assert.equal(model.parallax(1,1440).y,1,'camera traverses measured content');
+assert.equal(model.optics(0,486,900).blur,0,'focal plane sharp');
+assert.equal(model.optics(0,486,900).dusk,0);
+assert.equal(model.optics(1,1800,900).dusk,1);
+assert.ok(model.optics(.8,1800,900).blur>model.optics(.8,486,900).blur);
 const output='docs/verification-artifacts/project-film';
 fs.mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -36,7 +40,10 @@ try{
   assert.ok(Math.abs(opening.top)<3&&Math.abs(opening.height-opening.viewport)<3,'opening must fill entire viewport');
   assert.equal(opening.wordFilter,'none','title must be sharp');
   assert.equal(opening.wordOpacity,'1','title must be fully visible');
-  assert.equal(opening.primaryFilter,'none','primary screenshot sharp');
+  assert.equal(opening.primaryFilter,'none','primary frame sharp');
+  const depth=await page.locator('.source-proof-row').first().evaluate(el=>Array.from(el.querySelectorAll('img'),img=>parseFloat(getComputedStyle(img).filter.match(/blur\(([^)]+)/)?.[1]||'0')));
+  assert.equal(depth[1],0,'primary image sharp at opening');
+  assert.ok(depth[0]>depth[1]&&depth[2]>depth[1],'support images softly defocused');
   assert.ok(opening.cardWidth>width*.4,'primary proof must dominate');
   assert.ok(opening.titleBottom<=opening.cardTop+20,'title must not collide with primary proof');
   await page.screenshot({path:output+'/'+width+'-fullscreen-opening.png'});
@@ -45,6 +52,7 @@ try{
   await go(.62);const later=await page.locator('.source-parallax-plane').evaluate(el=>getComputedStyle(el).transform);
   assert.notEqual(first,later,'camera changes during scroll');
   await go(.96);
+  assert.ok(await hero.locator('.source-parallax-stage').evaluate(el=>Number(el.style.getPropertyValue('--spx-dusk')))>.9,'lighting transitions toward dark gallery');
   const visibleLast=await page.locator('.source-proof-row').last().evaluate(e=>{const a=e.getBoundingClientRect(),s=e.closest('.source-parallax-stage').getBoundingClientRect();return Math.min(a.bottom,s.bottom)-Math.max(a.top,s.top)});
   assert.ok(visibleLast>50,'last parallax row must actually enter the viewport');
   await page.screenshot({path:output+'/'+width+'-parallax-travel.png'});
@@ -57,6 +65,7 @@ try{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.source-parallax-stage')).position!=='sticky');
   assert.equal(await page.locator('.source-wall-item').first().evaluate(el=>getComputedStyle(el).transform),'none');
+  assert.equal(await page.locator('.source-proof img').first().evaluate(el=>getComputedStyle(el).filter),'none','reduced motion keeps images sharp');
   assert.deepEqual(errors,[]);
   await page.close();
  }

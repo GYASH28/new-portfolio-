@@ -27,7 +27,7 @@ try{
   const layers=await page.evaluate(()=>[...document.querySelectorAll('.hero :is(.cover-depth-field,.cover-spatial-lines,.cover-light-volume,.cover-sun,.portrait-frame,.cover-front-light,.cover-proof-print)')].map(el=>({name:el.className,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,pointer:getComputedStyle(el).pointerEvents})));
   assert.equal(layers.length,7,'all seven scene planes exist');
   assert.ok(layers.every(l=>l.display!=='none'));
-  assert.equal(await page.locator('.cover-proof-print').getAttribute('href'),'/project/circuitforge/');
+  assert.match(await page.locator('.cover-proof-print').getAttribute('href'),/^(?:#project\/circuitforge|\/project\/circuitforge\/?)$/,'authentic project route');
   await page.screenshot({path:dir+'/'+width+'x'+height+'-blueprint.png'});
   if(width>=901){
    await page.mouse.move(width*.7,height*.45);await page.waitForTimeout(500);

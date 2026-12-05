@@ -24,17 +24,25 @@ try{
   assert.ok(g.portrait.width>100&&g.portrait.height>100,'portrait visible');
   if(width>=901){assert.equal(g.position,'relative');assert.ok(Math.abs(g.hero.height-height)<3,'full viewport');assert.ok(g.title.right<=g.portrait.left+12,'title and portrait safe areas')}
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'no overflow '+width);
-  const layers=await page.evaluate(()=>[...document.querySelectorAll('.hero :is(.cover-depth-field,.cover-spatial-lines,.cover-light-volume,.cover-sun,.portrait-frame,.cover-front-light,.vox-foreground)')].map(el=>({name:el.className,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,pointer:getComputedStyle(el).pointerEvents})));
-  assert.equal(layers.length,7,'all seven scene planes exist');
-  assert.ok(layers.every(l=>l.display!=='none'));
-  assert.equal(await page.locator('.cover-proof-print').count(),0,'no floating mockup');
-  assert.equal(await page.locator('.hero').getAttribute('data-art-direction'),'vox-editorial');
+  assert.equal(await page.locator('.hero').getAttribute('data-cover-revision'),'portrait-first');
+  assert.equal(await page.locator('.vox-foreground,.cover-proof-print').count(),0);
+  assert.equal(await page.locator('.hero-topic-choices button').count(),3);
+  for(const [slug,name] of [['lernio-ai','Lernio AI'],['circuitforge','CircuitForge'],['brace','B.R.A.C.E.']]){
+   const b=page.locator('[data-hero-topic-select="'+slug+'"]');await b.click();
+   assert.equal(await b.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('[data-hero-topic-name]').textContent(),name);
+   assert.ok((await page.locator('[data-hero-topic-link]').getAttribute('href')).includes(slug));
+  }
+  if(width>=901){
+   const frame=await page.locator('.portrait-frame').boundingBox();
+   assert.ok(frame.width>width*.46,'portrait should dominate the composition');
+  }
   await page.screenshot({path:dir+'/'+width+'x'+height+'-blueprint.png'});
   if(width>=901){
    await page.mouse.move(width*.7,height*.45);await page.waitForTimeout(500);
-   const before=await page.locator('.vox-foreground').evaluate(el=>getComputedStyle(el).transform);
+   const before=await page.locator('.portrait-frame').evaluate(el=>getComputedStyle(el).transform);
    await page.mouse.move(width*.92,height*.67);await page.waitForTimeout(500);
-   assert.notEqual(await page.locator('.vox-foreground').evaluate(el=>getComputedStyle(el).transform),before,'foreground tracks pointer');
+   assert.notEqual(await page.locator('.portrait-frame').evaluate(el=>getComputedStyle(el).transform),before,'portrait tracks pointer');
    if(width===1440){
     const boundary=await page.locator('.exhibit-pin').evaluate(el=>el.getBoundingClientRect().top+scrollY);
     await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),Math.max(0,boundary-400));

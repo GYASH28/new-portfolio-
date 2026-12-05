@@ -56,18 +56,25 @@ function mount(main){
   ['sliced','.exhibit-copy h3','gallery'],
   ['letterbox','.fn-story-middle h2,.fn-story-close h2','story'],
   ['ink','.about-title,.about-spread h2','page'],
-  ['fog','.atlas-chapter h2,.sp-world-exit h2','page'],
+  ['fog','.atlas-chapter h2','atlas'],
+  ['fog','.sp-world-exit h2','page'],
+  ['lead','.atlas-film-project h3','film'],
+  ['lead','.sp-stage-top h1','station-title'],
+  ['focus','.sp-station-name,.sp-station-tag','station'],
   ['distort','.archive-heading h2','page'],
   ['stretch','.end-title','page'],
   ['lead','.exhibit-header h2','arrival'],
   ['lead','.chapter-heading h2,.field-log h2,.section-intro h2,.contact h2,.contact h1,.world-collection-heading h2,.method h2','page'],
-  ['focus','.chapter-content > p,.about-opening-copy > p,.about-spread > div > p,.dossier-type > p','page']
+  ['focus','.exhibit-copy p','gallery'],
+  ['focus','.fn-story-close p','story'],
+  ['focus','.chapter-content p,.about-opening-copy > p,.about-spread > div > p,.dossier-type > p','page'],
+  ['lead','h1,h2,h3,.end-name','page']
  ];
  for(const [effect,selector,driver] of rules){
   for(const el of main.querySelectorAll(selector)){
-   if(el.hasAttribute('data-type-reveal')||el.closest('.hero,.sr-only,[aria-live],form')||!el.textContent.trim())continue;
+   if(el.hasAttribute('data-type-reveal')||el.closest('.hero,.sr-only,[aria-live],form,.sp-object,.archive-results,.archive-ledger,.fn-story-a11y')||!el.textContent.trim())continue;
    el.dataset.typeReveal=effect;el.dataset.typeDriver=driver;
-   if(effect==='lead'||effect==='sliced')fragments(el,effect==='sliced');
+   if((effect==='lead'||effect==='sliced')&&!el.closest('.sp-station-info'))fragments(el,effect==='sliced');
    if(effect==='distort')makeFilter();
    if(driver==='page')targets.push({el,effect,top:0,height:0,last:-1});
   }

@@ -1,0 +1,85 @@
+name: Hero reference verification
+on:
+  push:
+    branches: ['qa/hero-reference-playwright']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/hero-qa
+          npm install --prefix /tmp/hero-qa playwright
+          /tmp/hero-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Build before and after from actual repository
+        run: |
+          git worktree add --detach /tmp/hero-before 1d6f3596690270f0620ee01146b3520f402b305d
+          (cd /tmp/hero-before && bash build.sh)
+          bash build.sh
+          git diff --name-only 1d6f3596690270f0620ee01146b3520f402b305d 85fe45c24fb176fa90fdf81f67ce56a6eaa2a989
+          cp -R /tmp/hero-before/site /tmp/hero-qa/before
+          cp -R site /tmp/hero-qa/after
+      - name: Capture all resolutions
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/hero-verification"
+          export OUTPUT="$GITHUB_WORKSPACE/hero-verification"
+          cd /tmp/hero-qa
+          python3 -m http.server 4173 > /tmp/hero-qa/server.log 2>&1 &
+          cat > capture.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const out=process.env.OUTPUT;
+          const sizes=[[1672,941],[1920,1080],[2560,1330],[1440,900],[1366,768]];
+          (async()=>{
+           const browser=await chromium.launch({headless:true});
+           const report=[];
+           for(const mode of ['before','after'])for(const [width,height] of sizes){
+            const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+            await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+            // The app expects absolute asset paths, so each build has its own origin.
+            const origin=mode==='before'?'http://127.0.0.1:4174':'http://127.0.0.1:4175';
+            await page.goto(origin,{waitUntil:'networkidle'});
+            await page.locator('#hero').waitFor({state:'visible'});
+            await page.evaluate(()=>document.fonts.ready);
+            await page.waitForTimeout(1100);
+            await page.mouse.move(0,0);
+            await page.screenshot({path:out+'/'+mode+'-'+width+'x'+height+'.png'});
+            const layout=await page.evaluate(()=>{
+             const get=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,visibility:c.visibility,display:c.display,opacity:c.opacity,font:c.fontSize,tracking:c.letterSpacing,filter:c.filter}};
+             const box=get('#hero');
+             const els=Object.fromEntries(['.hero-pin','#hero','.hero-copy h1','.hero-subline','.cover-cta','.dock .brand-name','.dock nav','.dock-tools','#probe','#fn-assistant','.cover-paper','.portrait-frame','.cover-sun','.vox-brain','.vox-ai','.vox-learn','.vox-assistant','.vox-building','.vox-bottom-tear','.vox-newsprint-top'].map(s=>[s,get(s)]));
+             return {els,heroVisible:document.documentElement.hasAttribute('data-hero-visible'),scrollbar: getComputedStyle(document.documentElement).scrollbarWidth,overflow:document.documentElement.scrollWidth>innerWidth,ratio:box.w/box.h,brand:document.querySelector('.brand-name').childNodes[0].textContent.trim(),images:[...document.querySelectorAll('#hero img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0}))}
+            });
+            if(mode==='after'){
+              await page.evaluate(()=>scrollTo(0,innerHeight+30));
+              await page.waitForTimeout(800);
+              layout.afterScroll=await page.evaluate(()=>({heroVisible:document.documentElement.hasAttribute('data-hero-visible'),companion:getComputedStyle(document.querySelector('#fn-assistant')).display,scrollY}));
+            }
+            report.push({mode,width,height,errors,layout});await page.close();
+           }
+           await browser.close();fs.writeFileSync(out+'/geometry.json',JSON.stringify(report,null,2));
+           console.log(JSON.stringify(report.map(r=>({mode:r.mode,width:r.width,height:r.height,ratio:r.layout.ratio,errors:r.errors,overflow:r.layout.overflow,afterScroll:r.layout.afterScroll})),null,2));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          python3 -m http.server 4174 --directory before > /tmp/hero-qa/before.log 2>&1 &
+          python3 -m http.server 4175 --directory after > /tmp/hero-qa/after.log 2>&1 &
+          node capture.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hero-reference-before-after
+          path: hero-verification/
+          retention-days: 14

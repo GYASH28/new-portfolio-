@@ -29,20 +29,34 @@
   p=clamp(p);
   const dark=luma(to)<.32;
   const tint=dark?safeStart(to,'#ffffff','#142b2c'):to;
-  const morph=clamp((p-.10)/.68);
-  const deepen=ease((p-.78)/.22);
-  const surface=p<.78?'#ffffff':blend(tint,to,deepen);
+  const morph=clamp((p-.32)/.48);
+  const deepen=ease((p-.80)/.20);
+  const surface=p<.80?'#ffffff':blend(tint,to,deepen);
   const ink=luma(surface)>=.179?'#000000':'#ffffff';
-  return {surface,tint,morph,ink,visible:p>.10&&p<.78,done:p>=1,
+  return {surface,tint,morph,ink,visible:p>.32&&p<.80,done:p>=1,
    accent:ink==='#ffffff'?'#ffffff':'#142b2c',light:ink==='#000000'};
  }
- function arrival(top,y,h){return clamp((y+h*.98-top)/Math.max(1,h*.88))}
+ function arrival(top,y,h,first=false,nav=0){
+  // The first route surface is completely white at scroll zero. Later
+  // surfaces get a white lead-in, even when the next chapter peeks in.
+  return clamp(first?(y-Math.max(0,top-nav))/Math.max(1,h*.70):(y+h*.74-top)/Math.max(1,h*.68));
+ }
+ // One recurring amber seed. Adjacent chapters use the same boundary x;
+ // the path is a pure function of scroll, including reverse and fast jumps.
+ function traverse(p,w,h,index=0,origin=.72){
+  p=clamp(p);const start=index===0?origin:(index%2?.27:.73),end=index%2?.73:.27;
+  const x=mix(start,end,ease(p))+Math.sin(p*Math.PI*2)*.055;
+  const y=h*(p+.045*Math.sin(p*Math.PI*4)*Math.sin(p*Math.PI));
+  const radius=Math.max(8,Math.min(22,w*.019));
+  const squash=1+.18*Math.sin(p*Math.PI*4)*Math.sin(p*Math.PI);
+  return {x:x*w,y,rx:radius*squash,ry:radius/squash};
+ }
  function sunExit(top,y,h){return ease((y-(top-h*1.17))/Math.max(1,h*.27))}
- function pose(p,w,h,index=0,origin=.72){
+ function pose(p,w,h,index=0,origin=.72,seed=null){
   p=clamp(p);w=Math.max(1,w);h=Math.max(1,h);
   const grow=ease((p-.065)/.90),motion=ease(p/.84);
   const x0=(index===0?origin:index%2?.24:.76)*w;
-  const cx=mix(x0,w*(index%2?.57:.43),motion),cy=mix(Math.min(30,h*.04),h*.42,motion);
+  const cx=seed?seed.x:mix(x0,w*(index%2?.57:.43),motion),cy=seed?seed.y:mix(Math.min(30,h*.04),h*.42,motion);
   const stretch=mix(.42,.95,ease(p/.62));
   const reach=Math.max(...[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>Math.hypot(x-cx,(y-cy)/stretch)));
   const radius=mix(5,reach*1.34,grow),energy=Math.sin(Math.PI*p)**1.5;
@@ -111,5 +125,5 @@
   }
   raf=requestAnimationFrame(frame);return job;
  }
- g.FieldScrollSeams=Object.freeze({progress,blend,luma,contrast,safeStart,whiteFirst,arrival,sunExit,pose,cell,transition});
+ g.FieldScrollSeams=Object.freeze({progress,blend,luma,contrast,safeStart,whiteFirst,arrival,traverse,sunExit,pose,cell,transition});
 })(globalThis);

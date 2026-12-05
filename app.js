@@ -268,25 +268,26 @@ dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDoc
 let scrollLeaves=[],storyThread=null;
 function mountScrollLeaves(){
  scrollLeaves=[];storyThread=null;
- if(route!=='home'||!globalThis.FieldScrollSeams)return;
- const children=[...main.children].filter(el=>el.matches('.hero-pin,.exhibit-pin,.sheet,.end-cover'));
- $('.type-band',main)?.remove();
+ if(!globalThis.FieldScrollSeams)return;
+ const homeRoute=route==='home';
+ const children=homeRoute?[...main.children].filter(el=>el.matches('.hero-pin,.exhibit-pin,.sheet,.end-cover')):[...main.querySelectorAll(':scope > .sheet,:scope > .end-cover,:scope > .atlas-hub > .atlas-chapter,:scope > .sp-world > .sp-travel,:scope > .sp-world > .sheet,:scope > .world-page > .sheet,:scope > .case-dossier > .sheet')];
+ if(homeRoute) $('.type-band',main)?.remove();
  for(const [index,stage] of children.entries()){
-  const pin=stage.matches('.hero-pin,.exhibit-pin'),visual=pin?stage.firstElementChild:stage;
+  const pin=stage.matches('.hero-pin,.exhibit-pin,.sp-travel'),visual=pin?stage.firstElementChild:stage;
   stage.classList.add('fn-scroll-leaf');stage.dataset.seamIndex=String(index);
   visual.classList.add('fn-scroll-face');
   let art=null;
-  if(index){
+  if(!homeRoute||index){
    // This is a background layer of the REAL section, not a new section.
    const ns='http://www.w3.org/2000/svg';art=document.createElementNS(ns,'svg');
    art.setAttribute('class','fn-journey-art');art.setAttribute('aria-hidden','true');art.setAttribute('focusable','false');
    art.setAttribute('preserveAspectRatio','none');
-   art.innerHTML='<path class="fn-journey-rim"/><path class="fn-journey-fill"/><path class="fn-journey-cap"/>';
+   art.innerHTML='<path class="fn-journey-rim"/><path class="fn-journey-fill"/><path class="fn-journey-cap"/><ellipse class="fn-journey-dot"/>';
    visual.prepend(art);visual.classList.add('fn-journey-chapter');
   }
   scrollLeaves.push({leaf:stage,visual,pin,index,art,top:0,height:0,hold:0});
  }
- storyThread={chapters:[],origin:.72};
+ storyThread={chapters:[],origin:.72,home:homeRoute};
 }
 function measureScrollLeaves(){
  const t=storyThread,model=globalThis.FieldScrollSeams;if(!scrollLeaves.length||!t||!model)return;
@@ -305,29 +306,39 @@ function measureScrollLeaves(){
  for(const o of scrollLeaves){
   const r=o.leaf.getBoundingClientRect(),style=getComputedStyle(o.visual);
   o.top=r.top+scrollY;o.height=o.visual.offsetHeight;o.hold=0;
-  const authored=style.getPropertyValue('--fn-chapter-pigment').trim();
-  const bg=authored|| (style.backgroundColor==='rgba(0, 0, 0, 0)'?(style.getPropertyValue('--base').trim()||'#142b2c'):style.backgroundColor);
-  sections.push({bg,ink:style.color});
+  // Read authored colors rather than our previous frame during remeasurement.
+  const was=o.visual.classList.contains('fn-journey-chapter');
+  if(was)o.visual.classList.remove('fn-journey-chapter');
+  const original=getComputedStyle(o.visual),authored=original.getPropertyValue('--fn-chapter-pigment').trim();
+  const bg=authored||(original.backgroundColor==='rgba(0, 0, 0, 0)'?(original.getPropertyValue('--world-paper').trim()||original.getPropertyValue('--base').trim()||'#142b2c'):original.backgroundColor);
+  const ink=original.color;
+  if(was)o.visual.classList.add('fn-journey-chapter');
+  sections.push({bg,ink});
  }
  t.chapters=[];
- for(let i=1;i<sections.length;i++){
-  const o=scrollLeaves[i],from=sections[i-1].bg,to=sections[i].bg,ink=sections[i].ink;
-  const height=Math.max(1,Math.min(h,o.height)),base='#ffffff';
+ for(let i=t.home?1:0;i<sections.length;i++){
+  const o=scrollLeaves[i],from=sections[i-1]?.bg||'#fff',to=sections[i].bg,ink=sections[i].ink;
+  if(!o.art)continue;
+  const height=Math.max(1,o.height),base='#ffffff';
   o.art.setAttribute('viewBox','0 0 '+w+' '+height);o.art.style.height=height+'px';
   o.visual.style.setProperty('--fn-journey-target',to);
   o.visual.style.setProperty('--fn-journey-from',from);
   o.visual.style.setProperty('--fn-journey-start',base);
-  t.chapters.push({el:o.visual,art:o.art,index:i-1,top:o.top,w,h:height,from,to,base,ink,last:-1,fill:$('.fn-journey-fill',o.art),rim:$('.fn-journey-rim',o.art),cap:$('.fn-journey-cap',o.art)});
+  t.chapters.push({el:o.visual,art:o.art,index:i-(t.home?1:0),top:o.top,w,h:height,travel:Math.max(height,o.leaf.offsetHeight),first:!t.home&&i===0,from,to,base,ink,last:-1,lastDot:-1,fill:$('.fn-journey-fill',o.art),rim:$('.fn-journey-rim',o.art),cap:$('.fn-journey-cap',o.art),dot:$('.fn-journey-dot',o.art)});
  }
  updateScrollLeaves(scrollY,h,motionOff()||root.classList.contains('hero-lite'));
 }
 function updateScrollLeaves(y,h,off){
  const t=storyThread,model=globalThis.FieldScrollSeams;if(!t||!model)return;
  if(t.sun&&t.chapters.length){const exit=off?0:model.sunExit(t.chapters[0].top,y,h);const key=exit.toFixed(4);if(key!==t.lastSun){t.lastSun=key;t.sun.style.setProperty('--fn-sun-exit',key)}}
- for(const s of t.chapters){
-  const p=off?1:model.arrival(s.top,y,h);
-  if(Math.abs(p-s.last)<.0004&&p!==1&&p!==0)continue;
-  if(p===s.last)continue;s.last=p;
+ for(const [i,s] of t.chapters.entries()){
+  const start=s.first?Math.max(0,s.top-navHeight):s.top-h*.74;
+  const end=t.chapters[i+1]?t.chapters[i+1].top-h*.74:s.top+s.travel;
+  const p=off?1:clamp((y-start)/Math.max(1,Math.min(h*(s.first?.70:.68),end-start)));
+  const q=off?0:clamp((y-start)/Math.max(1,end-start));
+  if(Math.abs(p-s.last)<.0004&&Math.abs(q-s.lastDot)<.0004&&p!==1&&p!==0)continue;
+  if(p===s.last&&q===s.lastDot)continue;s.last=p;s.lastDot=q;
+  const seed=model.traverse(q,s.w,s.h,s.index,t.origin);
   const phase=model.whiteFirst(p,s.to);
   s.el.dataset.journey=p.toFixed(4);
   s.el.toggleAttribute('data-journey-active',!phase.done);
@@ -336,9 +347,13 @@ function updateScrollLeaves(y,h,off){
   s.el.style.setProperty('--fn-journey-accent',phase.accent);
   s.el.style.setProperty('--fn-journey-rule',phase.light?'#142b2c42':'#ffffff55');
   s.el.style.setProperty('--fn-journey-light',String(p));
-  s.art.style.visibility=phase.visible?'visible':'hidden';
+  const moving=!off&&q>0&&q<1;
+  s.art.style.visibility=phase.visible||moving?'visible':'hidden';
+  s.dot.style.visibility=moving?'visible':'hidden';
+  for(const [attr,value] of Object.entries({cx:seed.x,cy:seed.y,rx:seed.rx,ry:seed.ry}))s.dot.setAttribute(attr,value.toFixed(2));
+  s.fill.style.visibility=s.rim.style.visibility=s.cap.style.visibility=phase.visible?'visible':'hidden';
   if(!phase.visible)continue;
-  const f=model.pose(phase.morph,s.w,s.h,s.index,t.origin);
+  const f=model.pose(phase.morph,s.w,s.h,s.index,t.origin,seed);
   s.fill.setAttribute('d',f.field);s.fill.style.fill=phase.tint;
   s.rim.setAttribute('d',f.rim);s.rim.style.fill=model.safeStart('#bd633f',phase.tint,'#142b2c');
   s.cap.setAttribute('d',f.cap);
@@ -350,7 +365,7 @@ function leafNaturalTop(el){
  return o?o.leaf.getBoundingClientRect().top+scrollY:el.getBoundingClientRect().top+scrollY;
 }
 
-function render(r,anchor='',focus=true){cleanup();route=r;root.dataset.route=r.startsWith('project/')?'case':r.startsWith('world/')?'world':r;filter={group:'all',view:'index',query:''};let p=r.startsWith('project/')?project(r.slice(8)):null;main.innerHTML=r==='home'?home():r==='projects'?work():r.startsWith('world/')?renderProjectWorld(r.slice(6)):r==='about'?about():r==='contact'?contact(true)+footer():p?casePage(p):notFound();if(r==='home')mountScrollLeaves();watchFooter();document.title=`${p?p.name:r==='projects'?'Project worlds':r.startsWith('world/')?(WORLDS[r.slice(6)]?.label||'World'):r==='about'?'About':r==='contact'?'Contact':r==='home'?'Yash Ganesh':'File missing'} — Field Notes`;$('#routeStatus').textContent=document.title;normalizeRouteLinks(document);navActive();if(r==='projects'){drawArchive();if($('#deck-name'))updateDeck(0);window.FieldWorlds?.mountAtlas()}heroEl=$('.hero');canvas=$('.network');frameEl=$('.portrait-frame');ctx=canvas?.getContext('2d')||null;sceneEls=$$('[data-scene]');if(r==='home'){try{mountHeroScroll()}catch(err){console.error('Hero initialization:',err);heroScrollCleanup();$('.hero-pin')?.classList.add('hero-fallback')}}prepareTypography();if(!motionOff()&&r!=='home')$('h1',main)?.classList.add('route-heading');window.scrollTo(0,0);if(anchor){const el=document.getElementById(anchor);if(el){const leaf=el.closest('.fn-scroll-leaf');if(leaf)scrollTo({top:leaf.getBoundingClientRect().top+scrollY,behavior:'instant'});else el.scrollIntoView({block:'start'});if(anchor==='main')el.focus({preventScroll:true})}}else if(focus)$('h1',main)?.focus({preventScroll:true});dirty=true;lastY=scrollY;wake();if(r.startsWith('world/')){try{window.FieldWorlds?.mount(r.slice(6),PROJECTS)}catch(e){console.error('World scene initialization',e)}}}
+function render(r,anchor='',focus=true){cleanup();route=r;root.dataset.route=r.startsWith('project/')?'case':r.startsWith('world/')?'world':r;filter={group:'all',view:'index',query:''};let p=r.startsWith('project/')?project(r.slice(8)):null;main.innerHTML=r==='home'?home():r==='projects'?work():r.startsWith('world/')?renderProjectWorld(r.slice(6)):r==='about'?about():r==='contact'?contact(true)+footer():p?casePage(p):notFound();mountScrollLeaves();watchFooter();document.title=`${p?p.name:r==='projects'?'Project worlds':r.startsWith('world/')?(WORLDS[r.slice(6)]?.label||'World'):r==='about'?'About':r==='contact'?'Contact':r==='home'?'Yash Ganesh':'File missing'} — Field Notes`;$('#routeStatus').textContent=document.title;normalizeRouteLinks(document);navActive();if(r==='projects'){drawArchive();if($('#deck-name'))updateDeck(0);window.FieldWorlds?.mountAtlas()}heroEl=$('.hero');canvas=$('.network');frameEl=$('.portrait-frame');ctx=canvas?.getContext('2d')||null;sceneEls=$$('[data-scene]');if(r==='home'){try{mountHeroScroll()}catch(err){console.error('Hero initialization:',err);heroScrollCleanup();$('.hero-pin')?.classList.add('hero-fallback')}}prepareTypography();if(!motionOff()&&r!=='home')$('h1',main)?.classList.add('route-heading');window.scrollTo(0,0);if(anchor){const el=document.getElementById(anchor);if(el){const leaf=el.closest('.fn-scroll-leaf');if(leaf)scrollTo({top:leaf.getBoundingClientRect().top+scrollY,behavior:'instant'});else el.scrollIntoView({block:'start'});if(anchor==='main')el.focus({preventScroll:true})}}else if(focus)$('h1',main)?.focus({preventScroll:true});dirty=true;lastY=scrollY;wake();if(r.startsWith('world/')){try{window.FieldWorlds?.mount(r.slice(6),PROJECTS)}catch(e){console.error('World scene initialization',e)}}}
 
 function routeHref(h){
  if(typeof h!=='string')return '/';

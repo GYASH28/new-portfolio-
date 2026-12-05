@@ -47,6 +47,6 @@
   const rise=phase(p,0,.36),turn=phase(p,.12,.80),resolve=phase(p,.74,1);
   return {open:rise*(1-.74*resolve),spin:rise*58+turn*147,sector:-rise*24-turn*104,zoom:1+.18*rise-.14*resolve,drift:rise*(1-.45*resolve),light:rise*(1-.50*resolve)};
  }
- const smooth=(from,to,dt)=>from+(to-from)*(1-Math.exp(-dt/48));
+ const smooth=(from,to,dt)=>from+(to-from)*(1-Math.exp(-dt/42));
  g.FieldHeroScroll=Object.freeze({sample,smooth,beats,steps,cinema,process,sun});
 })(globalThis);

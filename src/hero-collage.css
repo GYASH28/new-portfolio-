@@ -344,20 +344,20 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
  content:"";display:block;background:#eeb500;height:3px;margin:4px 5% 0;transform:rotate(-2deg);
 }
 @media(min-width:901px){
- html[data-route=home] .dock{position:fixed;inset:0 0 auto;height:clamp(64px,11vh,104px);padding:0 4.1vw;display:flex;align-items:flex-start;padding-top:3.25vh;gap:0;background:transparent;border:0;box-shadow:none;color:#101714}
- html[data-route=home] .dock .brand{position:relative;flex:none;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111714;box-shadow:none;border-radius:0;min-height:42px;min-width:0}
- html[data-route=home] .dock .brand svg{width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px);fill:#f2b600;padding:0;outline:0;transform:none;box-shadow:none;background:none}
- html[data-route=home] .dock .brand-name{font-size:clamp(14px,1.22vw,21px);font-weight:750;color:#111714;letter-spacing:-.045em}
- html[data-route=home] .dock .brand-name::after,html[data-route=home] .dock .brand-name small{display:none}
- html[data-route=home] .dock nav{position:relative;margin-left:4.8vw;width:auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:1.15vw;padding:0;height:44px;background:transparent;border:0;box-shadow:none;color:#111714;border-radius:0}
- html[data-route=home] .dock nav::before,html[data-route=home] .dock nav::after,html[data-route=home] .dock nav :is(.nav-line,#dock-progress,.tab-glyph,.tab-code,.tab-corner){display:none}
- html[data-route=home] .dock nav .dock-tab{min-width:0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 1.3vw;gap:0;font:650 clamp(15px,1.22vw,21px)/1 var(--body,Arial,sans-serif);color:#111714;background:none;border:0;box-shadow:none;border-radius:0;isolation:isolate}
- html[data-route=home] .dock nav .dock-tab[aria-current=page]::before{content:"";display:block;position:absolute;inset:1px -3px;z-index:-1;background:#f7b900;clip-path:polygon(4% 4%,100% 0,96% 91%,0 100%,2% 74%,0 58%,3% 42%,1% 22%);transform:rotate(-1deg)}
- html[data-route=home] .dock nav .dock-tab[aria-current=page],html[data-route=home] .dock nav .dock-tab:not([aria-current=page]):is(:hover,:focus-visible){color:#111714;background:none}
- html[data-route=home] .dock .dock-tools{margin-left:auto;align-self:flex-start;gap:3px;opacity:.7}
- html[data-route=home] .dock .dock-tools button{background:transparent;border-color:#e4d8bd28;color:#f3e8d1;box-shadow:none}
- html[data-route=home] .dock .dock-tools:focus-within,html[data-route=home] .dock .dock-tools:hover{opacity:1}
- html[data-route=home] .ruler{display:none}
+ html[data-route=home][data-hero-visible] .dock{position:fixed;inset:0 0 auto;height:clamp(64px,11vh,104px);padding:0 4.1vw;display:flex;align-items:flex-start;padding-top:3.25vh;gap:0;background:transparent;border:0;box-shadow:none;color:#101714}
+ html[data-route=home][data-hero-visible] .dock .brand{position:relative;flex:none;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111714;box-shadow:none;border-radius:0;min-height:42px;min-width:0}
+ html[data-route=home][data-hero-visible] .dock .brand svg{width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px);fill:#f2b600;padding:0;outline:0;transform:none;box-shadow:none;background:none}
+ html[data-route=home][data-hero-visible] .dock .brand-name{font-size:clamp(14px,1.22vw,21px);font-weight:750;color:#111714;letter-spacing:-.045em}
+ html[data-route=home][data-hero-visible] .dock .brand-name::after,html[data-route=home][data-hero-visible] .dock .brand-name small{display:none}
+ html[data-route=home][data-hero-visible] .dock nav{position:relative;margin-left:4.8vw;width:auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:1.15vw;padding:0;height:44px;background:transparent;border:0;box-shadow:none;color:#111714;border-radius:0}
+ html[data-route=home][data-hero-visible] .dock nav::before,html[data-route=home][data-hero-visible] .dock nav::after,html[data-route=home][data-hero-visible] .dock nav :is(.nav-line,#dock-progress,.tab-glyph,.tab-code,.tab-corner){display:none}
+ html[data-route=home][data-hero-visible] .dock nav .dock-tab{min-width:0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 1.3vw;gap:0;font:650 clamp(15px,1.22vw,21px)/1 var(--body,Arial,sans-serif);color:#111714;background:none;border:0;box-shadow:none;border-radius:0;isolation:isolate}
+ html[data-route=home][data-hero-visible] .dock nav .dock-tab[aria-current=page]::before{content:"";display:block;position:absolute;inset:1px -3px;z-index:-1;background:#f7b900;clip-path:polygon(4% 4%,100% 0,96% 91%,0 100%,2% 74%,0 58%,3% 42%,1% 22%);transform:rotate(-1deg)}
+ html[data-route=home][data-hero-visible] .dock nav .dock-tab[aria-current=page],html[data-route=home][data-hero-visible] .dock nav .dock-tab:not([aria-current=page]):is(:hover,:focus-visible){color:#111714;background:none}
+ html[data-route=home][data-hero-visible] .dock .dock-tools{margin-left:auto;align-self:flex-start;gap:3px;opacity:.7}
+ html[data-route=home][data-hero-visible] .dock .dock-tools button{background:transparent;border-color:#e4d8bd28;color:#f3e8d1;box-shadow:none}
+ html[data-route=home][data-hero-visible] .dock .dock-tools:focus-within,html[data-route=home][data-hero-visible] .dock .dock-tools:hover{opacity:1}
+ html[data-route=home][data-hero-visible] .ruler{display:none}
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent]{
   position:relative!important;top:auto!important;height:100svh!important;min-height:540px!important;max-height:none!important;
   display:block!important;padding:0!important;overflow:hidden;isolation:isolate;
@@ -423,4 +423,16 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
 }
 @media(prefers-reduced-motion:reduce){
  html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant-float{animation:none}
+}
+
+/* The lower paper ribbon actually occludes the portrait, leaving the
+   deep-green negative space visible under the diagonal, as in the reference. */
+@media(min-width:901px){
+ html[data-route=home] .hero[data-collage-art=transparent] :is(.portrait-frame,.cover-portrait-shadow){
+  clip-path:polygon(0 0,100% 0,100% 70%,94% 72%,89% 73%,83% 75%,78% 77%,73% 80%,68% 82%,63% 84%,58% 86%,53% 87%,48% 89%,43% 90%,38% 91%,33% 92%,28% 93%,23% 93%,18% 94%,13% 94%,8% 95%,3% 96%,0 96%);
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-brain::before{
+  content:"";position:absolute;inset:3% 15% 9% -15%;background:#f3b700;
+  background-image:url('/assets/img/grain.webp');clip-path:var(--collage-tear);rotate:10deg;z-index:-1;
+ }
 }

@@ -29,9 +29,9 @@ function measure(){
  for(const item of fieldSections){measureFilm(item,y)}
  lastY=-1;
 }
-function update(y,h,disabled,force=false){
- if(!main||(!force&&lastY===y&&lastOff===disabled))return;lastY=y;lastOff=disabled;
- for(const item of fieldSections)updateFilm(item,y,h,disabled);
+function update(y,h,disabled,force=false,rawY=y){
+ if(!main||(!force&&lastY===y&&lastOff===disabled&&fieldSections.every(item=>item.rawY===rawY)))return;lastY=y;lastOff=disabled;
+ for(const item of fieldSections){item.rawY=rawY;updateFilm(item,rawY,h,disabled)}
  for(const d of details){if(!disabled&&((d.last===1&&y>d.top+d.h+h*.25)||(d.last===0&&y+h<d.top-h*.2)))continue;const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.58),.06+(d.delay||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}
 }
  // Magnetic button, adapted from the supplied demos, on actual controls only.
@@ -111,7 +111,7 @@ function updateFilm(item,y,h,disabled){
  if(pinned!==item.pinned)measureFilm(item,y);
  if(disabled||!item.pinned){
   item.el.removeAttribute('data-story-progress');item.middle.removeAttribute('aria-hidden');item.close.removeAttribute('aria-hidden');item.close.inert=false;item.person.removeAttribute('aria-hidden');
-  for(const el of item.prints)el.removeAttribute('aria-hidden');
+  for(const el of item.prints){el.removeAttribute('aria-hidden');el.style.removeProperty('transform');el.style.removeProperty('opacity');el._wasShown=false}
   return;
  }
  const p=Math.round(clamp((y-item.top)/item.travel)*10000)/10000;if(Math.abs(p-item.last)<.00025&&p!==0&&p!==1||p===item.last)return;item.last=p;
@@ -120,7 +120,7 @@ function updateFilm(item,y,h,disabled){
  for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);
  visible(stage,'middle',s.middleAlpha);visible(stage,'person',s.personAlpha);visible(stage,'close',s.closeAlpha);
  for(const [i,el] of item.prints.entries()){
-  const a=s.prints[i];for(const [k,v] of Object.entries({x:f(a.x*w)+'px',y:f(a.y*H)+'px',scale:a.s,r:f(a.r)+'deg',turn:f(a.t)+'deg',z:f(a.z*Math.min(w,H))+'px',alpha:a.a,cut:f(a.c)+'%',caption:a.caption,vis:a.a>.003?'visible':'hidden'}))prop(el,k,v);
+  const a=s.prints[i],shown=a.a>.003;prop(el,'vis',shown?'visible':'hidden');if(shown||el._wasShown){const transform='translate3d(calc(-50% + '+f(a.x*w)+'px),calc(-50% + '+f(a.y*H)+'px),'+f(a.z*Math.min(w,H))+'px) rotateZ('+f(a.r)+'deg) rotateY('+f(a.t)+'deg) scale('+f(a.s)+')';if(el.style.transform!==transform)el.style.transform=transform;const alpha=String(f(a.a));if(el.style.opacity!==alpha)el.style.opacity=alpha;prop(el,'cut',f(a.c)+'%');prop(el,'caption',f(a.caption))}el._wasShown=shown;
   attr(el,'aria-hidden',a.a<.05);const z=String(10+Math.round((a.z+1)*100));if(el.style.zIndex!==z)el.style.zIndex=z;
  }
  attr(item.middle,'aria-hidden',s.middleAlpha<.05);attr(item.person,'aria-hidden',s.personAlpha<.05);attr(item.close,'aria-hidden',s.closeAlpha<.05);if(item.close.inert!==(s.closeAlpha<.05))item.close.inert=s.closeAlpha<.05;

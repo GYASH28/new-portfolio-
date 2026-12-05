@@ -16,7 +16,15 @@ try{
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow');
    assert.deepEqual(errors,[],path+' runtime errors');
   }
-  await page.goto('http://127.0.0.1:4173/');await page.locator('#fn-launch').click();
+  await page.goto('http://127.0.0.1:4173/');await page.locator('.fn-intro').waitFor({state:'detached',timeout:9000});await page.locator('#motion').click();assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('paused')),true);await page.locator('#motion').click();assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('paused')),false);
+  if(width===1440){
+   await page.mouse.move(230,220);await page.locator('.fn-field-cursor[data-visible]').waitFor();assert.equal(await page.locator('.fn-field-cursor').count(),1);
+   await page.locator('.hero .cover-cta').hover();await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='action');
+   await page.locator('#motion').click();assert.equal(await page.locator('.fn-field-cursor[data-visible]').count(),0);await page.locator('#motion').click();
+   await page.locator('.exhibit-pin').evaluate(e=>scrollTo({top:e.getBoundingClientRect().top+scrollY+(e.offsetHeight-innerHeight)*.35,behavior:'instant'}));await page.waitForTimeout(150);
+   assert.ok(await page.locator('.exhibit-shot[data-exhibit-culled]').count()>0);assert.equal(await page.locator('.exhibit-track').evaluate(e=>getComputedStyle(e).transform),'none');
+  }
+  await page.locator('#fn-launch').click();
   await page.locator('#fn-input').fill('Tell me about CircuitForge');
   await page.locator('#fn-form button[type=submit]').click();
   await page.waitForFunction(()=>document.querySelector('#fn-log .fn-message.fn-guide:last-child')!==null||document.querySelectorAll('#fn-log .fn-message.fn-guide').length>=2);

@@ -30,11 +30,11 @@ jobs:
           from PIL import Image, ImageDraw
           from pathlib import Path
           import base64
-          root=Path('docs/verification-artifacts/evidence-v5')
+          root=Path('docs/verification-artifacts/scroll-film-v6')
           for width in ('1440','390'):
               files=list(root.glob(width+'-*.jpg'))
               if not files: continue
-              order=['process','tools','lab','hero','projects','companion','intro-construction','intro-type','intro-shutter']
+              order=['process-entry','process-middle','process-end','toolbox-entry','toolbox-middle','toolbox-end','experiments-entry','experiments-end','subject-notes-entry','subject-notes-end'] if width=='1440' else ['process-frame-0','process-frame-1','process-frame-2','toolbox-frame-0','toolbox-frame-2','experiments-frame-0','experiments-frame-1','subject-notes-frame-0','subject-notes-frame-1']
               size=(320,200) if width=='1440' else (146,300)
               sheet=Image.new('RGB',(size[0]*3,(size[1]+24)*((len(order)+2)//3)), '#ffffff')
               draw=ImageDraw.Draw(sheet)
@@ -51,6 +51,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: evidence-v5-visual-review
-          path: docs/verification-artifacts/evidence-v5/
+          name: scroll-film-v6-visual-review
+          path: docs/verification-artifacts/scroll-film-v6/
           if-no-files-found: warn

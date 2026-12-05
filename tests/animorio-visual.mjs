@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const base=process.env.TEST_URL||'http://127.0.0.1:4173';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-fs.mkdirSync('docs/verification-artifacts/scroll-film-v6',{recursive:true});
-const dir='docs/verification-artifacts/scroll-film-v6';
+fs.mkdirSync('docs/verification-artifacts/continuous-story-v7',{recursive:true});
+const dir='docs/verification-artifacts/continuous-story-v7';
 try {
  for(const width of [390,1440]){
   const height=900,page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
@@ -18,21 +18,18 @@ try {
   }
   await page.goto(base+'/?intro=1');await page.locator('.fn-intro-v2').waitFor();await page.waitForTimeout(600);await shot('intro-construction');await page.waitForTimeout(width===390?650:1000);await shot('intro-type');await page.waitForTimeout(width===390?650:750);await shot('intro-shutter');await page.locator('.fn-intro').waitFor({state:'detached',timeout:7000});await shot('hero');
   assert.equal(await page.locator('.hero .fn-animo-pigment').count(),0);
-  for(const [id,n] of [['process',3],['toolbox',4],['experiments',2],['subject-notes',2]]){
-   const chapter=page.locator('#'+id);assert.equal(await chapter.locator('[data-film-frame]').count(),n);
-   assert.equal(await chapter.locator('button').count(),0,'no click-driven tabs');
-   if(width>900){
-    const go=async p=>{await chapter.evaluate((el,p)=>{const stage=el.querySelector('.fn-film-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(180)};
-    for(const [name,p,i] of [['entry',.04,0],['middle',.5,Math.round((n-1)/2)],['end',.96,n-1],['reverse',.04,0]]){
-     await go(p);assert.equal(await chapter.locator('[data-film-active]').count(),1);
-     const active=Number(await chapter.locator('[data-film-active]').getAttribute('data-film-frame'));
-     if(name==='middle')assert.ok(Math.abs(active-(n-1)/2)<=.5);else assert.equal(active,i,id+' '+name);
-     await shot(id+'-'+name);
-    }
-   }else{
-    for(let i=0;i<n;i++){const frame=chapter.locator('[data-film-frame="'+i+'"]');await frame.scrollIntoViewIfNeeded();assert.equal(await frame.isVisible(),true);assert.equal(await frame.getAttribute('aria-hidden'),null);await shot(id+'-frame-'+i)}
-   }
+  const story=page.locator('[data-story-film]');
+  assert.equal(await story.count(),1);assert.equal(await story.locator('button').count(),0);assert.equal(await story.locator('[data-story-print]').count(),3);
+  const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(180)};
+  const samples=[];
+  for(const [name,p] of [['opening',.015],['slit',.15],['build',.28],['unfold',.43],['row',.55],['handoff',.70],['portrait',.91],['return',.43]]){
+   await go(p);const actual=Number(await story.getAttribute('data-story-progress'));assert.ok(Math.abs(actual-p)<.025,'scroll progress '+actual+' != '+p);
+   const state=await story.evaluate(el=>[...el.querySelectorAll('[data-story-print]')].map(p=>getComputedStyle(p).transform));
+   if(name==='unfold')samples.push(state);if(name==='return')assert.deepEqual(state,samples[0],'reverse scrub geometry');
+   await shot('story-'+name);
   }
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal(await story.locator('.fn-story-stage').evaluate(el=>getComputedStyle(el).position),'relative');
+  await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(100);
   assert.equal(await page.locator('#contact [data-contact-form]').count(),1);
   assert.equal(await page.locator('footer.end-cover .end-name').count(),1);
   assert.equal(await page.locator('.fn-animo-pigment,.fn-journey-art,.fn-study-droplet').count(),0);

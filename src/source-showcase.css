@@ -270,3 +270,29 @@
  }
  html:not(.paused) .source-wall-item:is(:focus-visible,:focus-within) .source-wall-image{clip-path:none}
 }
+
+
+/* Open gallery surfaces: images are the composition, not bordered cards. */
+.source-worlds{border:0}
+.source-proof,.source-wall-image{
+ border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+.source-wall-image img{background:transparent}
+.source-wall-image .sp-specimen{background:transparent;color:inherit}
+.source-wall-item .source-wall-image:has(.sp-specimen){background:#f0e7d6;color:#142b2c}
+.source-proof>span{
+ background:linear-gradient(transparent,#142b2caa);padding:22px 12px 9px;
+}
+@media(min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .source-proof,
+ html:not(.paused) .source-proof-row:first-child [data-proof=merit-os],
+ html:not(.paused) .source-proof-row:first-child .source-proof:not([data-proof=merit-os]){
+  box-shadow:none;border:0;background:transparent;border-radius:0;
+ }
+ html:not(.paused) .source-proof-row:not(:first-child) .source-proof{
+  clip-path:inset(calc((1 - var(--row-open,1))*14%) 0);
+ }
+ html:not(.paused) .source-wall-item .source-wall-image{
+  clip-path:inset(calc((1 - var(--wall-scale,1))*8%) 0);
+ }
+}

@@ -50,24 +50,24 @@ function exhibitArt(key, highPriority = false) {
 }
 
 function exhibitChapter(key, world, index, projects) {
-  const files = projects.filter(project => project.archive?.group === key).length;
-  return `<section class="atlas-chapter" id="atlas-${key}" data-world="${key}" aria-labelledby="atlas-title-${key}">
-    <div class="atlas-copy">
-      ${index === 0 ? '<h1 tabindex="-1">Four worlds.<br><em>One practice.</em></h1>' : ''}
-      <div class="atlas-label">
-        <p class="atlas-count mono">${files} project${files === 1 ? '' : 's'}</p>
-        <h2 id="atlas-title-${key}" tabindex="-1">${esc(world.label)}</h2>
-        <p class="atlas-description">${exhibitNotes[key]}</p>
-        <div class="atlas-actions">
-          <a class="atlas-enter" href="/world/${key}/" aria-label="Explore ${esc(world.label)}">Explore world <span aria-hidden="true">↗</span></a>
-          ${index === 0 ? '<a class="atlas-enter atlas-mobile-index" href="#archive" data-anchor="archive">Project index <span aria-hidden="true">↓</span></a>' : ''}
+  const files = projects.filter(project => project.archive?.group === key);
+  return `<section class="atlas-chapter" id="atlas-${key}" data-world="${key}" style="--atlas-stops:${files.length}" aria-labelledby="atlas-title-${key}">
+    <div class="atlas-frame">
+      <div class="atlas-copy">
+        ${index === 0 ? '<h1 tabindex="-1" class="sr-only">Projects</h1>' : ''}
+        <div class="atlas-label">
+          <h2 id="atlas-title-${key}" tabindex="-1">${esc(world.label)}</h2>
+          <div class="atlas-actions">
+            <a class="atlas-enter" href="/world/${key}/" aria-label="Explore ${esc(world.label)}">Explore world <span aria-hidden="true">↗</span></a>
+            ${index === 0 ? '<a class="atlas-enter atlas-mobile-index" href="#archive" data-anchor="archive">Project index <span aria-hidden="true">↓</span></a>' : ''}
+          </div>
         </div>
       </div>
+      <figure class="atlas-stage">${exhibitArt(key, index === 0)}</figure>
+      <div class="atlas-film-projects">
+        ${files.map((p,i)=>`<a class="atlas-film-project" data-film-project="${i}" href="${path(p)}" aria-label="View ${esc(p.name)}"><div class="atlas-film-capture">${capture(p,key)}</div><h3>${esc(p.name)} <span aria-hidden="true">↗</span></h3></a>`).join('')}
+      </div>
     </div>
-    <figure class="atlas-stage">
-      ${exhibitArt(key, index === 0)}
-      <figcaption>${esc(world.subtitle)}</figcaption>
-    </figure>
   </section>`;
 }
 
@@ -129,12 +129,38 @@ function mountAtlas() {
     const amount = 1 - Math.exp(-dt / 45);
     const off = motionOff();
     const rects = sections.map(section => section.getBoundingClientRect());
+    const rail=hub.querySelector('.atlas-index');
+    const top=parseFloat(getComputedStyle(rail).top)||0;
+    const line=top+rail.offsetHeight;
     const pointerRect = pointer?.stage.getBoundingClientRect();
     let closest = 0, distance = Infinity, moving = false;
 
     rects.forEach((rect, i) => {
-      const center = rect.top + rect.height / 2;
-      const gap = Math.abs(center - height * .54);
+      const section=sections[i],frame=section.querySelector('.atlas-frame');
+      const frameRect=frame.getBoundingClientRect();
+      const pinned=!off&&getComputedStyle(frame).position==='sticky';
+      const travel=Math.max(1,section.offsetHeight-frame.offsetHeight);
+      const p=pinned?clamp((line-rect.top)/travel,0,1):0;
+      const center=frameRect.top+frameRect.height/2;
+      const gap=pinned?Math.max(rect.top-line,line-rect.bottom,0)+Math.abs(frameRect.top-line)*.01:Math.abs(center-height*.54);
+      const projects=[...section.querySelectorAll('.atlas-film-project')];
+      const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+      const approach=ease(p/.19), station=clamp((p-.19)/.74,0,1)*Math.max(0,projects.length-1);
+      const selected=Math.round(station);
+      const film=frame.style;
+      film.setProperty('--atlas-progress',p.toFixed(4));
+      film.setProperty('--atlas-approach',approach.toFixed(4));
+      film.setProperty('--atlas-focus',ease(1-Math.abs(station-selected)).toFixed(4));
+      frame.toggleAttribute('data-atlas-pinned',pinned);
+      projects.forEach((project,j)=>{
+        const delta=station-j,active=j===selected;
+        const distance=Math.abs(delta),alpha=pinned?approach*ease(1-distance):1;
+        project.style.setProperty('--film-alpha',alpha.toFixed(4));
+        project.style.setProperty('--film-distance',clamp(delta,-1,1).toFixed(4));
+        project.style.setProperty('--film-focus',ease(1-distance).toFixed(4));
+        const hidden=pinned&&(!active||approach<.25)&&!project.contains(document.activeElement);
+        project.inert=hidden;project.toggleAttribute('data-film-active',!hidden);
+      });
       if (gap < distance) {
         distance = gap;
         closest = i;
@@ -184,7 +210,7 @@ function mountAtlas() {
     if (!destination) return;
     event.preventDefault();
     destination.scrollIntoView({ behavior: motionOff() ? 'instant' : 'smooth', block: 'start' });
-    destination.querySelector('h1,h2').focus({preventScroll:true});
+    destination.querySelector('h2')?.focus({preventScroll:true});
   }, {signal});
 
   const inRange = new Set();
@@ -294,6 +320,8 @@ function frame(t) {
   select(jump ?? Math.round(station));
 
   const approach = clamp(progress / .19);
+  const typeFocus=off?1:Math.min(1,Math.max(0,(1-Math.abs(station-Math.round(station))-.4)/.6));
+  stage.style.setProperty('--station-type-p',typeFocus.toFixed(3));
   const focus = off ? 0 : approach * approach * (3 - 2 * approach);
   mx += (px - mx) * ease;
   my += (py - my) * ease;

@@ -403,3 +403,5 @@ html.paused .exhibit-world .sp-near .sp-object {
   transform: translateY(-4px);
 }
 html.paused .exhibit-world .sp-exit-links .sp-district { transform: none; transition: none; }
+
+@media(prefers-reduced-motion:no-preference){html:not(.paused) .exhibit-world .sp-travel{height:calc(100svh + var(--stops)*96svh)}}

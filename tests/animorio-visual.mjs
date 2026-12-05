@@ -23,10 +23,11 @@ try {
   assert.equal(await portrait.locator('.cover-photo').count(),1);
   assert.equal(await portrait.locator('.cover-print').count(),1);
   assert.equal(await portrait.locator('.lens-ring').count(),1);
-  const disc=page.locator('.cover-sun .fn-disc-grooves');
+  const disc=page.locator('.cover-sun .fn-sun-atmosphere');
+  assert.equal(await page.locator('.cover-sun svg,.fn-disc-lathe').count(),0,'mechanical elements removed');
   await disc.waitFor({state:'visible'});
   const discPose=()=>disc.evaluate(el=>getComputedStyle(el).transform);
-  const discFirst=await discPose();await page.waitForTimeout(550);assert.notEqual(await discPose(),discFirst,'hero disc rotates at idle');
+  const discFirst=await discPose();await page.waitForTimeout(550);assert.notEqual(await discPose(),discFirst,'hero disc light moves at idle');
   await shot('hero-disc');
   const particles=page.locator('.hero .fn-hero-particles');
   await particles.waitFor({state:'visible'});

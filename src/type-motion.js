@@ -74,7 +74,7 @@ function mount(main){
   for(const el of main.querySelectorAll(selector)){
    if(el.hasAttribute('data-type-reveal')||el.closest('.hero,.sr-only,[aria-live],form,.sp-object,.archive-results,.archive-ledger,.fn-story-a11y')||!el.textContent.trim())continue;
    el.dataset.typeReveal=effect;el.dataset.typeDriver=driver;
-   if((effect==='lead'||effect==='sliced')&&!el.closest('.sp-station-info'))fragments(el,effect==='sliced');
+   if((effect==='lead'||effect==='sliced'||effect==='fog')&&!el.closest('.sp-station-info'))fragments(el,effect==='sliced');
    if(effect==='distort')makeFilter();
    if(driver==='page')targets.push({el,effect,top:0,height:0,last:-1});
   }

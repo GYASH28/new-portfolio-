@@ -58,3 +58,6 @@ html.paused .fn-animo-brace{display:none}
 
 /* Scroll owns the frame: never let legacy sheet transitions interpolate a second time. */
 .fn-animo-surface{transition-property:none!important}
+
+.fn-animo-surface[data-animo-phase=paper] .fn-animo-pigment{display:none!important}
+.fn-animo-surface[data-animo-phase] .about-opening-disc{transition:none}

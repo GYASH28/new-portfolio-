@@ -41,3 +41,17 @@ html.paused .fn-animo-pigment{display:none}
 html.paused .fn-animo-detail[data-animo-detail=paint]{-webkit-text-fill-color:currentColor}
 html.paused .fn-animo-detail[data-animo-detail=focus]{filter:none}
 @media(prefers-reduced-motion:reduce){.fn-animo-detail[data-animo-detail=paint]{-webkit-text-fill-color:currentColor}.fn-animo-detail[data-animo-detail=focus]{filter:none}.fn-animo-detail[data-animo-detail=trace]{stroke-dashoffset:0}.method-track>span,.compartment .part,.archive-zone .case-file,.experiment-list .case-file{transition:none!important}}
+
+.archive-ledger{position:relative}.fn-animo-brace{position:absolute;left:0;top:0;width:7px;height:var(--brace-h,45px);transform:translateY(var(--brace-y,0));border-left:2px solid var(--accent,#bd633f);border-block:2px solid var(--accent,#bd633f);pointer-events:none;opacity:0;transition:transform .36s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.8,.2,1),opacity .2s;z-index:3}.fn-animo-brace.is-visible{opacity:1}
+.fn-animo-detail[data-animo-detail=ledger]{translate:calc((1 - var(--animo-p,1))*-9px) 0}
+.archive-ledger .index-row{transition:background .25s,padding-left .3s cubic-bezier(.2,.8,.2,1)}.archive-ledger .index-row:hover{padding-left:12px}
+main :is(.btn,.atlas-enter,.sp-case-link){transition:background-color .28s,color .28s,scale .25s,box-shadow .28s}
+main :is(.btn,.atlas-enter,.sp-case-link):not(.hero *):hover{box-shadow:3px 4px 0 color-mix(in srgb,currentColor 24%,transparent)}
+main :is(.btn,.atlas-enter,.sp-case-link):not(.hero *):active{scale:.96}
+.dock .dock-tab .tab-glyph{transition:rotate .35s cubic-bezier(.2,.8,.2,1),scale .35s cubic-bezier(.2,.8,.2,1)}
+.dock .dock-tab:hover .tab-glyph{rotate:-8deg;scale:1.10}
+.dock .dock-tab:active .tab-glyph{scale:.90}
+.end-links a{transition:background .3s,color .3s}
+.end-links a span{transition:translate .35s cubic-bezier(.2,.8,.2,1)}.end-links a:hover span{translate:4px 0}
+html.paused .fn-animo-brace{display:none}
+@media(prefers-reduced-motion:reduce){.fn-animo-brace{display:none}.dock .dock-tab .tab-glyph,.end-links a span,.archive-ledger .index-row{transition:none!important;rotate:none!important;scale:none!important;translate:none!important}}

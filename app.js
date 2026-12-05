@@ -334,7 +334,7 @@ function updateScrollLeaves(y,h,off){
  for(const [i,s] of t.chapters.entries()){
   const start=s.first?Math.max(0,s.top-navHeight):s.top-h*.74;
   const end=t.chapters[i+1]?t.chapters[i+1].top-h*.74:s.top+s.travel;
-  const p=off?1:model.arrival(s.top,y,h,s.first,navHeight);
+  const p=off?1:clamp((y-start)/Math.max(1,Math.min(h*(s.first?.70:.68),end-start)));
   const q=off?0:clamp((y-start)/Math.max(1,end-start));
   if(Math.abs(p-s.last)<.0004&&Math.abs(q-s.lastDot)<.0004&&p!==1&&p!==0)continue;
   if(p===s.last&&q===s.lastDot)continue;s.last=p;s.lastDot=q;

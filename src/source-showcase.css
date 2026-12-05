@@ -234,3 +234,39 @@
 @media(prefers-reduced-motion:reduce){
  .source-proof img{filter:none!important}
 }
+
+
+/* Project-specific cuts: a physical lens gate, not a second scroll engine.
+   Mild edge falloff is kept outside the main focal area. */
+.source-worlds{
+ background:#172e2d;color:#f3e7cf;border-bottom-color:#e3d5be24;
+}
+.source-worlds a:last-child{color:#e4b977}
+.source-wall::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:linear-gradient(90deg,#0717130d,transparent 13%,transparent 87%,#0717130d);
+}
+@media(min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .source-parallax-stage::after{
+  background-image:radial-gradient(ellipse at 50% 48%,transparent 48%,#142b2c08 78%,#142b2c1c 100%),linear-gradient(0deg,#172e2d,transparent 40%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url%28%23n%29' opacity='.075' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-size:100% 100%,100% calc(var(--spx-handoff,0)*100%),180px 180px;
+  background-repeat:no-repeat,no-repeat,repeat;
+  background-position:center,bottom,center;
+  box-shadow:none;opacity:.85;
+ }
+ html:not(.paused) .source-proof-row:not(:first-child) .source-proof{
+  clip-path:inset(calc((1 - var(--row-open,1))*14%) 0 calc((1 - var(--row-open,1))*14%) 0 round 5px);
+ }
+ html:not(.paused) .source-proof-row:not(:first-child) .source-proof:is(:hover,:focus-visible){clip-path:none}
+ html:not(.paused) .source-wall-head h2{
+  --type-p:var(--wall-entry,1);
+  transform:translate3d(0,calc((1 - var(--wall-entry,1))*30px),0);
+  clip-path:inset(calc((1 - var(--wall-entry,1))*32%) -.12em calc((1 - var(--wall-entry,1))*32%) -.12em);
+  filter:blur(calc((1 - var(--wall-entry,1))*3px));
+ }
+ html:not(.paused) .source-wall-head h2 .fn-type-word{--type-p:var(--wall-entry,1)}
+ html:not(.paused) .source-wall-item .source-wall-image{
+  clip-path:inset(calc((1 - var(--wall-scale,1))*8%) 0 calc((1 - var(--wall-scale,1))*8%) 0 round 4px);
+ }
+ html:not(.paused) .source-wall-item:is(:focus-visible,:focus-within) .source-wall-image{clip-path:none}
+}

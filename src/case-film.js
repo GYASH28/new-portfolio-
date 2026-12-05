@@ -31,7 +31,7 @@ function mount(main){
 }
 function measure(){
  if(!dossier)return;
- if(hero&&stage){const r=hero.getBoundingClientRect();heroTop=r.top+g.scrollY;travel=Math.max(1,hero.offsetHeight-stage.offsetHeight);last=-1}
+ if(hero&&stage){const copy=stage.querySelector('.dossier-type');stage.removeAttribute('data-case-fit');if(copy&&stage.classList.contains('has-evidence')&&copy.offsetHeight>stage.clientHeight*.73)stage.setAttribute('data-case-fit','natural');const r=hero.getBoundingClientRect();heroTop=r.top+g.scrollY;travel=Math.max(1,hero.offsetHeight-stage.offsetHeight);last=-1}
  for(const t of [...chapters,...photos,...beats]){const r=t.el.getBoundingClientRect();t.top=r.top+g.scrollY;t.h=r.height;t.last=-1;t.read=-1}
 }
 function update(y,h,off){

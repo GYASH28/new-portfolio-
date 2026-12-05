@@ -39,7 +39,7 @@
  function arrival(top,y,h,first=false,nav=0){
   // The first route surface is completely white at scroll zero. Later
   // surfaces get a white lead-in, even when the next chapter peeks in.
-  return clamp(first?(y-top+nav)/Math.max(1,h*.70):(y+h*.74-top)/Math.max(1,h*.68));
+  return clamp(first?(y-Math.max(0,top-nav))/Math.max(1,h*.70):(y+h*.74-top)/Math.max(1,h*.68));
  }
  // One recurring amber seed. Adjacent chapters use the same boundary x;
  // the path is a pure function of scroll, including reverse and fast jumps.

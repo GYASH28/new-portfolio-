@@ -55,3 +55,29 @@ jobs:
           name: continuous-story-v7-visual-review
           path: docs/verification-artifacts/continuous-story-v7/
           if-no-files-found: warn
+
+  scroll-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          git worktree add --detach /tmp/field-notes-before 11e4ad65366ca67e31cdfe549fe1d2cae2f3d539
+          (cd /tmp/field-notes-before && bash build.sh)
+          bash build.sh
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4174 --directory /tmp/field-notes-before/site >/tmp/before-http.log 2>&1 &
+          python3 -m http.server 4173 --directory site >/tmp/after-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          node tests/scroll-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scroll-performance-comparison
+          path: docs/verification-artifacts/continuous-story-v7/scroll-performance.json

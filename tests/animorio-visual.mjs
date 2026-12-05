@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const base=process.env.TEST_URL||'http://127.0.0.1:4173';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-fs.mkdirSync('docs/verification-artifacts/evidence-v5',{recursive:true});
-const dir='docs/verification-artifacts/evidence-v5';
+fs.mkdirSync('docs/verification-artifacts/scroll-film-v6',{recursive:true});
+const dir='docs/verification-artifacts/scroll-film-v6';
 try {
  for(const width of [390,1440]){
   const height=900,page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
@@ -18,17 +18,23 @@ try {
   }
   await page.goto(base+'/?intro=1');await page.locator('.fn-intro-v2').waitFor();await page.waitForTimeout(600);await shot('intro-construction');await page.waitForTimeout(width===390?650:1000);await shot('intro-type');await page.waitForTimeout(width===390?650:750);await shot('intro-shutter');await page.locator('.fn-intro').waitFor({state:'detached',timeout:7000});await shot('hero');
   assert.equal(await page.locator('.hero .fn-animo-pigment').count(),0);
-  await page.locator('#process').scrollIntoViewIfNeeded();await page.waitForTimeout(200);await shot('process');
-  for(const [id,count] of [['process',3],['tool',5],['lab',2]]){
-   for(let i=0;i<count;i++){
-    const b=page.locator('[data-'+id+'-tab="'+i+'"]');await b.scrollIntoViewIfNeeded();await b.click();
-    assert.equal(await b.getAttribute('aria-pressed'),'true');
-    assert.equal(await page.locator('[data-'+id+'-panel]:not([hidden])').count(),1);
-    assert.equal(await page.locator('[data-'+id+'-panel="'+i+'"]').isVisible(),true);
+  for(const [id,n] of [['process',3],['toolbox',4],['experiments',2],['subject-notes',2]]){
+   const chapter=page.locator('#'+id);assert.equal(await chapter.locator('[data-film-frame]').count(),n);
+   assert.equal(await chapter.locator('button').count(),0,'no click-driven tabs');
+   if(width>900){
+    const go=async p=>{await chapter.evaluate((el,p)=>{const stage=el.querySelector('.fn-film-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(180)};
+    for(const [name,p,i] of [['entry',.04,0],['middle',.5,Math.round((n-1)/2)],['end',.96,n-1],['reverse',.04,0]]){
+     await go(p);assert.equal(await chapter.locator('[data-film-active]').count(),1);
+     const active=Number(await chapter.locator('[data-film-active]').getAttribute('data-film-frame'));
+     if(name==='middle')assert.ok(Math.abs(active-(n-1)/2)<=.5);else assert.equal(active,i,id+' '+name);
+     await shot(id+'-'+name);
+    }
+   }else{
+    for(let i=0;i<n;i++){const frame=chapter.locator('[data-film-frame="'+i+'"]');await frame.scrollIntoViewIfNeeded();assert.equal(await frame.isVisible(),true);assert.equal(await frame.getAttribute('aria-hidden'),null);await shot(id+'-frame-'+i)}
    }
   }
-  await page.locator('#toolbox').scrollIntoViewIfNeeded();await page.waitForTimeout(850);await shot('tools');
-  await page.locator('#experiments').scrollIntoViewIfNeeded();await page.waitForTimeout(850);await shot('lab');
+  assert.equal(await page.locator('#contact [data-contact-form]').count(),1);
+  assert.equal(await page.locator('footer.end-cover .end-name').count(),1);
   assert.equal(await page.locator('.fn-animo-pigment,.fn-journey-art,.fn-study-droplet').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflows');
 

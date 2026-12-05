@@ -8,6 +8,7 @@ node --check src/hero-scroll.js
 node --check src/pacing.js
 node --check src/weighted-scroll.js
 node --check src/type-motion.js
+node --check src/source-showcase.js
 node --check src/interaction-craft.js
 node --check src/hero-particles.js
 node --check src/scroll-seams.js

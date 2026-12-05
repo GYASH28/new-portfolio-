@@ -163,3 +163,9 @@ html:not([data-route=home]) .fn-replay{display:none}
 .fn-v2-plate .fn-v2-index{position:absolute;top:21%;left:11%;font:10px var(--mono,monospace);letter-spacing:.14em;color:#eeb44c80}
 @keyframes fn-v2-plate{0%,29%{opacity:0;scale:1.1}43%,68%{opacity:1;scale:1}76%,100%{opacity:0;scale:.98}}
 @media(max-width:760px){.fn-v2-title{font-size:clamp(76px,22vw,138px)}.fn-v2-logo{width:min(66vw,260px)}.fn-v2-small{margin-bottom:16px;letter-spacing:.19em}.fn-v2-strap{margin-top:20px;letter-spacing:.08em}.fn-v2-plate .fn-v2-index{font-size:8px}}
+
+/* Before the first RAF, the mounted film is an opaque continuation of the
+   pre-paint cover. No page, unstyled logo or navigation can flash through. */
+.fn-intro:not([data-running]){background:#142b2c}
+.fn-intro:not([data-running]) .fn-v2-ground{opacity:1}
+.fn-intro-system .fn-v2-title,.fn-intro-system .fn-v2-plate::before{font-family:system-ui,sans-serif}

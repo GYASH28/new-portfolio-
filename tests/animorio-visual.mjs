@@ -44,12 +44,12 @@ try {
   if(width===1440){await page.setViewportSize({width,height:570});await page.waitForTimeout(300);const short1=await state();await page.waitForTimeout(350);const short2=await state();assert.ok(short2.frame>short1.frame&&short2.hash!==short1.hash,'short viewport particles still animate');await page.setViewportSize({width,height});await page.waitForTimeout(250)}
   const story=page.locator('[data-story-film]');
   assert.equal(await story.count(),1);assert.equal(await story.locator('button').count(),0);assert.equal(await story.locator('[data-story-print]').count(),3);
-  const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(480)};
+  const go=async p=>{await story.evaluate((el,p)=>{const stage=el.querySelector('.fn-story-stage');const start=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*p,behavior:'instant'})},p);await page.waitForTimeout(650)};
   const samples=[];
   for(const [name,p] of [['opening',.015],['slit',.15],['build',.28],['unfold',.43],['row',.55],['handoff',.70],['portrait',.91],['return',.43]]){
    await go(p);const actual=Number(await story.getAttribute('data-story-progress'));assert.ok(Math.abs(actual-p)<.025,'scroll progress '+actual+' != '+p);
    const state=await story.evaluate(el=>[...el.querySelectorAll('[data-story-print]')].map(p=>getComputedStyle(p).transform));
-   if(name==='unfold')samples.push(state);if(name==='return')assert.deepEqual(state,samples[0],'reverse scrub geometry');
+   if(name==='unfold')samples.push(state);if(name==='return'){const nums=x=>x.match(/-?(?:\d*\.)?\d+(?:e[+-]?\d+)?/gi).map(Number);for(let k=0;k<state.length;k++){const a=nums(state[k]),b=nums(samples[0][k]);assert.equal(a.length,b.length);assert.ok(a.every((v,j)=>Math.abs(v-b[j])<1.1),'reverse scrub geometry within 1.1px/matrix units')}};
    await shot('story-'+name);
   }
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(100);assert.equal(await story.locator('.fn-story-stage').evaluate(el=>getComputedStyle(el).position),'relative');

@@ -11,7 +11,7 @@ const lerp=(a,b,p)=>a+(b-a)*p;
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function parallax(p,width){
  p=clamp(p);const entry=clamp(p/.2);
- return {x:width*.55*p,rx:lerp(15,0,entry),rz:lerp(20,0,entry),y:lerp(-.22,.18,entry),opacity:lerp(.2,1,entry)};
+ return {x:width*.55*p,rx:lerp(15,0,entry),rz:lerp(20,0,entry),y:lerp(-.22,.05,entry)-Math.max(0,(p-.2)/.8)*1.14,opacity:lerp(.2,1,entry)};
 }
 function wallScale(p){p=clamp(p);return p<.5?1-Math.pow(1-p*2,2):1-Math.pow((p-.5)*2,2)}
 function buildLayout(count,cols){
@@ -27,7 +27,7 @@ function render(worlds,projects,capture){
  const links=Object.keys(worlds).filter(k=>['web','education','engineering','ai'].includes(k));
  const preferred=['merit-os','lernio-ai','circuitforge','brace','brayro-ai','campusmate','fakhri-mart','interactive-quiz'];
  const proofs=preferred.map(slug=>projects.find(p=>p.slug===slug)).filter(p=>p?.images?.length);
- const card=(p)=>'<a class="source-proof" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'">'+capture(p,p.archive?.group)+'<span>'+esc(p.name)+'</span></a>';
+ const card=(p)=>'<a class="source-proof" tabindex="-1" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'">'+capture(p,p.archive?.group)+'<span>'+esc(p.name)+'</span></a>';
  const layout=buildLayout(projects.length,4);
  const position=layout.flatMap((row,r)=>row.map((i,c)=>i<0?null:{i,r,c})).filter(Boolean).sort((a,b)=>a.i-b.i);
  return '<div class="source-showcase" data-sheet="01"><nav class="source-worlds" aria-label="Project worlds">'+links.map(k=>'<a href="/world/'+k+'/">'+esc(worlds[k].label)+'</a>').join('')+'<a href="#archive" data-anchor="archive">Index ↓</a></nav>'+

@@ -62,3 +62,6 @@ html.paused .fn-animo-brace{display:none}
 
 /* Solid geometric disc only; no ink, shading, trails or secondary circles. */
 .fn-animo-circle{stroke:none;filter:none;opacity:1}
+
+/* Do not display a second pre-coloured portrait disc during the About route reveal. */
+.fn-animo-surface[data-animo-phase] .about-opening-disc{opacity:var(--animo-resolve,0)!important}

@@ -537,3 +537,26 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
  html[data-route=home] .dock.dock::before,html[data-route=home] .dock.dock :is(.brand,nav,.dock-tools),html[data-route=home] .dock.dock nav::before{transition:none!important}
 }
 html.paused[data-route=home] .dock.dock::before,html.paused[data-route=home] .dock.dock :is(.brand,nav,.dock-tools),html.paused[data-route=home] .dock.dock nav::before{transition:none!important}
+
+/* Keep a single overlay nav geometry in both home modes so the change is
+   a genuine spatial transition rather than a switch between layout trees. */
+@media(min-width:901px){
+ html[data-route=home] header.dock.dock nav{
+  position:absolute;left:18.5%;top:3.25vh;margin:0;transform:translate3d(0,0,0);padding:4px;gap:4px;height:50px;
+  transition:left .62s cubic-bezier(.22,1,.36,1),top .62s cubic-bezier(.22,1,.36,1),transform .62s cubic-bezier(.22,1,.36,1),background-color .4s,color .4s,border-color .4s,box-shadow .4s;
+  border:1px solid transparent;
+ }
+ html[data-route=home] header.dock.dock nav .dock-tab{
+  font-size:clamp(13px,1.06vw,18px);padding:0 clamp(12px,1.35vw,24px);height:40px;
+ }
+ html[data-route=home][data-nav-compact] header.dock.dock::before{display:none}
+ html[data-route=home][data-nav-compact] header.dock.dock nav{
+  left:50%;top:1.5vh;margin:0;transform:translate3d(-50%,0,0);padding:4px;gap:4px;height:50px;
+  background:#102c29f2;color:#f7ead1;border:1px solid #f2e5ca33;border-radius:7px;box-shadow:0 8px 25px #051a1933;
+ }
+ html[data-route=home][data-nav-compact] header.dock.dock .brand{color:#f6e9d2;background:#102c29f2;padding:7px 11px;border-radius:5px;transform:translateY(-1.2vh)}
+ html[data-route=home][data-nav-compact] header.dock.dock .dock-tools{transform:translateY(-1.2vh)}
+ html[data-route=home] header.dock.dock nav::before{top:4px;bottom:4px}
+}
+html.paused[data-route=home] header.dock.dock nav{transition:none!important}
+@media(prefers-reduced-motion:reduce){html[data-route=home] header.dock.dock nav{transition:none!important}}

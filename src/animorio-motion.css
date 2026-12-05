@@ -127,3 +127,17 @@ html[data-route=home] .fn-story-film.fn-scroll-face{--story-paper:#e9dfcb;--stor
   html:not(.paused) .fn-story-film[data-story-ready] .fn-story-ghost{font-size:37vw}
  }
 }
+
+/* Motion budget: use compositor-friendly transforms during the story.
+   A static shadow keeps the editorial depth without an animated blur. */
+@media(min-height:500px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .fn-story-film[data-story-ready]{height:calc(100svh - var(--nav) + 248svh)}
+ html:not(.paused) .fn-story-film[data-story-ready] .fn-story-print img{filter:none;box-shadow:0 12px 24px #142b2c22}
+ html:not(.paused) .fn-story-film[data-story-ready] .fn-story-person img{filter:none}
+ .fn-story-stage{contain:layout paint}
+ .fn-story-grid{will-change:transform}
+}
+@media(max-width:760px) and (min-height:500px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .fn-story-film[data-story-ready]{height:calc(100svh - var(--nav) + 284svh)}
+}
+.fn-animo-detail[data-animo-detail=focus]{filter:none}

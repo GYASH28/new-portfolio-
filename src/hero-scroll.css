@@ -269,12 +269,12 @@ html[data-route=home].paused .hero-pin>.hero.cover,html[data-route=home].hero-li
    The incoming scene overlaps the outgoing stage by one third of a viewport.
    Native scrolling still controls position, so no extra wheel latency. */
 @media(min-width:1051px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
- html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin:not(.hero-fallback){--hero-pin-length:232svh;position:relative;z-index:1}
- html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin:not(.hero-fallback)+.exhibit-pin{margin-top:-34svh;position:relative;z-index:2}
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin:not(.hero-fallback){--hero-pin-length:258svh;position:relative;z-index:1}
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin:not(.hero-fallback)+.exhibit-pin{margin-top:-22svh;position:relative;z-index:2}
  html:not(.paused):not(.hero-lite) .hero-pin .cover .hero-copy{transform:translate3d(0,calc(var(--handoff,0)*-7vh),0);opacity:calc(1 - var(--handoff,0)*.50)}
  html:not(.paused):not(.hero-lite) .hero-pin .cover .portrait-stage{transform:translate3d(0,calc(var(--handoff,0)*-4vh),0) scale(calc(1 - var(--handoff,0)*.055));transform-origin:50% 78%;opacity:calc(1 - var(--handoff,0)*.25)}
  html:not(.paused):not(.hero-lite) .hero-pin .cover .immersive-cue{opacity:calc(1 - var(--handoff,0))}
  html:not(.paused):not(.hero-lite) .hero-pin .fn-hero-particles{opacity:calc(1 - var(--handoff,0))}
 }
-@media(min-width:761px) and (max-width:1050px) and (min-height:600px) and (prefers-reduced-motion:no-preference){html:not(.paused):not(.hero-lite) .hero-pin{--hero-pin-length:198svh}}
-@media(max-width:760px) and (min-height:600px) and (prefers-reduced-motion:no-preference){html:not(.paused):not(.hero-lite) .hero-pin{--hero-pin-length:165svh}}
+@media(min-width:761px) and (max-width:1050px) and (min-height:600px) and (prefers-reduced-motion:no-preference){html:not(.paused):not(.hero-lite) .hero-pin{--hero-pin-length:220svh}}
+@media(max-width:760px) and (min-height:600px) and (prefers-reduced-motion:no-preference){html:not(.paused):not(.hero-lite) .hero-pin{--hero-pin-length:188svh}}

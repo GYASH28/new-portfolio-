@@ -187,3 +187,89 @@ html[data-route=home][data-theme=paper] .hero[data-cover-revision=approved-colla
  html[data-route=home] .hero[data-cover-revision=approved-collage] .vox-cutout:hover{translate:none}
 }
 html:is(.paused,.hero-lite) .hero[data-cover-revision=approved-collage] :is(.vox-cutout,.vox-brain,.vox-building,.vox-newsprint,.portrait-frame,.cover-portrait-shadow){--mx:0;--my:0;animation:none;transition:none}
+
+
+/* Approved reference, original-resolution alpha artwork and native paper relief.
+   Paper is real inline SVG geometry, not a generated image or CSS polygon alone.
+   Keep all motion on transforms; no scroll-driven SVG filter or layout. */
+html[data-route=home] .hero[data-collage-art=transparent] .vox-native-tear{
+ display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-native-seam{z-index:2}
+@media(min-width:901px){
+ html[data-route=home] .hero[data-collage-art=transparent] :is(.cover-paper,.cover-paper-fold){display:none}
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-bottom-tear{
+ background:none;clip-path:none;left:-27%;right:-8%;bottom:-4%;height:23%;z-index:5;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-native-bottom{overflow:visible}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-brain{
+ left:4%;top:7%;width:30%;rotate:-6deg;filter:none;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-brain img{
+ width:100%;height:auto;clip-path:none;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-cutout{
+ display:block;isolation:isolate;filter:none;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-cutout:not(.vox-assistant)::before{display:none}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-art{
+ display:block;width:100%;height:auto;object-fit:contain;pointer-events:none;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-ai{
+ left:-1%;top:24%;width:33%;--tilt:0deg;--depth:17;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-learn{
+ right:-1%;top:15%;width:38%;--tilt:0deg;--depth:21;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant{
+ right:-2%;bottom:9%;width:35%;--tilt:0deg;--depth:24;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant::before{
+ inset:10% 0 1% 8%;rotate:8deg;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant-paper{
+ position:absolute;inset:-3% 4% 3% -5%;z-index:-1;
+ background-color:#e4d3b3;
+ background-image:url('/assets/img/grain.webp'),linear-gradient(#5b51432b 1px,transparent 1px),linear-gradient(90deg,#5b51432b 1px,transparent 1px);
+ background-size:auto,17px 17px,17px 17px;
+ clip-path:var(--collage-tear);rotate:-7deg;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant-float{
+ display:block;position:relative;transform-origin:50% 55%;
+ margin:-10% -2% -3%;pointer-events:none;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cutout-label{
+ font-size:clamp(12px,1.35vw,23px);padding:9px 16px 11px;
+ rotate:-4deg;position:relative;z-index:2;margin:-5% auto 0;
+}
+html[data-route=home] .hero[data-collage-art=transparent] .portrait-frame,
+html[data-route=home] .hero[data-collage-art=transparent] .cover-portrait-shadow{
+ inset:7% 14% 2% 17%;
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-route=home][data-hero-visible]:not(.paused):not(.hero-lite) .hero[data-collage-art=transparent] .vox-assistant-float{
+  animation:vox-assistant-hover 4.8s ease-in-out infinite;
+ }
+ @keyframes vox-assistant-hover{
+  0%,100%{transform:translate3d(0,-3px,0) rotate(-1deg)}
+  50%{transform:translate3d(0,-19px,0) rotate(1.5deg)}
+ }
+ html[data-route=home]:not(.paused):not(.hero-lite) .hero[data-collage-art=transparent].boot .vox-assistant{animation-delay:420ms}
+}
+@media(max-width:900px){
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-native-seam{display:none}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-paper-fold{
+  display:block;background:#b6a485;transform:translateY(7px);
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-brain{left:4%;top:5%;width:28%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-ai{left:0;top:25%;width:32%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-learn{right:0;top:11%;width:35%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant{right:0;bottom:10%;width:34%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cutout-label{font-size:clamp(10px,2.7vw,16px);padding:5px 9px}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-bottom-tear{left:-8%;right:-8%;height:18%}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant-float{animation:none;transform:none}
+}
+html:is(.paused,.hero-lite) .hero[data-collage-art=transparent] .vox-assistant-float{animation:none;transform:none}

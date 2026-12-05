@@ -1,0 +1,57 @@
+/* Full-bleed living particle field. Original Field Notes art remains untouched.
+   One shared scheduler; no external library, layout reads or per-frame DOM churn. */
+(function(g){
+ 'use strict';
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+ const TAU=Math.PI*2;
+ function hash(n){n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967295}
+ let canvas=null,ctx=null,w=0,h=0,points=[],clock=0,lastPaint=-1,px=-1000,py=-1000,active=false,wasOff=false,frame=0;
+ function mount(hero){
+  clean();canvas=hero?.querySelector('.fn-hero-particles')||null;
+  ctx=canvas?.getContext('2d',{alpha:true})||null;
+ }
+ function clean(){canvas=null;ctx=null;points=[];w=h=clock=frame=0;lastPaint=-1;px=py=-1000;active=wasOff=false}
+ function measure(rect){
+  if(!ctx||!rect||!rect.width||!rect.height)return;
+  const W=Math.round(rect.width),H=Math.round(rect.height);
+  if(W===w&&H===h)return;
+  w=W;h=H;const dpr=Math.min(g.devicePixelRatio||1,1.5);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // A fine spatial field of living pinpoints and a sparse drifting dust layer.
+  const spacing=Math.max(w<600?10:12,Math.sqrt(w*h/7200));
+  const cols=Math.ceil(w/spacing),rows=Math.ceil(h/spacing);points=[];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const n=j*cols+i+13,r=hash(n*5),q=hash(n*7);
+   points.push({x:(i+.1+hash(n*11)*.8)*spacing,y:(j+.1+hash(n*17)*.8)*spacing,r:.29+r*.44,a:.16+q*.27,s:.65+hash(n*23)*1.1,phase:hash(n*31)*TAU,dx:(hash(n*41)-.5)*1.9,dy:(hash(n*47)-.5)*1.9,light:hash(n*53)>.38,dust:false});
+  }
+  const dust=Math.min(390,Math.max(100,Math.round(w*h/3500)));
+  for(let i=0;i<dust;i++){const n=i+91013;points.push({x:hash(n*7)*w,y:hash(n*13)*h,r:.45+hash(n*23)*.75,a:.23+hash(n*29)*.44,s:.35+hash(n*31)*.6,phase:hash(n*37)*TAU,dx:(hash(n*41)-.5)*17,dy:-3-hash(n*47)*13,light:hash(n*53)>.2,dust:true})}
+  canvas.dataset.particleCount=String(points.length);lastPaint=-1;
+ }
+ function paint(t,dt,pointer,rect,off,theme,visible){
+  if(!ctx||!w||!h||!visible)return;
+  if(off&&wasOff&&lastPaint>=0)return;
+  if(!off&&lastPaint>=0&&t-lastPaint<15)return;
+  if(!off)clock+=Math.min(40,Math.max(0,dt))/1000;
+  const mouse=!off&&pointer?.active&&rect&&pointer.x>=rect.left&&pointer.x<=rect.right&&pointer.y>=rect.top&&pointer.y<=rect.bottom;
+  if(mouse){const tx=pointer.x-rect.left,ty=pointer.y-rect.top;if(!active){px=tx;py=ty}const q=1-Math.exp(-Math.max(1,dt)/100);px+=(tx-px)*q;py+=(ty-py)*q;active=true}else active=false;
+  wasOff=off;lastPaint=t;ctx.clearRect(0,0,w,h);
+  const paper=theme==='paper',mobile=w<600,boundary=mobile?.54:.52;
+  const colors=['#142b2c','#f8edd5','#f2b96e'];
+  for(const p of points){
+   let x=p.x,y=p.y;const angle=clock*p.s+p.phase;
+   if(p.dust){x=((x+clock*p.dx)%w+w)%w;y=((y+clock*p.dy)%h+h)%h}
+   else{x+=Math.sin(angle*.58)*p.dx;y+=Math.cos(angle*.53)*p.dy}
+   let strength=0;
+   if(active){const dx=x-px,dy=y-py,d2=dx*dx+dy*dy;if(d2<180*180){const d=Math.sqrt(d2)||1;strength=(1-d/180)**2;x+=dx/d*strength*15;y+=dy/d*strength*15}}
+   const isPaper=(mobile?y/h:x/w)<boundary;
+   const dark=isPaper!==paper;
+   const col=p.dust&&p.r>1.03?2:dark?(p.light?0:1):(p.light?1:0);
+   ctx.fillStyle=colors[col];ctx.globalAlpha=clamp(p.a*(.58+.42*Math.sin(angle))+.10*strength,0,.72)*(off?.68:1);
+   const r=p.r*(1+.12*Math.sin(angle*.7));ctx.fillRect(x-r/2,y-r/2,r,r);
+  }
+  ctx.globalAlpha=1;canvas.dataset.particleFrame=String(++frame);
+ }
+ g.FieldHeroParticles=Object.freeze({mount,measure,paint,clean});
+})(globalThis);

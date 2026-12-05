@@ -45,7 +45,7 @@ try {
   assert.equal(first.pointer,'none');assert.equal(first.photo,'1');
   assert.ok(second.frame>first.frame&&second.hash!==first.hash,'pixels really animate without mouse movement');
   await shot('hero-particles');
-  await page.waitForTimeout(600);await shot('hero-particles-later');
+  await page.waitForTimeout(600);await shot('hero-particles-later');if(width===1440){await page.locator('.hero .cover-cta').hover();await page.waitForTimeout(150);await shot('precision-cursor')}
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(180);const frozen=await state();const discFrozen=await discPose();await page.waitForTimeout(300);const frozen2=await state();assert.equal(frozen.hash,frozen2.hash,'reduced-motion freeze');assert.equal(frozen.frame,frozen2.frame);assert.equal(await discPose(),discFrozen,'disc respects reduced motion');
   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForTimeout(180);
   if(width===1440){await page.setViewportSize({width,height:570});await page.waitForTimeout(300);const short1=await state();await page.waitForTimeout(350);const short2=await state();assert.ok(short2.frame>short1.frame&&short2.hash!==short1.hash,'short viewport particles still animate');await page.setViewportSize({width,height});await page.waitForTimeout(250)}

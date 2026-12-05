@@ -1,5 +1,5 @@
 /* Editorial precision cursor. No blending against a full-screen surface. */
-.fn-field-cursor{position:fixed;left:0;top:0;z-index:10050;pointer-events:none;opacity:0;contain:layout style;will-change:transform;color:#fff1d5}
+.fn-field-cursor{position:fixed;left:0;top:0;width:1px;height:1px;z-index:10050;pointer-events:none;opacity:0;contain:layout style;will-change:transform;color:#fff1d5}
 .fn-field-cursor[data-visible]{opacity:1}
 .fn-cursor-ring{position:absolute;left:-13px;top:-13px;width:26px;height:26px;transform:scale(1);transition:transform 180ms cubic-bezier(.2,.7,.2,1),background-color 180ms,border-color 180ms;border:1px solid #f7ead1a0;border-radius:50%;box-shadow:0 0 0 1px #142b2c88}
 .fn-cursor-ring i{position:absolute;width:5px;height:5px;border-color:currentColor;border-style:solid;border-width:0}

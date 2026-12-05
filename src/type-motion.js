@@ -52,6 +52,7 @@ function makeFilter(){
 function mount(main){
  clean();if(!main)return;
  const rules=[
+  ['lead','#atlas-film-title','opening'],
   ['sliced','.dossier-type h1','page'],
   ['sliced','.exhibit-copy h3','gallery'],
   ['letterbox','.fn-story-middle h2,.fn-story-close h2','story'],

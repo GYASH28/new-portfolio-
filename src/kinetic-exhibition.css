@@ -81,3 +81,14 @@ html.paused #selected .exhibit-trolley{top:-2px}
 html[data-route=home] #selected[data-journey-active] .exhibit-light{opacity:calc(var(--fn-journey-light,0)*.42)}
 
 
+
+/* Independent viewport-sized shots: avoid a giant horizontal texture. */
+@media(min-width:1051px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) #selected .exhibit-track{display:block;position:relative;width:100%;height:100%;transform:none!important;will-change:auto}
+ html:not(.paused) #selected .exhibit-shot{position:absolute;inset:0;width:100%;height:100%;contain:layout paint;transition:none;will-change:transform}
+ html:not(.paused) #selected .exhibit-shot[data-exhibit-culled]{visibility:hidden;will-change:auto;pointer-events:none}
+ html:not(.paused) #selected .exhibit-rig{transition:none!important;transform:rotate(calc(var(--hang-swing,0)*1.4deg + var(--rig-bank,0)*2deg))}
+ html:not(.paused) #selected .exhibit-light{transform:none}
+ html:not(.paused) #selected .exhibit-shot::before{mask-image:none;opacity:.12}
+}
+#selected .exhibit-floor-shadow{filter:none!important;background:radial-gradient(ellipse,#0007,transparent 72%)!important}

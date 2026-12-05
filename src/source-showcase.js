@@ -10,8 +10,8 @@ const clamp=(x)=>Math.max(0,Math.min(1,x));
 const lerp=(a,b,p)=>a+(b-a)*p;
 const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function parallax(p,width){
- p=clamp(p);const entry=ease(p/.26),travel=ease((p-.09)/.91);
- return {x:width*.55*travel,rx:lerp(15,0,entry),rz:lerp(20,0,entry),y:travel,opacity:lerp(.72,1,entry)};
+ p=clamp(p);const entry=ease(p/.30),travel=ease((p-.12)/.88);
+ return {x:width*.55*travel,rx:lerp(3,0,entry),rz:lerp(-2.5,0,entry),y:travel,opacity:1};
 }
 function wallScale(p){p=clamp(p);return p<.5?1-Math.pow(1-p*2,2):1-Math.pow((p-.5)*2,2)}
 function buildLayout(count,cols){
@@ -26,13 +26,14 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let hero=null,wall=[],heroTop=0,heroTravel=1,heroWidth=1,heroHeight=1,planeHeight=0,rows=[],lastHero=-1;
 function render(worlds,projects,capture){
  const links=Object.keys(worlds).filter(k=>['web','education','engineering','ai'].includes(k));
- const preferred=['merit-os','lernio-ai','circuitforge','brace','brayro-ai','campusmate','fakhri-mart','interactive-quiz'];
+ const preferred=['circuitforge','merit-os','lernio-ai','brace','brayro-ai','campusmate','fakhri-mart','interactive-quiz'];
  const proofs=preferred.map(slug=>projects.find(p=>p.slug===slug)).filter(p=>p?.images?.length);
- const card=(p)=>'<a class="source-proof" tabindex="-1" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'">'+capture(p,p.archive?.group)+'<span>'+esc(p.name)+'</span></a>';
+ const card=(p)=>'<a class="source-proof" data-proof="'+esc(p.slug)+'" tabindex="-1" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'">'+capture(p,p.archive?.group)+'<span>'+esc(p.name)+'</span></a>';
  const layout=buildLayout(projects.length,4);
  const position=layout.flatMap((row,r)=>row.map((i,c)=>i<0?null:{i,r,c})).filter(Boolean).sort((a,b)=>a.i-b.i);
- return '<div class="source-showcase" data-sheet="01"><nav class="source-worlds" aria-label="Project worlds">'+links.map(k=>'<a href="/world/'+k+'/">'+esc(worlds[k].label)+'</a>').join('')+'<a href="#archive" data-anchor="archive">Index ↓</a></nav>'+
- '<section class="source-parallax" aria-labelledby="source-title"><div class="source-parallax-stage"><h1 id="source-title" tabindex="-1">Projects<span aria-hidden="true">.</span></h1><div class="source-parallax-plane">'+[proofs.slice(0,3),proofs.slice(3,6),proofs.slice(6)].map((row,i)=>'<div class="source-proof-row" data-direction="'+(i%2?'-1':'1')+'">'+row.map(card).join('')+'</div>').join('')+'</div></div></section>'+
+ const nav='<nav class="source-worlds" aria-label="Project worlds">'+links.map(k=>'<a href="/world/'+k+'/">'+esc(worlds[k].label)+'</a>').join('')+'<a href="#archive" data-anchor="archive">Index ↓</a></nav>';
+ return '<div class="source-showcase" data-sheet="01">'+
+ '<section class="source-parallax" aria-labelledby="source-title"><div class="source-parallax-stage"><h1 id="source-title" tabindex="-1">Projects<span aria-hidden="true">.</span></h1><div class="source-parallax-plane">'+[proofs.slice(0,3),proofs.slice(3,6),proofs.slice(6)].map((row,i)=>'<div class="source-proof-row" data-direction="'+(i%2?'-1':'1')+'">'+row.map(card).join('')+'</div>').join('')+'</div></div></section>'+nav+
  '<section class="source-wall" aria-labelledby="source-wall-title"><div class="source-wall-head"><h2 id="source-wall-title">Selected <em>work.</em></h2></div><div class="source-wall-grid" style="--wall-rows:'+layout.length+'">'+position.map(({i,r,c})=>{const p=projects[i];return '<article class="source-wall-cell" data-wall-column="'+(c+1)+'" style="--wall-row:'+(r+1)+'"><a class="source-wall-item" href="/project/'+esc(p.slug)+'/" aria-label="View '+esc(p.name)+'"><div class="source-wall-image">'+capture(p,p.archive?.group)+'</div><h3>'+esc(p.name)+' <span aria-hidden="true">↗</span></h3></a></article>'}).join('')+'</div></section></div>';
 }
 function mount(main){
@@ -45,16 +46,16 @@ function measure(){
  for(const t of wall){const r=t.el.getBoundingClientRect();t.top=r.top+g.scrollY;t.h=r.height;t.last=-1}
 }
 function update(y,h,off){
- if(hero){const p=off?1:clamp((y-heroTop)/heroTravel),q=Math.round(p*2000)/2000,s=parallax(q,heroWidth);const stage=hero.firstElementChild;
-  if(q!==lastHero){lastHero=q;const intro=heroHeight*.32;const distance=Math.max(0,planeHeight+intro-heroHeight*.83);const cameraY=-distance*s.y;
-   for(const [k,v] of Object.entries({p:q,rx:s.rx.toFixed(2)+'deg',rz:s.rz.toFixed(2)+'deg',y:cameraY.toFixed(2)+'px',opacity:s.opacity.toFixed(3),title:ease((q+.065)/.20).toFixed(3)}))stage.style.setProperty('--spx-'+k,String(v));
-   for(const row of rows){const overflow=Math.max(0,row.scrollWidth-heroWidth*.94);const direction=Number(row.dataset.direction);row.style.setProperty('--row-x',((.5-s.y)*overflow*direction).toFixed(2)+'px')}
+ if(hero){g.document.documentElement.toggleAttribute('data-project-opening',!off&&y>=heroTop-h*.2&&y<heroTop+heroTravel);const p=off?1:clamp((y-heroTop)/heroTravel),q=Math.round(p*2000)/2000,s=parallax(q,heroWidth);const stage=hero.firstElementChild;
+  if(q!==lastHero){lastHero=q;const intro=heroHeight*.29;const distance=Math.max(0,planeHeight+intro-heroHeight*.83);const cameraY=-distance*s.y;
+   for(const [k,v] of Object.entries({p:q,rx:s.rx.toFixed(2)+'deg',rz:s.rz.toFixed(2)+'deg',y:cameraY.toFixed(2)+'px',opacity:s.opacity.toFixed(3),title:1,depth:ease(q/.24).toFixed(3)}))stage.style.setProperty('--spx-'+k,String(v));
+   for(const row of rows){const overflow=Math.max(0,row.scrollWidth-heroWidth*.92);const direction=Number(row.dataset.direction);const offset=row===rows[0]?(-s.y*.5):(.5-s.y);row.style.setProperty('--row-x',(offset*overflow*direction).toFixed(2)+'px')}
   }
  }
  for(const t of wall){const p=clamp((y+h-t.top)/Math.max(1,h+t.h));const scale=off?1:wallScale(p);const q=Math.round(scale*1000)/1000;
   if(q!==t.last){t.last=q;t.el.style.setProperty('--wall-scale',String(q));t.el.style.setProperty('--wall-type',String(ease((q-.25)/.75)))}
  }
 }
-function clean(){hero=null;wall=[];rows=[];lastHero=-1}
+function clean(){g.document.documentElement.removeAttribute('data-project-opening');hero=null;wall=[];rows=[];lastHero=-1}
 g.FieldSourceShowcase=Object.freeze({render,mount,measure,update,clean});
 })(globalThis);

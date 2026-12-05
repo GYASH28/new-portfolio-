@@ -417,7 +417,7 @@ html.paused .exhibit-world .sp-exit-links .sp-district { transform: none; transi
 .atlas-film-capture .sp-specimen{width:100%;height:100%;padding:18px;display:grid;place-items:center;text-align:center;gap:4px}
 .atlas-film-capture .sp-specimen svg{width:min(28%,105px);height:auto}
 .atlas-film-project h3{margin:13px 0 0;font:800 clamp(25px,3vw,48px)/1.03 var(--display,sans-serif);letter-spacing:-.025em}
-.atlas-film-project h3 span{font:400 .6em var(--body,sans-serif);color:var(--exhibit-accent)}
+.atlas-film-project h3 > span[aria-hidden=true]{font:400 .6em var(--body,sans-serif);color:var(--exhibit-accent)}
 .atlas-film-project:focus-visible{outline:2px solid var(--exhibit-accent);outline-offset:6px}
 .atlas-copy h1.sr-only + .atlas-label{border:0;padding:0;margin:0}
 .atlas-copy h1.sr-only + .atlas-label h2{font-size:clamp(49px,7.3vw,122px);margin:0}

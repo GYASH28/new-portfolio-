@@ -10,3 +10,15 @@ for(const p of ['src/animorio-motion.js','src/animorio-motion.css','app.js','src
  const code=fs.readFileSync(p,'utf8');assert.ok(!/fn-animo-pigment|fn-animo-circle|fn-journey-art|data-animo-phase|fn-study-droplet/.test(code),p+' removed effects must stay removed');
 }
 console.log('Removed dot and ink transitions; retained component motion passed');
+
+vm.runInContext(fs.readFileSync('src/pacing.js','utf8'),context);
+const score=context.FieldPacing;
+for(const fn of [p=>score.station(p,5),p=>score.story(p)]){
+ assert.equal(fn(0),0);assert.equal(fn(1),1);
+ let prev=0;for(let i=1;i<=2000;i++){const p=i/2000,q=fn(p);assert.ok(q>=prev-1e-9&&q<=1+1e-9,'monotonic bounded pacing');prev=q}
+}
+assert.equal(score.station(.06,5),0);assert.equal(score.station(.96,5),1);
+const d=.0001,center=.10+.81/4,mid=.10+.81/8;
+const speed=x=>(score.station(x+d,5)-score.station(x-d,5))/(2*d);
+assert.ok(speed(center)<speed(mid)*.3,'reading beat slower than transition');
+console.log('Editorial pacing score: endpoints, monotonicity and station holds passed');

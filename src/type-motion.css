@@ -91,3 +91,12 @@
  html:not(.paused) .fn-story-close [data-type-driver=story][data-type-reveal=focus]{--type-p:clamp(0,calc((var(--story-p,1) - .75)/.17),1)}
  html:not(.paused) [data-type-reveal]:is(:focus-visible,:focus-within){--type-p:1!important;filter:none;translate:none;opacity:1}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) [data-type-reveal=fog]:has(.fn-type-word){filter:none}
+ html:not(.paused) [data-type-reveal=fog] .fn-type-word{
+  filter:blur(calc((1 - var(--type-word-p))*6px));
+  opacity:calc(.32 + .68*var(--type-word-p));
+  transform:translate3d(calc((1 - var(--type-word-p))*var(--type-side,1)*.14em),calc((1 - var(--type-word-p))*.24em),0);
+ }
+}

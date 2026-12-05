@@ -15,7 +15,7 @@ function film(){
  const shutters=Array.from({length:9},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
  const blocks=Array.from({length:16},(_,i)=>'<b style="--i:'+i+'"></b>').join('');
  return '<div class="fn-intro-v2" aria-hidden="true"><div class="fn-v2-ground"></div><div class="fn-v2-grid"></div>'+
- '<div class="fn-v2-top"><span>FIELD NOTES®</span><span>DESIGN / ENGINEERING / SYSTEMS</span></div>'+
+ '<div class="fn-v2-top"><span>FIELD NOTES</span><span>DESIGN / ENGINEERING / SYSTEMS</span></div>'+
  '<div class="fn-v2-bottom"><span>ORIGIN — PUNE, INDIA</span><span>VOL. 01 / 2026</span></div>'+
  '<div class="fn-v2-construction"><svg viewBox="0 0 200 200" class="fn-v2-logo" focusable="false"><g class="fn-v2-guides" fill="none" stroke="currentColor" stroke-width=".6"><rect x="25" y="25" width="150" height="150" pathLength="1"/><circle cx="100" cy="100" r="75" pathLength="1"/><path d="M0 100H200M100 0V200M25 25L175 175M175 25L25 175" pathLength="1"/></g><g class="fn-v2-pieces"><path d="M26 36H69L100 87L79 119Z" fill="#f6ebd4" style="--x:-78px;--y:-48px;--r:-42deg;--d:0"/><path d="M131 36H174L117 119L100 87Z" fill="#eeb44c" style="--x:76px;--y:-70px;--r:38deg;--d:1"/><path d="M79 119L100 87L117 119V166H79Z" fill="#f6ebd4" style="--x:0px;--y:90px;--r:65deg;--d:2"/></g><path class="fn-v2-outline" d="M26 36H69L100 87L131 36H174L117 119V166H79V119Z" fill="none" stroke="#eeb44c" stroke-width="1.5" pathLength="1"/></svg><div class="fn-v2-measure"><i></i><span>MARK / 01</span><i></i></div></div>'+
  '<div class="fn-v2-count"><span class="fn-v2-number">00</span><span class="fn-v2-count-label">ASSEMBLING THE FRAME</span><div class="fn-v2-rail"><i></i></div></div>'+

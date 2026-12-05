@@ -19,10 +19,10 @@ function mount(node,route){
  fieldSections=[...main.querySelectorAll('[data-story-film]')].map(el=>({el,stage:el.querySelector('.fn-story-stage'),prints:[...el.querySelectorAll('[data-story-print]')],person:el.querySelector('.fn-story-person'),middle:el.querySelector('.fn-story-middle'),close:el.querySelector('.fn-story-close'),top:0,travel:1,w:1,h:1,last:-1,pinned:false}));
  for(const item of fieldSections)item.el.setAttribute('data-story-ready','');
  const types=[['slit','.dossier-photo img,.case-hero img,.archive-zone .capture img,.world-case-related img,.experiment-list .capture img'],['straighten','.archive-zone .case-file,.world-collection .case-file,.experiment-list .case-file,.dossier-chapter .point'],['rule','.dossier-chapter h2,.archive-heading h2,.field-log h2,.world-collection-heading h2,.method h2,.section-intro h2,.contact h2'],['focus','.about-photo img,.dossier-visual img,.atlas-diorama img'],['tray','.tray .compartment,.method-track > span,.title-block > div,.sp-exit-links > *'],['trace','.method-track svg .trace-path,.end-trace path']];
- for(const [type,sel] of types)for(const [i,el] of [...main.querySelectorAll(sel)].slice(0,48).entries()){if(el.closest('.hero,[data-story-film]')||el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=type;el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}
+ for(const [type,sel] of types)for(const [i,el] of [...main.querySelectorAll(sel)].slice(0,48).entries()){if(el.closest('.hero,[data-story-film]')||el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=type;el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1,delay:(i%4)*.045})}
  measure(true);update(g.scrollY,g.innerHeight,off(),true);
 }
-function refreshDetails(){if(!main)return;details=details.filter(d=>d.el.isConnected);for(const [i,el] of [...main.querySelectorAll('.archive-zone .case-file,.archive-zone .capture img,.archive-ledger .index-row,.archive-proof img')].entries()){if(el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=el.matches('img')?'slit':el.matches('.index-row')?'ledger':'straighten';el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1})}}
+function refreshDetails(){if(!main)return;details=details.filter(d=>d.el.isConnected);for(const [i,el] of [...main.querySelectorAll('.archive-zone .case-file,.archive-zone .capture img,.archive-ledger .index-row,.archive-proof img')].entries()){if(el.classList.contains('fn-animo-detail'))continue;el.classList.add('fn-animo-detail');el.dataset.animoDetail=el.matches('img')?'slit':el.matches('.index-row')?'ledger':'straighten';el.style.setProperty('--animo-side',i%2?'1':'-1');el.style.setProperty('--animo-delay',String((i%4)*.045));details.push({el,top:0,h:1,last:-1,delay:(i%4)*.045})}}
 function measure(){
  refreshDetails();if(!main)return;
  const y=g.scrollY;for(const d of details){const r=d.el.getBoundingClientRect();d.top=r.top+y;d.h=r.height;d.last=-1}
@@ -32,7 +32,7 @@ function measure(){
 function update(y,h,disabled,force=false){
  if(!main||(!force&&lastY===y&&lastOff===disabled))return;lastY=y;lastOff=disabled;
  for(const item of fieldSections)updateFilm(item,y,h,disabled);
- for(const d of details){const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.68),.06+Number(d.el.style.getPropertyValue('--animo-delay')||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}
+ for(const d of details){if(!disabled&&((d.last===1&&y>d.top+d.h+h*.25)||(d.last===0&&y+h<d.top-h*.2)))continue;const p=disabled?1:phase((y+h-d.top)/Math.max(1,h*.68),.06+(d.delay||0),.88);if(Math.abs(p-d.last)<.003)continue;d.last=p;d.el.style.setProperty('--animo-p',String(f(p)))}
 }
  // Magnetic button, adapted from the supplied demos, on actual controls only.
 const eligible='main .btn,main .textlink,main .atlas-enter,main .sp-case-link';
@@ -54,9 +54,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if
 // Story choreography is pure scroll progress. A persistent set of prints
 // moves through the same physical stage instead of switching between pages.
 const lerp=(a,b,p)=>a+(b-a)*p;
+// Shape-preserving cubic interpolation: retain velocity across consecutive
+// moving poses, ease only at a genuine hold or direction reversal.
 function pose(p,keys){
  if(p<=keys[0][0])return keys[0].slice(1);
- for(let i=1;i<keys.length;i++){const a=keys[i-1],b=keys[i];if(p<=b[0]){const q=ease((p-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>lerp(v,b[j+1],q))}}
+ for(let i=1;i<keys.length;i++){const a=keys[i-1],b=keys[i];if(p>b[0])continue;
+  const dt=b[0]-a[0],t=clamp((p-a[0])/dt),t2=t*t,t3=t2*t;
+  const tangent=(u,v)=>u*v>0?2*u*v/(u+v):0;
+  return a.slice(1).map((v,j)=>{const k=j+1,delta=(b[k]-v)/dt;
+   const prev=i>1?(v-keys[i-2][k])/(a[0]-keys[i-2][0]):0;
+   const next=i+1<keys.length?(keys[i+1][k]-b[k])/(keys[i+1][0]-b[0]):0;
+   const s=(2*t3-3*t2+1)*v+(t3-2*t2+t)*dt*tangent(prev,delta)+(-2*t3+3*t2)*b[k]+(t3-t2)*dt*tangent(delta,next);
+   return clamp(s,Math.min(v,b[k]),Math.max(v,b[k]));
+  });
+ }
  return keys[keys.length-1].slice(1);
 }
 // x/y as viewport fractions; scale, roll, yaw, opacity, slit, depth.
@@ -76,13 +87,13 @@ const mobilePrints=[
 function storyState(p,mobile){
  p=clamp(p);
  const opening=phase(p,.035,.205),line=phase(p,.005,.09),titleAlpha=1-phase(p,.15,.245);
- const mid=phase(p,.30,.40)*(1-phase(p,.62,.73)),person=phase(p,.68,.86),close=phase(p,.75,.91);
+ const mid=phase(p,.29,.40)*(1-phase(p,.61,.74)),person=phase(p,.62,.85),close=phase(p,.72,.90);
  return {
  p,line,lineAlpha:1-phase(p,.15,.235),split:opening*100,titleScale:1-opening*.09,openAlpha:titleAlpha,
  middleY:lerp(-.35,mobile?-.245:-.32,phase(p,.30,.44)),middleAlpha:mid,middleScale:lerp(.95,1,phase(p,.31,.45)),
  ghostAlpha:phase(p,.15,.31)*(1-phase(p,.64,.84))*.20,ghostX:lerp(-.06,.08,p),light:phase(p,.12,.7),
  prints:(mobile?mobilePrints:prints).map((k,i)=>{const [x,y,s,r,t,a,c,z]=pose(p,k);return {x,y,s,r,t,a,c,z,caption:phase(p,.19,.29)*(1-phase(p,.68,.76))}}),
- personX:mobile?0:lerp(.44,.245,person),personY:mobile?lerp(.13,-.19,person):lerp(.12,0,person),personScale:lerp(1.10,1,person),personAlpha:person,personCut:lerp(28,0,person),personFocus:lerp(5,0,phase(p,.71,.85)),
+ personX:mobile?0:lerp(.44,.245,person),personY:mobile?lerp(.13,-.19,person):lerp(.12,0,person),personScale:lerp(1.10,1,person),personAlpha:person,personCut:lerp(28,0,person),personFocus:0,
  closeX:mobile?0:lerp(-.35,-.245,close),closeY:mobile?lerp(.39,.27,close):lerp(.08,0,close),closeAlpha:close
  };
 }
@@ -92,7 +103,8 @@ function measureFilm(item,y){
  item.travel=Math.max(1,item.el.offsetHeight-item.stage.offsetHeight);
  item.w=item.stage.clientWidth;item.h=item.stage.clientHeight;item.last=-1;
 }
-function prop(el,k,v){el.style.setProperty('--story-'+k,String(v))}
+function prop(el,k,v){const value=String(v),cache=el._storyValues||(el._storyValues=Object.create(null));if(cache[k]===value)return;cache[k]=value;el.style.setProperty('--story-'+k,value)}
+function attr(el,key,value){const v=String(value);if(el.getAttribute(key)!==v)el.setAttribute(key,v)}
 function visible(el,k,a){prop(el,k+'-alpha',f(a));prop(el,k+'-vis',a>.003?'visible':'hidden')}
 function updateFilm(item,y,h,disabled){
  const pinned=!disabled&&g.innerHeight>=500;
@@ -102,16 +114,16 @@ function updateFilm(item,y,h,disabled){
   for(const el of item.prints)el.removeAttribute('aria-hidden');
   return;
  }
- const p=clamp((y-item.top)/item.travel);if(Math.abs(p-item.last)<.00025)return;item.last=p;
+ const p=clamp((y-item.top)/item.travel);if(Math.abs(p-item.last)<.00025&&p!==0&&p!==1||p===item.last)return;item.last=p;
  const s=storyState(p,item.w<=760),stage=item.stage,w=item.w,H=item.h;
  item.el.dataset.storyProgress=p.toFixed(4);
  for(const [k,v] of Object.entries({p:s.p,line:s.line,'line-alpha':s.lineAlpha,split:s.split,'title-scale':s.titleScale,'open-alpha':s.openAlpha,'middle-y':f(s.middleY*H)+'px','middle-scale':s.middleScale,'ghost-alpha':s.ghostAlpha,'ghost-x':f(s.ghostX*w)+'px',light:s.light,'person-focus':f(s.personFocus)+'px','person-x':f(s.personX*w)+'px','person-y':f(s.personY*H)+'px','person-scale':s.personScale,'person-cut':f(s.personCut)+'%','close-x':f(s.closeX*w)+'px','close-y':f(s.closeY*H)+'px'}))prop(stage,k,v);
  visible(stage,'middle',s.middleAlpha);visible(stage,'person',s.personAlpha);visible(stage,'close',s.closeAlpha);
  for(const [i,el] of item.prints.entries()){
   const a=s.prints[i];for(const [k,v] of Object.entries({x:f(a.x*w)+'px',y:f(a.y*H)+'px',scale:a.s,r:f(a.r)+'deg',turn:f(a.t)+'deg',z:f(a.z*Math.min(w,H))+'px',alpha:a.a,cut:f(a.c)+'%',caption:a.caption,vis:a.a>.003?'visible':'hidden'}))prop(el,k,v);
-  el.setAttribute('aria-hidden',String(a.a<.05));el.style.zIndex=String(10+Math.round((a.z+1)*100));
+  attr(el,'aria-hidden',a.a<.05);const z=String(10+Math.round((a.z+1)*100));if(el.style.zIndex!==z)el.style.zIndex=z;
  }
- item.middle.setAttribute('aria-hidden',String(s.middleAlpha<.05));item.person.setAttribute('aria-hidden',String(s.personAlpha<.05));item.close.setAttribute('aria-hidden',String(s.closeAlpha<.05));item.close.inert=s.closeAlpha<.05;
+ attr(item.middle,'aria-hidden',s.middleAlpha<.05);attr(item.person,'aria-hidden',s.personAlpha<.05);attr(item.close,'aria-hidden',s.closeAlpha<.05);if(item.close.inert!==(s.closeAlpha<.05))item.close.inert=s.closeAlpha<.05;
 }
 g.FieldAnimorio=Object.freeze({mount,measure,update,clean});
 })(globalThis);

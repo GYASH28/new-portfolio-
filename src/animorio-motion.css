@@ -6,7 +6,7 @@
 .fn-animo-surface[data-animo-phase] :is(h1,h2,h3,.stamp,.sheet-head,.exhibit-copy p,.exhibit-category,.exhibit-count,.exhibit-link,.exhibit-all,.end-name,.end-copy>p,.end-title em,.atlas-copy,.sp-stage-top,.sp-station-info){color:var(--animo-ink,#142b2c)}
 .fn-animo-surface[data-animo-phase] .exhibit-shot{background-color:transparent;--exhibit-ink:var(--animo-ink,#142b2c)}
 .fn-animo-surface[data-animo-phase] .exhibit-light,.fn-animo-surface[data-animo-phase] .end-grain{opacity:.08}
-.fn-animo-drop,.fn-animo-splash{fill:#bd633f}.fn-animo-shine{fill:#f9d7a2;opacity:.6}.fn-animo-shadow{fill:#142b2c}.fn-animo-edge{fill:none;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.fn-animo-splash{fill:#bd633f}.fn-animo-shine{fill:#f9d7a2;opacity:.6}.fn-animo-shadow{fill:#142b2c}.fn-animo-edge{fill:none;stroke-width:1.3;vector-effect:non-scaling-stroke}
 .fn-animo-detail[data-animo-detail=slit]{clip-path:inset(calc((1 - var(--animo-p,1))*43%) 0);scale:calc(1 + (1 - var(--animo-p,1))*.045);transform-origin:center}
 .fn-animo-detail[data-animo-detail=straighten]{rotate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*3deg);translate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*12px) 0;transform-origin:50% 20%}
 .fn-animo-detail[data-animo-detail=rule]{position:relative}
@@ -19,3 +19,25 @@ main .fn-animo-hover:active{scale:.97}
 html.paused .fn-animo-detail{clip-path:none!important;rotate:none!important;translate:none!important;scale:none!important}
 html.paused .fn-animo-pigment{display:none}
 @media(prefers-reduced-motion:reduce){.fn-animo-detail{clip-path:none!important;rotate:none!important;translate:none!important;scale:none!important}.fn-animo-pigment{display:none}.fn-animo-hover,.end-name span{transition:none!important;translate:none!important;scale:none!important}}
+
+/* Ink is a single continuous material; the SVG gradient owns both bead and field. */
+.fn-animo-shine{fill:#fff;opacity:.39}.fn-animo-edge{stroke-width:2}
+.fn-animo-surface[data-animo-phase] :is(.exhibit-shot,.atlas-copy,.sp-station-info){color:var(--animo-ink,#142b2c)}
+/* The following effects share scroll progress, not independent scroll loops. */
+.fn-animo-detail[data-animo-detail=paint]{background:linear-gradient(to bottom,currentColor calc(var(--animo-p,1)*100% - .4em),color-mix(in srgb,currentColor 42%,transparent) calc(var(--animo-p,1)*100% + .4em));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.fn-animo-detail[data-animo-detail=focus]{clip-path:inset(calc((1 - var(--animo-p,1))*11%) 0);filter:blur(calc((1 - var(--animo-p,1))*3px));scale:calc(1 + (1 - var(--animo-p,1))*.035)}
+.fn-animo-detail[data-animo-detail=tray]{translate:0 calc((1 - var(--animo-p,1))*22px);rotate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*1.6deg)}
+.fn-animo-detail[data-animo-detail=trace]{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--animo-p,1))}
+.fn-animo-detail[data-animo-detail=rule]{transform-origin:left bottom}
+.fn-animo-detail[data-animo-detail=rule]::after{height:2px;opacity:.65}
+.method-track > span{transition:letter-spacing .4s cubic-bezier(.2,.8,.2,1),color .25s}
+.method-track > span:hover{letter-spacing:-.045em;color:var(--accent)}
+.compartment .part{transition:scale .22s,translate .22s,background .24s}
+.compartment .part:hover{translate:0 -2px}.compartment .part:active{scale:.92}.compartment .part[aria-pressed=true]{box-shadow:inset 0 -2px currentColor}
+.archive-zone .case-file,.experiment-list .case-file{transition:box-shadow .28s,background .28s}
+.archive-zone .case-file:hover,.experiment-list .case-file:hover{box-shadow:5px 6px 0 color-mix(in srgb,currentColor 22%,transparent)}
+.fn-animo-detail:focus-within,.fn-animo-detail:focus-visible{clip-path:none!important;filter:none!important;translate:none!important;scale:none!important;rotate:none!important}
+.fn-animo-detail[data-animo-detail=paint]:focus-within{-webkit-text-fill-color:currentColor}
+html.paused .fn-animo-detail[data-animo-detail=paint]{-webkit-text-fill-color:currentColor}
+html.paused .fn-animo-detail[data-animo-detail=focus]{filter:none}
+@media(prefers-reduced-motion:reduce){.fn-animo-detail[data-animo-detail=paint]{-webkit-text-fill-color:currentColor}.fn-animo-detail[data-animo-detail=focus]{filter:none}.fn-animo-detail[data-animo-detail=trace]{stroke-dashoffset:0}.method-track>span,.compartment .part,.archive-zone .case-file,.experiment-list .case-file{transition:none!important}}

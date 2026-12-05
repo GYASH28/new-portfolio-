@@ -25,9 +25,9 @@ jobs:
         run: |
           git worktree add --detach /tmp/hero-before 1d6f3596690270f0620ee01146b3520f402b305d
           (cd /tmp/hero-before && bash build.sh)
-          git worktree add --detach /tmp/hero-after 67992e5c1a9235819699f2bbec6b60bb2e0592bd
+          git worktree add --detach /tmp/hero-after d73e4e8a5a76b79787a84d6529087656b4307bcb
           (cd /tmp/hero-after && bash build.sh)
-          git diff --name-only 1d6f3596690270f0620ee01146b3520f402b305d 67992e5c1a9235819699f2bbec6b60bb2e0592bd
+          git diff --name-only 1d6f3596690270f0620ee01146b3520f402b305d d73e4e8a5a76b79787a84d6529087656b4307bcb
           cp -R /tmp/hero-before/site /tmp/hero-qa/before
           cp -R /tmp/hero-after/site /tmp/hero-qa/after
       - name: Capture all resolutions
@@ -81,6 +81,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hero-reference-before-after-pass2
+          name: hero-reference-before-after-pass3
           path: hero-verification/
           retention-days: 14

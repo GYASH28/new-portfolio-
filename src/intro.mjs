@@ -5,6 +5,7 @@ const phone=matchMedia('(max-width: 760px), (pointer: coarse)');
 const key='notebook-studio-boot';
 const force=new URLSearchParams(location.search).get('intro')==='1';
 let active=null,played=false;
+function releaseCover(){clearTimeout(window.__fnIntroCoverTimer);root.removeAttribute('data-intro-pending')}
 const hasRun=()=>{try{return sessionStorage.getItem(key)==='1'}catch{return played}};
 function remember(){played=true;try{sessionStorage.setItem(key,'1')}catch{}}
 const grid=()=>Array.from({length:15},(_,i)=>'<path d="M'+(80+i*80)+' 0V800 M0 '+(i*60)+'H1280" pathLength="1" style="--line:'+Math.abs(i-7)+'"/>').join('');
@@ -23,7 +24,7 @@ function film(){
  '<div class="fn-v2-pixels">'+blocks+'</div><div class="fn-v2-shutters">'+shutters+'</div></div>';
 }
 function roll({focus=false}={}){
- if(root.dataset.route!=='home'||active||document.hidden)return;
+ if(root.dataset.route!=='home'||active||document.hidden){releaseCover();return;}
  remember();
  const still=reduced.matches||root.classList.contains('paused');
  const total=still?250:phone.matches?2700:3400;
@@ -37,13 +38,13 @@ function roll({focus=false}={}){
  const done=()=>{
   if(finished)return;finished=true;
   const ownedFocus=curtain.contains(document.activeElement);
-  clearTimeout(timer);cancelAnimationFrame(frame);abort.abort();observer.disconnect();curtain.remove();root.classList.remove('fn-intro-playing');root.style.removeProperty('--intro-time');active=null;
+  clearTimeout(timer);cancelAnimationFrame(frame);abort.abort();observer.disconnect();curtain.remove();releaseCover();root.classList.remove('fn-intro-playing');root.style.removeProperty('--intro-time');active=null;
   if(ownedFocus)document.querySelector('main h1')?.focus({preventScroll:true});
  };
  const observer=new MutationObserver(()=>{if(root.dataset.route!=='home'||(!still&&root.classList.contains('paused')))done()});
  active=done;
  if(!still){root.classList.add('fn-intro-playing');root.style.setProperty('--intro-time',total+'ms')}
- document.body.append(curtain);observer.observe(root,{attributes:true,attributeFilter:['class','data-route']});
+ document.body.append(curtain);releaseCover();observer.observe(root,{attributes:true,attributeFilter:['class','data-route']});
  const skip=curtain.querySelector('button');if(focus&&skip)skip.focus({preventScroll:true});
  skip?.addEventListener('click',done,opt);
  document.addEventListener('keydown',done,{...opt,capture:true});
@@ -56,4 +57,4 @@ function roll({focus=false}={}){
  frame=requestAnimationFrame(()=>{if(finished)return;started=performance.now();curtain.dataset.running='';const counter=curtain.querySelector('.fn-v2-number');const count=t=>{if(finished)return;const p=Math.min(1,(t-started)/(total*.32));if(counter)counter.textContent=String(Math.round(100*(1-Math.pow(1-p,2)))).padStart(2,'0');if(p<1)frame=requestAnimationFrame(count)};frame=requestAnimationFrame(count);timer=setTimeout(done,total)});
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-intro-replay]')){window.scrollTo({top:0,behavior:'instant'});roll({focus:true})}});
-if(root.dataset.route==='home'&&(force||!hasRun()))roll();
+if(root.dataset.route==='home'&&(force||!hasRun())&&!document.hidden){try{roll()}catch(err){releaseCover();console.warn('Opening film unavailable',err)}}else releaseCover();

@@ -80,3 +80,21 @@ html[data-route=home] .fn-journey-chapter[data-journey-active] .btn{
  background:var(--fn-journey-ink,#142b2c);color:var(--fn-journey-surface,#fff);border-color:var(--fn-journey-ink,#142b2c);transition-property:transform
 }
 html[data-route=home] .fn-journey-chapter[data-journey-active] .end-grain{opacity:calc(var(--fn-journey-light,0)*.65)}
+
+/* Scroll-owned amber traveller: no replacement of the hero sun or route wipe. */
+.fn-journey-dot{fill:#eeb44c;stroke:#142b2c;stroke-width:1.5;vector-effect:non-scaling-stroke;visibility:hidden}
+.fn-journey-art{visibility:hidden}
+html:not([data-route=home]) .fn-journey-chapter{isolation:isolate}
+html:not([data-route=home]) .fn-journey-chapter:not(.sp-stage){position:relative}
+html:not([data-route=home]) .fn-journey-chapter:not([data-journey]),
+html:not([data-route=home]) .fn-journey-chapter[data-journey-active]{
+ background-color:var(--fn-journey-surface,#fff)!important;
+ background-image:none!important;
+ color:var(--fn-journey-ink,#142b2c);
+ --fg:var(--fn-journey-ink,#142b2c);
+ --base:var(--fn-journey-surface,#fff);
+ --accent:var(--fn-journey-accent,#142b2c);
+ --rule:var(--fn-journey-rule,#142b2c42);
+}
+html:not([data-route=home]) .fn-journey-chapter[data-journey-active] :is(h1,h2,h3,.mono,.stamp,.textlink,.atlas-title,.atlas-copy,.sp-stage-top,.sp-station-info){color:var(--fn-journey-ink,#142b2c)}
+html.paused .fn-journey-dot,html.hero-lite .fn-journey-dot{visibility:hidden!important}

@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   integrity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
         env:
           PROTECTED_BASE: 46991f266ff7cdd8602a6034d843b91b2d1c20ba
   full-route-regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

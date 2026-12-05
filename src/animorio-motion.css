@@ -1,0 +1,21 @@
+/* Field Notes x Animorio — adapted motion, not standalone demo pages. */
+.fn-animo-surface{isolation:isolate}
+.fn-animo-surface:not(.sp-stage):not(.exhibit-show){position:relative}
+.fn-animo-pigment{position:absolute;inset:0 0 auto;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:-1;visibility:hidden}
+.fn-animo-surface[data-animo-phase]{background-color:var(--animo-bg,#fff)!important;background-image:none!important;--base:var(--animo-bg,#fff);--fg:var(--animo-ink,#142b2c);--accent:var(--animo-ink,#142b2c);--rule:color-mix(in srgb,var(--animo-ink,#142b2c) 25%,transparent);color:var(--animo-ink,#142b2c)}
+.fn-animo-surface[data-animo-phase] :is(h1,h2,h3,.stamp,.sheet-head,.exhibit-copy p,.exhibit-category,.exhibit-count,.exhibit-link,.exhibit-all,.end-name,.end-copy>p,.end-title em,.atlas-copy,.sp-stage-top,.sp-station-info){color:var(--animo-ink,#142b2c)}
+.fn-animo-surface[data-animo-phase] .exhibit-shot{background-color:transparent;--exhibit-ink:var(--animo-ink,#142b2c)}
+.fn-animo-surface[data-animo-phase] .exhibit-light,.fn-animo-surface[data-animo-phase] .end-grain{opacity:.08}
+.fn-animo-drop,.fn-animo-splash{fill:#bd633f}.fn-animo-shine{fill:#f9d7a2;opacity:.6}.fn-animo-shadow{fill:#142b2c}.fn-animo-edge{fill:none;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.fn-animo-detail[data-animo-detail=slit]{clip-path:inset(calc((1 - var(--animo-p,1))*43%) 0);scale:calc(1 + (1 - var(--animo-p,1))*.045);transform-origin:center}
+.fn-animo-detail[data-animo-detail=straighten]{rotate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*3deg);translate:calc(var(--animo-side,1)*(1 - var(--animo-p,1))*12px) 0;transform-origin:50% 20%}
+.fn-animo-detail[data-animo-detail=rule]{position:relative}
+.fn-animo-detail[data-animo-detail=rule]::after{content:'';display:block;width:min(100%,7em);height:1px;background:currentColor;opacity:.45;transform:scaleX(var(--animo-p,1));transform-origin:left;margin-top:.16em}
+main .fn-animo-hover{translate:var(--animo-mx,0) var(--animo-my,0);transition:translate .36s cubic-bezier(.2,.8,.2,1),background-color .28s,color .28s;box-shadow:inset 0 -2px currentColor}
+main .fn-animo-hover[data-animo-dir=right]{transform-origin:right center}
+main .fn-animo-hover:active{scale:.97}
+.end-name span{transition:transform .42s cubic-bezier(.2,.8,.2,1),color .3s}
+.end-name span:hover{transform:translateY(-.055em) scaleY(1.07)}
+html.paused .fn-animo-detail{clip-path:none!important;rotate:none!important;translate:none!important;scale:none!important}
+html.paused .fn-animo-pigment{display:none}
+@media(prefers-reduced-motion:reduce){.fn-animo-detail{clip-path:none!important;rotate:none!important;translate:none!important;scale:none!important}.fn-animo-pigment{display:none}.fn-animo-hover,.end-name span{transition:none!important;translate:none!important;scale:none!important}}

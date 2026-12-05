@@ -80,7 +80,8 @@
  html:not(.paused) .source-parallax{height:calc(350svh + var(--nav))}
  html:not(.paused) .source-parallax-stage{
   position:sticky;top:0;height:100svh;padding:0;
-  perspective:1400px;background:radial-gradient(ellipse at 50% 34%,#fffaf0,#e9dcc5 87%);
+  perspective:1400px;background:#e3d5be;
+  background-image:radial-gradient(ellipse at 50% 28%,#fffcf4 0%,#f4ead8 34%,transparent 72%),radial-gradient(ellipse at 5% 80%,#b2bbae88,transparent 60%),radial-gradient(ellipse at 100% 85%,#b58c6759,transparent 58%),linear-gradient(152deg,#f1e7d4,#d4c3aa);
  }
  html:not(.paused) .source-parallax-stage::after{
   content:"";position:absolute;z-index:4;inset:0;pointer-events:none;
@@ -96,7 +97,7 @@
  html:not(.paused) .source-parallax-plane{
   position:absolute;top:29%;left:50%;width:max-content;transform-origin:center 12%;
   transform-style:preserve-3d;
-  transform:translate3d(-50%,var(--spx-y,0px),0) rotateX(var(--spx-rx,15deg)) rotateZ(var(--spx-rz,20deg));
+  transform:translate3d(-50%,var(--spx-y,0px),0) rotateX(var(--spx-rx,3deg)) rotateZ(var(--spx-rz,-2.5deg));
   opacity:var(--spx-opacity,1);gap:var(--show-gap);justify-items:center;
  }
  html:not(.paused) .source-proof-row{width:max-content;justify-content:center;transform:translate3d(var(--row-x,0px),0,0)}
@@ -160,7 +161,7 @@
  html:not(.paused) .source-proof-row:first-child .source-proof{
   width:min(22vw,calc(100svh*.47));opacity:calc(.90 + .10*var(--spx-depth,0));
   transform:translateY(calc((1 - var(--spx-depth,0))*15px));
-  filter:blur(calc((1 - var(--spx-depth,0))*.7px));
+  filter:none;
  }
  html:not(.paused) .source-proof-row:first-child .source-proof[data-proof=merit-os]{
   width:min(49vw,calc(100svh*1.00),960px);opacity:1;filter:none;transform:none;z-index:2;
@@ -183,4 +184,53 @@
   html:not(.paused) .source-proof-row:first-child .source-proof{width:30vw}
   html:not(.paused) .source-proof-row:first-child .source-proof[data-proof=merit-os]{width:82vw}
  }
+}
+
+
+/* Optical grade: a warm gallery light with cool edge shadows, transitioning
+   into the dark exhibition wall. Only image planes receive defocus. */
+@media(min-height:600px) and (prefers-reduced-motion:no-preference){
+ html:not(.paused) .source-parallax-stage::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 38%,#4a5d52 0%,#233b37 52%,#102724 100%);
+  opacity:var(--spx-dusk,0);
+ }
+ html:not(.paused) .source-parallax-stage::after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.075' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  box-shadow:inset 0 0 100px #292a1912;opacity:.7;
+ }
+ html:not(.paused) .source-parallax-plane{z-index:1}
+ html:not(.paused) .source-proof-row .source-proof{
+  --side-blur:0px;--lens-limit:4.5px;
+ }
+ html:not(.paused) .source-proof-row:first-child .source-proof:not([data-proof=merit-os]){
+  --side-blur:calc((1 - var(--spx-depth,0))*2.3px);
+ }
+ html:not(.paused) .source-proof-row .source-proof img{
+  filter:blur(min(var(--lens-limit),calc(var(--row-blur,0px) + var(--side-blur,0px))));
+  /* The frame clips the image's sampling edges; labels and borders stay sharp. */
+ }
+ html:not(.paused) .source-proof-row:first-child [data-proof=merit-os] img{
+  filter:blur(calc(var(--row-blur,0px)*var(--spx-depth,0)));
+ }
+ html:not(.paused) .source-proof-row .source-proof:is(:hover,:focus-visible) img{filter:none}
+ html:not(.paused) .source-proof-row:first-child .source-proof{
+  opacity:1;
+ }
+ html:not(.paused) .source-proof-row:first-child [data-proof=merit-os]{
+  box-shadow:0 30px 72px #172c2933,0 6px 18px #172c291a;
+ }
+ html:not(.paused) .source-proof-row:first-child .source-proof:not([data-proof=merit-os]){
+  box-shadow:0 15px 36px #172c2920;
+ }
+ @media(max-width:900px){
+  html:not(.paused) .source-proof-row .source-proof{--lens-limit:2.8px}
+  html:not(.paused) .source-proof-row:first-child .source-proof:not([data-proof=merit-os]){--side-blur:calc((1 - var(--spx-depth,0))*1.4px)}
+ }
+}
+.source-wall{
+ background-image:radial-gradient(ellipse at 50% 0%,#344b40 0%,transparent 48%),linear-gradient(155deg,#172e2d,#112724);
+}
+@media(prefers-reduced-motion:reduce){
+ .source-proof img{filter:none!important}
 }

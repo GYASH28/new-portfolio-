@@ -35,7 +35,7 @@ jobs:
           for width in ('1440','390'):
               files=list(root.glob(width+'-*.jpg'))
               if not files: continue
-              order=['hero-particles','story-opening','story-slit','story-build','story-unfold','story-row','story-handoff','story-portrait','story-return']
+              order=['hero-disc','hero-particles','story-opening','story-slit','story-build','story-unfold','story-row','story-handoff','story-portrait','story-return']
               size=(320,200) if width=='1440' else (146,300)
               sheet=Image.new('RGB',(size[0]*3,(size[1]+24)*((len(order)+2)//3)), '#ffffff')
               draw=ImageDraw.Draw(sheet)

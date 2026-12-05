@@ -55,7 +55,7 @@
  .case-dossier[data-case-layout=engineering] .chapter-technical .chapter-content{border-left:1px solid var(--rule);padding-left:clamp(16px,2vw,28px)}
 }
 @media(min-width:1051px) and (min-height:740px) and (prefers-reduced-motion:no-preference){
- html:not(.paused) .case-dossier[data-case-film-ready] .case-film-opening{padding-bottom:85svh}
+ html:not(.paused) .case-dossier[data-case-film-ready] .case-film-opening{min-height:185svh}
  html:not(.paused) .case-dossier[data-case-film-ready] .dossier-opening{position:sticky;top:0;min-height:100svh;padding-block:calc(var(--nav) + 20px) 42px}
  html:not(.paused) .case-dossier[data-case-film-ready] .dossier-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.35fr)}
  html:not(.paused) .case-dossier[data-case-film-ready] .dossier-device.case-hero,

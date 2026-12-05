@@ -68,7 +68,7 @@ function mount(main){
   ['focus','.exhibit-copy p','gallery'],
   ['focus','.fn-story-close p','story'],
   ['focus','.chapter-content p,.about-opening-copy > p,.about-spread > div > p,.dossier-type > p','page'],
-  ['lead','h1,h2,h3,.end-name','page']
+  ['lead','h1,h2,h3','page']
  ];
  for(const [effect,selector,driver] of rules){
   for(const el of main.querySelectorAll(selector)){
@@ -76,7 +76,7 @@ function mount(main){
    el.dataset.typeReveal=effect;el.dataset.typeDriver=driver;
    if((effect==='lead'||effect==='sliced'||effect==='fog')&&!el.closest('.sp-station-info'))fragments(el,effect==='sliced');
    if(effect==='distort')makeFilter();
-   if(driver==='page')targets.push({el,effect,top:0,height:0,last:-1});
+   if(driver==='page'||driver==='gallery'||driver==='arrival')targets.push({el,effect,driver,top:0,height:0,last:-1});
   }
  }
 }
@@ -90,10 +90,12 @@ function measure(){
 }
 function update(y,h,off){
  for(const t of targets){
+  const gallery=t.driver==='gallery'||t.driver==='arrival';
+  if(gallery&&matchMedia('(min-width:1051px) and (min-height:701px)').matches&&!off)continue;
   const p=off?1:progress(y,h,t.top);
   const q=Math.round(p*1000)/1000;
   if(q===t.last)continue;
-  t.last=q;t.el.style.setProperty('--type-p',String(q));
+  t.last=q;t.el.style.setProperty(gallery?'--type-fallback-p':'--type-p',String(q));
   t.el.toggleAttribute('data-type-active',!off&&q<1);
   if(t.effect==='distort'&&displacement){
    t.el.toggleAttribute('data-type-distorting',!off&&q>0&&q<1);

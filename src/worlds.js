@@ -126,7 +126,7 @@ function mountAtlas() {
     const height = innerHeight;
     const dt = Math.min(80, previous ? now - previous : 16.7);
     previous = now;
-    const amount = 1 - Math.exp(-dt / 55);
+    const amount = 1 - Math.exp(-dt / 45);
     const off = motionOff();
     const rects = sections.map(section => section.getBoundingClientRect());
     const pointerRect = pointer?.stage.getBoundingClientRect();
@@ -286,10 +286,10 @@ function frame(t) {
   const dt = Math.min(80, Math.max(1, t - (previous || t - 16)));
   previous = t;
   const p = clamp((scrollY - top) / distance);
-  const ease = 1 - Math.exp(-dt / 52);
+  const ease = 1 - Math.exp(-dt / 45);
   progress = off ? p : progress + (p - progress) * ease;
   if (Math.abs(p - progress) < .001) progress = p;
-  const station = clamp((progress - .15) / .7) * (list.length - 1);
+  const station = clamp((progress - .11) / .78) * (list.length - 1);
   select(jump ?? Math.round(station));
 
   const approach = clamp(progress / .19);
@@ -321,7 +321,7 @@ addEventListener('pointerdown',event=>{
 },{passive:true,signal});
 buttons.forEach((button,index)=>button.addEventListener('click',()=>{
  measure();
- const target=list.length===1?.5:.15+.7*index/(list.length-1);
+ const target=list.length===1?.5:.11+.78*index/(list.length-1);
  jump=index;
  scrollTo({
   top:top+distance*target,

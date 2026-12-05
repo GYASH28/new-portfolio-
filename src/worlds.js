@@ -77,6 +77,7 @@ function filmOpening(projects){
  return `<section class="atlas-film-opening" aria-labelledby="atlas-film-title"><div class="atlas-opening-stage"><div class="atlas-opening-light" aria-hidden="true"></div><div class="atlas-opening-prints" aria-hidden="true">${prints.map((p,i)=>`<figure class="atlas-opening-print" style="--print-i:${i}"><img src="${esc(asset(p.images[0].src))}" alt="" decoding="async" loading="eager"></figure>`).join('')}</div><h1 id="atlas-film-title" tabindex="-1">Projects<span aria-hidden="true">.</span></h1></div></section>`;
 }
 function hub(worlds, projects) {
+  if(window.FieldSourceShowcase)return window.FieldSourceShowcase.render(worlds,projects,capture);
   const keys = Object.keys(layouts);
   return `<div class="sp-hub atlas-hub" data-sheet="01">
     <nav class="atlas-index" aria-label="Project worlds">

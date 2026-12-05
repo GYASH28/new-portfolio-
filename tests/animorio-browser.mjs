@@ -26,9 +26,18 @@ try{
   }
   if(width===1440){
    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(300);await page.mouse.move(500,400);
-   await page.mouse.wheel(0,500);await page.waitForTimeout(900);
-   const y=await page.evaluate(()=>scrollY);assert.ok(y>285&&y<335,'restrained wheel gain: '+y);
-   await page.mouse.wheel(0,-500);await page.waitForTimeout(900);assert.ok(await page.evaluate(()=>scrollY)<3,'wheel reversal');
+   const initialHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
+   await page.mouse.wheel(0,500);await page.waitForTimeout(100);
+   const during=await page.evaluate(()=>({y:scrollY,stretch:document.querySelector('#main').hasAttribute('data-page-stretch'),scale:getComputedStyle(document.querySelector('#main')).scale,height:document.documentElement.scrollHeight}));
+   assert.ok(during.y>0&&during.y<400,'gradual wheel processing: '+during.y);
+   assert.ok(during.stretch&&during.scale!=='none','whole page stretches');
+   assert.equal(during.height,initialHeight,'stretch must not change scroll range');
+   await page.waitForTimeout(1500);
+   const y=await page.evaluate(()=>scrollY);assert.ok(y>497&&y<503,'full wheel distance: '+y);
+   await page.waitForTimeout(450);assert.equal(await page.locator('#main[data-page-stretch]').count(),0,'page settles');
+   await page.mouse.wheel(0,-500);await page.waitForTimeout(1600);assert.ok(await page.evaluate(()=>scrollY)<3,'wheel reversal');
+   await page.mouse.wheel(0,500);await page.mouse.wheel(0,500);await page.waitForTimeout(1800);assert.ok(await page.evaluate(()=>Math.abs(scrollY-1000)<3),'accumulated input not capped');
+   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(900);
    await page.locator('#motion').click();await page.mouse.move(500,400);await page.mouse.wheel(0,400);await page.waitForTimeout(400);
    assert.ok(await page.evaluate(()=>scrollY)>360,'native scroll when paused');await page.locator('#motion').click();
   }

@@ -83,6 +83,14 @@ function attachPigment(surface){
  if(getComputedStyle(host).position==='static')return false;
  pigmentSurface=surface;pigmentHost=host;pigmentLayer=document.createElement('div');pigmentLayer.className='fn-page-ink';pigmentLayer.setAttribute('aria-hidden','true');
  pigmentLayer.dataset.plane=host!==surface?'atmosphere':surface.matches('.ab-theatre')?'editorial':'sheet';
+ const surfaceStyle=getComputedStyle(surface),back=surfaceStyle.backgroundImage,base=surfaceStyle.backgroundColor;
+ pigmentLayer.style.setProperty('--split-base',base==='rgba(0, 0, 0, 0)'?'#142e29':base);
+ // Use the real authored scene background as the displaced paper source.
+ // Raster grain is sampled at its own repeat scale; gradient layers are
+ // aligned to the scene dimensions instead of restarting in each patch.
+ pigmentLayer.style.setProperty('--split-bg',back==='none'?'url("/assets/img/grain.webp")':back);
+ pigmentLayer.style.setProperty('--split-bg-size',back.includes('gradient(')?surface.offsetWidth+'px '+surface.offsetHeight+'px':surfaceStyle.backgroundSize);
+
  for(const [i,m] of pigmentMarks.entries()){m.el=document.createElement('i');m.el.className='fn-page-ink-mark';m.el.dataset.inkSlot=String(i);if(i%2===0){m.el.classList.add('fn-ink-split');m.el.innerHTML='<b class="fn-ink-split-half fn-ink-split-a"></b><b class="fn-ink-split-half fn-ink-split-b"></b><b class="fn-ink-split-seam"></b>'}pigmentLayer.append(m.el)}
  // Atmosphere is a real full-size background element at z=0. Its opaque
  // pseudo background used to hide the negative-z marks on the hero.
@@ -101,7 +109,7 @@ function paintPigment(now){
    if(!lastDeposit||Math.hypot(x-lastDeposit.x,y-lastDeposit.y)>=8||now-lastDeposit.t>70){
     const prev=lastDeposit,dx=prev?x-prev.x:(pending.x-pending.fromX)*sx,dy=prev?y-prev.y:(pending.y-pending.fromY)*sy,d=Math.hypot(dx,dy),count=Math.max(1,Math.min(7,Math.ceil(Math.min(d,COLOR_REACH)/12)));
     for(let i=0;i<count;i++){const m=pigmentMarks[pigmentSerial++%COLOR_SLOTS],back=count===1?0:Math.min(d,COLOR_REACH)*(count-1-i)/count;m.x=x-(d?dx/d*back:0);m.y=y-(d?dy/d*back:0);m.born=now;
-     m.el.style.transform='translate3d('+m.x.toFixed(1)+'px,'+m.y.toFixed(1)+'px,0)';m.el.dataset.inkTone=String(Math.floor(pigmentSerial/8)%3);if(m.el.classList.contains('fn-ink-split')){m.el.style.setProperty('--split-angle',(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)+'deg');m.el.style.setProperty('--split-power',String(Math.min(1,.25+speed*.32)));m.el.style.setProperty('--split-x',m.x.toFixed(1)+'px');m.el.style.setProperty('--split-y',m.y.toFixed(1)+'px')}}
+     m.el.style.transform='translate3d('+m.x.toFixed(1)+'px,'+m.y.toFixed(1)+'px,0)';m.el.dataset.inkTone=String(Math.floor(pigmentSerial/8)%3);if(m.el.classList.contains('fn-ink-split')){const angle=Math.atan2(dy,dx),co=Math.cos(angle),si=Math.sin(angle);m.el.style.setProperty('--split-angle',(angle*180/Math.PI).toFixed(1)+'deg');const point=(u,v)=>(50+u*co-v*si).toFixed(1)+'% '+(50+u*si+v*co).toFixed(1)+'%';const poly=pts=>'polygon('+pts.map(p=>point(p[0],p[1])).join(',')+')';m.el.style.setProperty('--split-clip-a',poly([[-90,-90],[90,-90],[90,1],[24,-1],[0,3],[-26,-3],[-90,1]]));m.el.style.setProperty('--split-clip-b',poly([[-90,4],[-26,1],[0,7],[24,3],[90,5],[90,90],[-90,90]]));m.el.style.setProperty('--split-dx',(-si*8).toFixed(1)+'px');m.el.style.setProperty('--split-dy',(co*8).toFixed(1)+'px');m.el.style.setProperty('--split-power',String(Math.min(1,.25+speed*.32)));m.el.style.setProperty('--split-x',m.x.toFixed(1)+'px');m.el.style.setProperty('--split-y',m.y.toFixed(1)+'px')}}
     lastDeposit={x,y,t:now};
    }
   }

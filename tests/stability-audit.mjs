@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { finished } from 'node:stream/promises';
+import { createGzip } from 'node:zlib';
 
 const { chromium, firefox, webkit } = await import(process.env.QA_PLAYWRIGHT || 'playwright');
 
@@ -278,6 +281,21 @@ async function memory(browser) {
   const page = await context.newPage();
   const errors = monitor(page);
   const cdp = await context.newCDPSession(page);
+  const captureHeap = process.env.QA_HEAP === '1';
+  async function snapshot(cycle) {
+    const file = createWriteStream(directory('heap-'+cycle+'.heapsnapshot.gz'));
+    const gzip = createGzip();
+    gzip.pipe(file);
+    const saved = finished(file);
+    const write = ({chunk}) => gzip.write(chunk);
+    cdp.on('HeapProfiler.addHeapSnapshotChunk',write);
+    try { await cdp.send('HeapProfiler.takeHeapSnapshot',{reportProgress:false}); }
+    finally {
+      cdp.off('HeapProfiler.addHeapSnapshotChunk',write);
+      gzip.end();
+      await saved;
+    }
+  }
   async function sample(cycle) {
     await cdp.send('HeapProfiler.collectGarbage');
     const heap = await cdp.send('Runtime.getHeapUsage');
@@ -312,9 +330,133 @@ async function memory(browser) {
     await page.setViewportSize({ width: cycle % 2 ? 1280 : 1440,height:900 });
     await page.evaluate(() => scrollTo({ top:0,behavior:'instant' }));
     if (cycle % 2 === 0) await sample(cycle);
+    if (captureHeap && cycle === 0) {
+      await snapshot(cycle);
+      await cdp.send('HeapProfiler.startSampling');
+    }
+  }
+  if (captureHeap) {
+    const allocations = await cdp.send('HeapProfiler.stopSampling');
+    await fs.writeFile(directory('allocations.heapprofile'),JSON.stringify(allocations.profile));
+    await snapshot(10);
   }
   report.issues.push(...errors);
   await context.close();
+}
+
+async function historyDialogs(browser) {
+  const context = await browser.newContext({ reducedMotion:'reduce' });
+  const page = await context.newPage();
+  const issues = monitor(page);
+  await open(page,'/about/');
+  await page.evaluate(() => {
+    const link = document.createElement('a');
+    link.href='/project/brace/';
+    document.querySelector('main').append(link);
+    link.click();
+  });
+  await page.waitForURL('**/project/brace/');
+  const trigger = page.locator('[data-image]').first();
+  await trigger.focus();
+  await trigger.evaluate(button => button.click());
+  await page.locator('#lightbox[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement?.matches('[data-image]'));
+  await trigger.evaluate(button => button.click());
+  await page.locator('#lightbox[open]').waitFor();
+  await page.evaluate(() => history.back());
+  await page.waitForURL('**/about/');
+  report.results.push({name:'lightbox dismisses on Back', passed:(await page.locator('#lightbox[open]').count())===0});
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => history.forward());
+  await page.waitForURL('**/project/brace/');
+  await page.keyboard.press('/');
+  await page.locator('#palette[open]').waitFor();
+  await page.evaluate(() => history.back());
+  await page.waitForURL('**/about/');
+  report.results.push({name:'search dismisses on Back', passed:(await page.locator('#palette[open]').count())===0});
+  report.issues.push(...issues,...report.results.filter(result => !result.passed));
+  await context.close();
+}
+
+async function inputs(browser, engine) {
+  const context = await browser.newContext({ viewport:{ width:1440,height:900 } });
+  const page = await context.newPage();
+  const issues = monitor(page);
+  await page.addInitScript(() => sessionStorage.setItem('notebook-studio-boot','1'));
+  const markerAligned = () => page.waitForFunction(() => {
+    const nav = document.querySelector('.dock nav');
+    const tab = nav.querySelector('[aria-current]');
+    const x = parseFloat(nav.style.getPropertyValue('--nav-active-x'));
+    const width = parseFloat(nav.style.getPropertyValue('--nav-active-w'));
+    return tab && Math.abs(tab.offsetLeft-x) < 1 && Math.abs(tab.offsetWidth-width) < 1;
+  });
+  await open(page,'/');
+  await markerAligned();
+  await page.keyboard.press('PageDown');
+  await page.waitForFunction(() => scrollY>250);
+  await page.evaluate(() => scrollTo({ top:innerHeight*1.5,behavior:'instant' }));
+  await page.locator('html[data-nav-compact]').waitFor({ state:'attached' });
+  await markerAligned();
+  for (const [width,height] of [[820,1180],[1280,720],[1440,900],[1366,580]]) {
+    await page.setViewportSize({width,height});
+    await markerAligned();
+    assert.equal(await page.locator('.dock [aria-current]').count(),1);
+  }
+  await page.evaluate(() => scrollTo({ top:0,behavior:'instant' }));
+  await page.locator('html[data-nav-compact]').waitFor({state:'detached'});
+  await markerAligned();
+  report.results.push({name:'dock plate alignment after scroll, keyboard and resize',passed:true});
+
+  await open(page,'/about/');
+  const motion = page.locator('#motion');
+  await motion.click();
+  await page.locator('html.paused').waitFor({state:'attached'});
+  await motion.click();
+  await page.locator('html.paused').waitFor({state:'detached'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('html.paused').waitFor({state:'attached'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('html.paused').waitFor({state:'detached'});
+  const second = await context.newPage();
+  await open(second,'/contact/');
+  for (const tab of [second,page]) {
+    await tab.bringToFront();
+    await tab.locator('main h1').first().waitFor({state:'visible'});
+  }
+  await second.close();
+  await page.reload();
+  await markerAligned();
+  report.results.push({name:'motion toggle, OS preference, tabs and reload',passed:true});
+
+  for (const percent of [80,100,125,150,200]) {
+    await page.setViewportSize({width:Math.round(1440*100/percent),height:Math.round(900*100/percent)});
+    await open(page,'/projects/');
+    const {size,scroll} = await page.evaluate(() => ({size:innerWidth,scroll:document.documentElement.scrollWidth}));
+    assert(scroll-size<=1,'horizontal overflow at '+percent+'% CSS-viewport equivalent');
+    report.results.push({name:'viewport equivalent of desktop zoom',percent,passed:true});
+  }
+  report.issues.push(...issues);
+  await context.close();
+
+  const mobile = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,reducedMotion:'reduce'});
+  const touch = await mobile.newPage();
+  await open(touch,'/projects/');
+  const contact = touch.locator('.dock [href="/contact/"]');
+  await contact.tap();
+  await touch.waitForURL('**/contact/');
+  if (engine === 'chromium') {
+    const cdp = await mobile.newCDPSession(touch);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:180,y:650}]});
+    for (const y of [610,555,490,420,345,275]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:180,y}]});
+      await touch.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await touch.waitForFunction(() => scrollY>80);
+  }
+  report.results.push({name:'touch navigation and Chromium swipe where supported',passed:true});
+  await mobile.close();
 }
 
 async function trace(browser) {
@@ -452,7 +594,7 @@ async function resilience(browser) {
 }
 
 await fs.mkdir(out, { recursive:true });
-const jobs = { visual, live:visual, journey, profile, memory, trace, resilience };
+const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs };
 assert(jobs[mode], 'Unknown audit mode ' + mode);
 const selection = process.env.QA_ENGINES?.split(',') || (mode === 'visual' ? Object.keys(engines) : ['chromium']);
 for (const engine of selection) {

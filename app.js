@@ -275,7 +275,7 @@ function drawArchive(){
  if(before)archiveShift(dest,before);
  dirty=true;wake()
 }
-function cleanup(){window.FieldCaseFilm?.clean();window.FieldSourceShowcase?.clean();window.FieldTypeMotion?.clean();window.FieldWeightedScroll?.cancel();window.FieldWeightedScroll?.mount(null);window.FieldHeroParticles?.clean();window.FieldAnimorio?.clean();lastHandoff=lastScrollFrame=lastHudY=-1;scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
+function cleanup(){closeRouteDialogs();window.FieldCaseFilm?.clean();window.FieldSourceShowcase?.clean();window.FieldTypeMotion?.clean();window.FieldWeightedScroll?.cancel();window.FieldWeightedScroll?.mount(null);window.FieldHeroParticles?.clean();window.FieldAnimorio?.clean();lastHandoff=lastScrollFrame=lastHudY=-1;scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
 // Keep footer clearance tied to the rendered dock and rebind the footer on SPA routes.
 const footerIntersection=new IntersectionObserver(([entry])=>{
  if(entry?.target.isConnected)root.toggleAttribute('data-footer-visible',entry.isIntersecting);
@@ -414,9 +414,22 @@ $('#lightbox').addEventListener('click',e=>{const b=e.target.closest('[data-ligh
 $('#lightbox').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepGallery(e.key==='ArrowLeft'?-1:1)}});
 $('#lightbox img').addEventListener('touchstart',e=>{swipeStart=e.changedTouches[0].clientX},{passive:true});
 $('#lightbox img').addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-swipeStart;if(swipeStart!==null&&Math.abs(delta)>45)stepGallery(delta<0?1:-1);swipeStart=null},{passive:true});
-$('#lightbox').addEventListener('close',()=>{if(galleryTrigger?.isConnected)galleryTrigger.focus({preventScroll:true});galleryTrigger=null});
+$('#lightbox').addEventListener('close',e=>{
+ if(e.currentTarget.open)return;
+ if(galleryTrigger?.isConnected)galleryTrigger.focus({preventScroll:true});
+ galleryTrigger=null;galleryItems=[];galleryIndex=0;swipeStart=null;
+ $('img',e.currentTarget).removeAttribute('src');
+});
 let paletteTrigger=null;
-$('#palette').addEventListener('close',()=>{if(paletteTrigger?.isConnected)paletteTrigger.focus({preventScroll:true});paletteTrigger=null});
+$('#palette').addEventListener('close',e=>{
+ if(e.currentTarget.open)return;
+ if(paletteTrigger?.isConnected)paletteTrigger.focus({preventScroll:true});
+ paletteTrigger=null;
+});
+function closeRouteDialogs(){
+ galleryTrigger=null;paletteTrigger=null;
+ for(const dialog of [$('#lightbox'),$('#palette')])if(dialog.open)dialog.close();
+}
 function paletteSelection(){const items=$$('#palette-results a');items.forEach((a,i)=>{a.setAttribute('aria-selected',String(i===selectedPalette));a.classList.toggle('chosen',i===selectedPalette)});if(items.length)$('#palette-input').setAttribute('aria-activedescendant','palette-option-'+selectedPalette);else $('#palette-input').removeAttribute('aria-activedescendant')}
 function paletteItems(){return [...Object.keys(WORLDS).map(k=>({name:WORLDS[k].label,category:'Project world',href:worldHref(k)})),{name:'Home',category:'Page',href:'#home'},{name:'Work',category:'Page',href:'#projects'},{name:'About',category:'Page',href:'#about'},{name:'Contact',category:'Section',href:'#contact'},{name:'Toolbox',category:'Section',href:'#toolbox'},...PROJECTS.map(p=>({name:p.name,category:p.category,href:link(p)}))]}
 const recentPalette=(()=>{try{const stored=JSON.parse(sessionStorage.getItem('fn-palette-recent')||'[]');return Array.isArray(stored)?stored.filter(x=>typeof x==='string').slice(0,5):[]}catch{return []}})();

@@ -667,3 +667,24 @@ html:not([data-hero-visible]) .fn-ideas-hero .ideas-glyph{animation:none!importa
  html:not(.paused) .hero-pin[data-fn-elastic] .ideas-disc{translate:calc(var(--mx,0)*-9px) calc(var(--my,0)*-6px + var(--fn-local-stretch,0)*-5px)}
  html:not(.paused) .hero-pin[data-fn-elastic] .ideas-building{translate:0 calc(var(--fn-local-stretch,0)*6px)}
 }
+
+/* Compositor-first paper theatre. Retain the original raster art, independent
+   depth planes and fog; move the core onto a real composited element too. */
+.fn-hero-mist::before{display:none!important}
+.fn-hero-mist .mist-core{
+ position:absolute;inset:-14% -7%;pointer-events:none;opacity:0;
+ background-color:#e9ddc9;
+ background-image:url('/src/paper-cloud-bank.webp'),url('/src/paper-cloud-ribbon.webp'),url('/assets/img/grain.webp');
+ background-repeat:no-repeat,no-repeat,repeat;
+ background-position:center top,center bottom,0 0;
+ background-size:112% 75%,112% 55%,180px 180px;
+ clip-path:polygon(0 4%,7% 2%,15% 3%,24% 0%,34% 2%,43% 0%,55% 3%,65% 1%,75% 3%,88% 0%,100% 3%,100% 96%,92% 97%,82% 94%,71% 98%,62% 95%,52% 100%,41% 96%,31% 98%,20% 94%,10% 98%,0 96%);
+ transform:translate3d(0,105%,0);
+}
+.fn-hero-mist[data-active] .mist-core{will-change:transform,opacity}
+.fn-hero-mist .mist-bank{opacity:0}
+.fn-hero-mist .mist-bank.far,.fn-hero-mist .mist-bank.mid{background-size:100% 100%}
+.fn-hero-mist .mist-bank.trail{top:59%;height:43%}
+.fn-hero-mist .mist-bank.linger{
+ background-image:radial-gradient(ellipse at 10% 65%,#e7e1d3ae,transparent 59%),radial-gradient(ellipse at 87% 79%,#fff3e1ad,transparent 64%),linear-gradient(0deg,#f3e7d038,transparent 65%);
+}

@@ -27,7 +27,7 @@ jobs:
           const browser=await chromium.launch({headless:true});
           try{
             for(const viewport of [{width:1724,height:900},{width:1440,height:900},{width:390,height:844}]){
-              const context=await browser.newContext({viewport});
+              const context=await browser.newContext({viewport,baseURL:'http://127.0.0.1:4173'});
               const page=await context.newPage();const errors=[];
               page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.stack||e.message)});
               page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('BROWSER:',m.text())});

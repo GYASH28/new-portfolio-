@@ -548,3 +548,14 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
  }
 }
 @media(max-width:900px){.fn-hero-mist .mist-bank{inset:-25% -65%}.fn-hero-mist .mist-bank.linger{inset:-15% -65%}}
+
+/* Let the lettering assemble after the real intro curtain releases, not behind
+   it. Keep the same accessible heading and leave interaction transforms free. */
+@media(prefers-reduced-motion:no-preference){
+ html[data-route=home]:not(.paused):not(.hero-lite):not([data-intro-pending]):not(.fn-intro-playing) .fn-ideas-hero .ideas-word .ideas-glyph{
+  animation:ideas-print-assemble .95s cubic-bezier(.17,.8,.2,1) calc(.05s + var(--glyph,0)*.055s + var(--word-lag,0s)) backwards;
+ }
+}
+.fn-hero-mist[data-active]::before{
+ mask-image:linear-gradient(0deg,rgb(0 0 0 / calc(1 - var(--mist-lift,0))) 0%,#000 20%,#000 76%,rgb(0 0 0 / var(--mist-cover,0)) 100%);
+}

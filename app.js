@@ -64,6 +64,7 @@ function ideasPaper(front){
  function torn(points){const out=[];for(let n=0;n<points.length;n++){const a=points[n],b=points[(n+1)%points.length],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,k=Math.ceil(d/8);for(let i=0;i<k;i++){let t=i/k,j=i===0?0:(rand()-.5)*7;out.push([a[0]+dx*t-dy/d*j,a[1]+dy*t+dx/d*j])}}return out.map((p,i)=>(i?'L':'M')+p.map(v=>v.toFixed(1)).join(' ')).join(' ')+'Z'}
  return '<svg class="ideas-paper '+(front?'front':'back')+'" viewBox="0 0 1648 928" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><pattern id="'+id+'-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0H20V20" fill="none" stroke="#685b46" stroke-width=".75" opacity=".27"/></pattern><pattern id="'+id+'-grain" width="180" height="180" patternUnits="userSpaceOnUse"><image href="/assets/img/grain.webp" width="180" height="180" opacity=".32"/></pattern></defs>'+shapes.map(s=>{const d=torn(s.p);return '<g><path d="'+d+'" fill="#061c19" opacity=".28" transform="translate(0 5)"/><path d="'+d+'" fill="'+s.c+'" stroke="#f5e5c8" stroke-width="1.6" stroke-linejoin="round"/><path d="'+d+'" fill="url(#'+id+'-grain)"/>'+(s.g?'<path d="'+d+'" fill="url(#'+id+'-grid)"/>':'')+'</g>'}).join('')+'</svg>';
 }
+function ideasGlyphs(word){return Array.from(word,(glyph,i)=>'<i class="ideas-glyph" style="--glyph:'+i+'">'+E(glyph)+'</i>').join('');}
 function hero(){
  const ai=project('brace'),learn=project('lernio-ai'),circuit=project('circuitforge');
  return `<div class="hero-pin" data-scene><section class="hero blueprint fn-ideas-hero" id="hero" data-sheet="01" data-art-direction="ideas-into-systems" aria-labelledby="ideas-heading">
@@ -71,7 +72,7 @@ function hero(){
  <svg class="ideas-orbits" viewBox="0 0 1648 928" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false"><g stroke="#f2e2c6" stroke-width="1.2" opacity=".62"><ellipse cx="824" cy="360" rx="327" ry="342"/><ellipse cx="824" cy="480" rx="682" ry="265" transform="rotate(-18 824 480)"/><path d="M824 0V125M812 19H836M200 125v82m-41-41h82M1555 620v56m-28-28h56M40 350h70m-35-35v70"/></g><g stroke="#f4bf16" stroke-width="1.6" opacity=".9"><path d="M215 560C-10 688 332 775 650 719S1410 335 1437 184C1456 67 1195 107 1045 116"/><path d="M175 860C472 618 676 740 832 861S1200 805 1510 755" opacity=".7"/><path d="M1126 498Q1434 481 1605 452" stroke-width="4"/></g><g fill="#f4bf16"><circle cx="215" cy="560" r="6"/><circle cx="1394" cy="139" r="6"/><circle cx="1045" cy="116" r="5"/><circle cx="491" cy="764" r="4"/></g><g fill="#f2e2c6" opacity=".45">${Array.from({length:42},(_,i)=>'<circle cx="'+(47+i%6*13)+'" cy="'+(217+Math.floor(i/6)*13)+'" r="1.2"/>').join('')}${Array.from({length:42},(_,i)=>'<circle cx="'+(1410+i%6*13)+'" cy="'+(678+Math.floor(i/6)*13)+'" r="1.2"/>').join('')}</g></svg>
  <div class="ideas-disc" aria-hidden="true"></div>
  <figure class="ideas-portrait">${img('assets/img/portrait-lens.webp','Portrait of Yash Ganesh','fetchpriority="high" loading="eager"')}<figcaption class="sr-only">Yash Ganesh</figcaption></figure>
- <h1 class="ideas-heading" id="ideas-heading" tabindex="-1" aria-label="Ideas into systems"><span class="ideas-word left" aria-hidden="true">IDEAS</span><span class="ideas-into" aria-hidden="true">INTO</span><span class="ideas-word right" aria-hidden="true">SYSTEMS</span></h1>
+ <h1 class="ideas-heading" id="ideas-heading" tabindex="-1" aria-label="Ideas into systems"><span class="ideas-word left" aria-hidden="true">${ideasGlyphs("IDEAS")}</span><span class="ideas-into" aria-hidden="true">INTO</span><span class="ideas-word right" aria-hidden="true">${ideasGlyphs("SYSTEMS")}</span></h1>
  <div class="ideas-art ideas-brain" aria-hidden="true"><span class="ideas-float">${img('assets/img/hero-brain.png','','loading="eager"')}</span></div>
  <a class="ideas-art ideas-systems" href="${link(circuit)}" aria-label="AI systems — ${E(circuit.name)}"><span class="ideas-float">${img('assets/img/hero-systems.png','Editorial illustration of CircuitForge','loading="eager"')}</span></a>
  <a class="ideas-art ideas-learning" href="${link(learn)}" aria-label="Learning tools — ${E(learn.name)}"><span class="ideas-float">${img('assets/img/hero-learning.png','Editorial illustration of learning tools','loading="eager"')}</span></a>
@@ -303,7 +304,7 @@ function drawArchive(){
  if(before)archiveShift(dest,before);
  dirty=true;wake()
 }
-function cleanup(){window.FieldCaseFilm?.clean();window.FieldSourceShowcase?.clean();window.FieldTypeMotion?.clean();window.FieldWeightedScroll?.cancel();window.FieldWeightedScroll?.mount(null);window.FieldHeroParticles?.clean();window.FieldAnimorio?.clean();lastHandoff=lastScrollFrame=lastHudY=-1;scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
+function cleanup(){clearHeroMist();window.FieldCaseFilm?.clean();window.FieldSourceShowcase?.clean();window.FieldTypeMotion?.clean();window.FieldWeightedScroll?.cancel();window.FieldWeightedScroll?.mount(null);window.FieldHeroParticles?.clean();window.FieldAnimorio?.clean();lastHandoff=lastScrollFrame=lastHudY=-1;scrollLeaves=[];heroScrollCleanup();contactRequest?.abort();stopMicroAnimations();window.FieldWorlds?.unmount();cancelAnimationFrame(raf);raf=0;velocity=0;lastTime=0;deckGesture=null;motionY=null;motionRoute='';motionTargets=[];preview.hidden=true;hoverSlug='';ctx=null;canvas=null;frameEl=null;heroEl=null;sceneEls=[];rect=null;heroRect=null;paths=[];lastDraw=0}
 // Keep footer clearance tied to the rendered dock and rebind the footer on SPA routes.
 const footerIntersection=new IntersectionObserver(([entry])=>{
  if(entry?.target.isConnected)root.toggleAttribute('data-footer-visible',entry.isIntersecting);
@@ -326,7 +327,35 @@ dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDoc
 /* Native scroll chapter handoffs. No clones, scroll locking, timers or new RAF.
    The outgoing leaf gains a sticky tail; its negative bottom margin makes the
    incoming leaf overlap it without adding any document length. */
-let scrollLeaves=[];
+let scrollLeaves=[],heroMist=null,mistLast='';
+function clearHeroMist(){heroMist?.remove();heroMist=null;mistLast='';}
+function mountHeroMist(){
+ clearHeroMist();
+ if(!main.querySelector('.fn-ideas-hero'))return;
+ const layer=document.createElement('div');layer.className='fn-hero-mist';layer.setAttribute('aria-hidden','true');
+ for(const depth of ['far','near','wisp']){const bank=document.createElement('i');bank.className='mist-bank '+depth;layer.append(bank)}
+ document.body.append(layer);heroMist=layer;
+}
+// The first chapter boundary is cached by measureScrollLeaves. No independent
+// scroll listener, wheel interception, layout read, timeout or animation loop.
+function updateHeroMist(y,h,off){
+ if(!heroMist)return;
+ const boundary=scrollLeaves[1]?.top;
+ const disabled=off||root.classList.contains('hero-lite')||!Number.isFinite(boundary)||h<1;
+ const progress=disabled?0:clamp((y-(boundary-h*.56))/(h*.94));
+ const rise=motionPhase(progress,0,.39),fall=1-motionPhase(progress,.56,1);
+ const alpha=disabled?0:rise*fall;
+ const far=motionPhase(progress,0,.27)*(1-motionPhase(progress,.55,.94));
+ const near=motionPhase(progress,.07,.43)*(1-motionPhase(progress,.57,1));
+ const wisp=motionPhase(progress,.13,.52)*(1-motionPhase(progress,.62,1));
+ const core=motionPhase(progress,.17,.42)*(1-motionPhase(progress,.55,.84));
+ const active=!disabled&&alpha>.002;
+ const values=[progress,alpha,far,near,wisp,core].map(v=>v.toFixed(3));
+ const key=active?values.join(','):'off';
+ if(key===mistLast)return;
+ mistLast=key;heroMist.toggleAttribute('data-active',active);
+ if(active)for(const [i,name] of ['p','alpha','far','near','wisp','core'].entries())heroMist.style.setProperty('--mist-'+name,values[i]);
+}
 function mountScrollLeaves(){
  scrollLeaves=[];
  if(route!=='home'||!globalThis.FieldScrollSeams)return;
@@ -339,6 +368,7 @@ function mountScrollLeaves(){
   if(index>0){const curtain=document.createElement('div');curtain.className='fn-chapter-curtain';curtain.setAttribute('aria-hidden','true');visual.append(curtain);}
    scrollLeaves.push({leaf:stage,visual,pin,index,top:0,height:0,hold:0});
  }
+ mountHeroMist();
 }
 function measureScrollLeaves(){for(const o of scrollLeaves){o.top=o.leaf.getBoundingClientRect().top+scrollY;o.height=o.visual.offsetHeight;o.hold=0;o.lastReveal=-1}}
 function updateChapterCurtains(y,h,off){for(const o of scrollLeaves){if(!o.index)continue;const p=off?1:motionPhase((y+h-o.top)/Math.max(1,h),.12,.98);const q=Math.round(p*500)/500;if(q!==o.lastReveal){o.lastReveal=q;o.visual.style.setProperty('--fn-chapter-reveal',String(q));}}}
@@ -481,7 +511,7 @@ function readLayout(){fitIdeasHeadline();window.FieldWeightedScroll?.measure();n
 function drawNetwork(t,progress){if(!ctx||!heroRect||t-lastDraw<33)return;lastDraw=t;let w=heroRect.width,h=heroRect.height;ctx.clearRect(0,0,w,h);let paper=root.dataset.theme==='paper';ctx.lineWidth=1;ctx.strokeStyle=paper?'#142b2c55':'#eeb44c68';ctx.fillStyle=paper?'#2859b8':'#eeb44c';ctx.font='9px monospace';for(let j=0;j<paths.length;j++){let p=paths[j];ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.globalAlpha=.22+.78*clamp(progress*2.8-j*.16);ctx.stroke();ctx.globalAlpha=1;let end=p[p.length-1];ctx.beginPath();ctx.arc(...end,3,0,Math.PI*2);ctx.fill();if(w>780){ctx.textAlign='right';/* Hero process has its own labels; avoid collision with canvas text. */}let pos=((t/1700+j*.23)%1)*(p.length-1),i=Math.floor(pos),f=pos-i;let a=p[i],b=p[i+1]||a;ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.8,0,Math.PI*2);ctx.fill()} }
 const motionPhase=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)};
 let lastPerfLabel=0,lastHandoff=-1,lastLensPaint=0,lastScrollFrame=-1,lastHudY=-1,heroMeasureY=0;const timingSamples=[];
-function tick(t){const tickStart=performance.now();raf=0;if(document.hidden)return;let dt=clamp(t-(lastTime||t-16.67),1,80);lastTime=t;const wheelMoving=window.FieldWeightedScroll?.step(dt,scrollMax)||false;const sy=scrollY, h=innerHeight, off=motionOff();if(dirty){readLayout();lastScrollFrame=-1;lastHandoff=-1;}const dtSafe=Math.max(1,dt||16.67);if(motionY===null||motionRoute!==route||off||Math.abs(sy-motionY)>h*2.5){motionY=sy;motionRoute=route}motionY=globalThis.FieldHeroScroll?.smooth(motionY,sy,dtSafe)??(motionY+(sy-motionY)*(1-Math.exp(-dtSafe/45)));if(Math.abs(sy-motionY)<.12)motionY=sy;const vy=motionY;const scrollChanged=sy!==lastY||Math.abs(vy-lastScrollFrame)>.12||vy===sy&&vy!==lastScrollFrame||off||dirty;if(scrollChanged){lastScrollFrame=vy;window.FieldAnimorio?.update(vy,h,off,false,sy);updateTypography(vy,h,off);window.FieldCaseFilm?.update(vy,h,off);window.FieldSourceShowcase?.update(vy,h,off);window.FieldTypeMotion?.update(vy,h,off)}let ydelta=(sy-lastY)*16.67/dtSafe;velocity+=(ydelta-velocity)*(1-Math.exp(-dtSafe/115));lastY=sy;const elasticMoving=window.FieldWeightedScroll?.stretch(dtSafe,velocity,off)||false;let isHero=heroEl&&sy<(sceneEls[0]?._height||h),heroOff=off||root.classList.contains('hero-lite');if(root.hasAttribute('data-hero-visible')!==!!isHero)root.toggleAttribute('data-hero-visible',!!isHero);updateHomeNav(sy,h,off);if(route==='home')updateChapterCurtains(vy,h,off);let navH=navHeight; // cached read phase
+function tick(t){const tickStart=performance.now();raf=0;if(document.hidden)return;let dt=clamp(t-(lastTime||t-16.67),1,80);lastTime=t;const wheelMoving=window.FieldWeightedScroll?.step(dt,scrollMax)||false;const sy=scrollY, h=innerHeight, off=motionOff();if(dirty){readLayout();lastScrollFrame=-1;lastHandoff=-1;}const dtSafe=Math.max(1,dt||16.67);if(motionY===null||motionRoute!==route||off||Math.abs(sy-motionY)>h*2.5){motionY=sy;motionRoute=route}motionY=globalThis.FieldHeroScroll?.smooth(motionY,sy,dtSafe)??(motionY+(sy-motionY)*(1-Math.exp(-dtSafe/45)));if(Math.abs(sy-motionY)<.12)motionY=sy;const vy=motionY;const scrollChanged=sy!==lastY||Math.abs(vy-lastScrollFrame)>.12||vy===sy&&vy!==lastScrollFrame||off||dirty;if(scrollChanged){lastScrollFrame=vy;window.FieldAnimorio?.update(vy,h,off,false,sy);updateTypography(vy,h,off);window.FieldCaseFilm?.update(vy,h,off);window.FieldSourceShowcase?.update(vy,h,off);window.FieldTypeMotion?.update(vy,h,off)}let ydelta=(sy-lastY)*16.67/dtSafe;velocity+=(ydelta-velocity)*(1-Math.exp(-dtSafe/115));lastY=sy;const elasticMoving=window.FieldWeightedScroll?.stretch(dtSafe,velocity,off)||false;let isHero=heroEl&&sy<(sceneEls[0]?._height||h),heroOff=off||root.classList.contains('hero-lite');if(root.hasAttribute('data-hero-visible')!==!!isHero)root.toggleAttribute('data-hero-visible',!!isHero);updateHomeNav(sy,h,off);if(route==='home'){updateChapterCurtains(vy,h,off);updateHeroMist(vy,h,off);}let navH=navHeight; // cached read phase
 const gallery=route==='home'?sceneEls.find(e=>e.classList.contains('exhibit-pin')):null;
 const handoffBusy=!!(gallery&&!off&&sy+h>=gallery._top-h*.3&&sy<=gallery._top+gallery._height&&Math.abs(velocity)>.8);
 if(root.hasAttribute('data-gallery-travel')!==handoffBusy)root.toggleAttribute('data-gallery-travel',handoffBusy);

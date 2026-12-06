@@ -228,8 +228,8 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
 .fn-ideas-hero .ideas-heading{position:absolute;inset:0;z-index:5;margin:0!important;padding:0!important;pointer-events:none;color:var(--paper);line-height:.88;font-family:Display,Impact,'Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.045em;text-shadow:0 3px 0 #071c19a6}
 .fn-ideas-hero .ideas-heading span{display:block;position:absolute;white-space:nowrap;line-height:.88;transform-origin:center}
 .fn-ideas-hero .ideas-word{font-size:min(14.7cqw,26.2cqh);font-stretch:condensed}
-.fn-ideas-hero .ideas-word.left{left:20%;top:43%;transform:translate(-50%,-50%) rotate(9deg) scaleX(.74)}
-.fn-ideas-hero .ideas-word.right{left:81%;top:41%;transform:translate(-50%,-50%) rotate(-9deg) scaleX(.64)}
+.fn-ideas-hero .ideas-word.left{left:20%;top:43%;transform:translate(-50%,-50%) rotate(9deg) scaleX(var(--word-scale,.74))}
+.fn-ideas-hero .ideas-word.right{left:81%;top:41%;transform:translate(-50%,-50%) rotate(-9deg) scaleX(var(--word-scale,.64))}
 .fn-ideas-hero .ideas-heading .ideas-into{left:62.2%;top:45%;font:italic 650 clamp(11px,1.75cqw,30px)/1 Sans,Arial,sans-serif;letter-spacing:.22em;transform:translate(-50%,-50%) rotate(-4deg);padding:.4em .15em;border-block:1px solid #f2e2c680}
 .fn-ideas-hero .ideas-note{position:absolute;z-index:7;left:81%;top:60.4%;transform:translate(-50%,-50%) rotate(-2deg);width:max-content;max-width:29%;padding:.5em 1.25em .65em;margin:0;color:#162a24;background:var(--paper) url('/assets/img/grain.webp');font:italic clamp(14px,1.8cqw,32px)/1.1 News,Georgia,serif;clip-path:polygon(0 8%,7% 4%,16% 8%,25% 2%,39% 5%,53% 0,68% 5%,81% 1%,99% 6%,98% 28%,100% 49%,97% 74%,99% 94%,86% 98%,69% 94%,50% 100%,32% 95%,16% 99%,2% 94%,3% 66%,0 42%);text-align:center}
 .fn-ideas-hero .ideas-note::after{content:"";position:absolute;right:12%;bottom:13%;width:36%;height:3px;background:#e5ad16;transform:rotate(-4deg)}
@@ -301,4 +301,24 @@ html.paused .fn-ideas-hero *,html:not([data-hero-visible]) .fn-ideas-hero .ideas
  .fn-ideas-hero .ideas-note{top:65%}
  .fn-ideas-hero .ideas-systems{--y:72%}.fn-ideas-hero .ideas-assistant{--y:72%}
  .fn-ideas-hero .ideas-cta{top:81%}
+}
+
+/* Fit the actual installed display face rather than assuming browser font metrics. */
+@media(min-width:901px){
+ .fn-ideas-hero .ideas-heading .ideas-word{font-size:min(14.3cqw,25.4cqh)}
+ html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{opacity:.86;top:calc(2.4svh + 48px)}
+ html[data-route=home][data-hero-visible] header.dock.dock .dock-tools button:not(#motion){opacity:.65}
+}
+@media(max-width:900px){
+ html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{visibility:visible!important;pointer-events:auto!important}
+ .fn-ideas-hero .ideas-portrait{bottom:36%;height:48%;width:76%}
+ .fn-ideas-hero .ideas-disc{top:34%}
+ .fn-ideas-hero .ideas-heading .ideas-word{font-size:clamp(32px,10.5cqw,74px);letter-spacing:-.045em}
+ .fn-ideas-hero .ideas-word.left{left:24%;top:56%;transform:translate(-50%,-50%) rotate(4deg) scaleX(var(--word-scale,.85))}
+ .fn-ideas-hero .ideas-word.right{left:76%;top:56%;transform:translate(-50%,-50%) rotate(-4deg) scaleX(var(--word-scale,.72))}
+ .fn-ideas-hero .ideas-heading .ideas-into{left:48%;top:56%;font-size:clamp(10px,2.3cqw,17px);letter-spacing:.08em}
+ .fn-ideas-hero .ideas-note{top:64%}
+ .fn-ideas-hero .ideas-brain{--y:20%}.fn-ideas-hero .ideas-learning{--y:20%}
+ .fn-ideas-hero .ideas-systems{--y:72%}.fn-ideas-hero .ideas-assistant{--y:72%}
+ .fn-ideas-hero .ideas-building{bottom:-1%}
 }

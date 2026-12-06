@@ -37,7 +37,7 @@ function update(x,y){
  if(!inside||!enabled()||kind==='native')return hide();
  if(!visible){visible=true;cursor.dataset.visible='';root.classList.add('fn-cursor-active')}
  if(x!==lastX||y!==lastY){lastX=x;lastY=y;cursor.style.transform='translate3d('+x+'px,'+y+'px,0)'}
- const edge=(x>innerWidth-146?'left':'right')+'-'+(y>innerHeight-55?'above':'below');
+ const edge=(x>innerWidth-180?'left':'right')+'-'+(y>innerHeight-76?'above':'below');
  if(edge!==edgeKey){edgeKey=edge;cursor.dataset.edge=edge}
 }
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){inside=false;hide();return}inside=true;if(e.target!==target)setMode(e.target);update(e.clientX,e.clientY);if(visible)flexDart(e.clientX,e.clientY)},{passive:true});

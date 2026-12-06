@@ -43,6 +43,18 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
+              // The cursor is a real exact-hotspot pointer, not a delayed overlay.
+              await page.mouse.move(180,125);
+              await page.locator('.fn-field-cursor[data-visible]').waitFor({state:'attached'});
+              assert.equal(await page.locator('.fn-arrow-pointer').count(),1);
+              assert.equal(await page.locator('.fn-cursor-ring').count(),0);
+              assert.equal(await page.locator('.fn-field-cursor').evaluate(e=>e.style.transform),'translate3d(180px, 125px, 0px)');
+              await page.mouse.move(viewport.width-5,viewport.height-5);
+              assert.equal(await page.locator('.fn-field-cursor').getAttribute('data-edge'),'left-above');
+              await page.emulateMedia({reducedMotion:'reduce'});
+              await page.waitForFunction(()=>!document.documentElement.classList.contains('fn-cursor-active'));
+              await page.emulateMedia({reducedMotion:'no-preference'});
+
               await page.screenshot({path:'browser-artifacts/home-'+viewport.width+'.png'});
               await page.goto('http://127.0.0.1:4173/about/');
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
@@ -69,6 +81,9 @@ jobs:
               }
               await page.screenshot({path:'browser-artifacts/about-composition-'+viewport.width+'.png'});
 
+              await page.locator('[data-ab-flip]').hover();
+              await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='turn');
+              assert.equal(await page.locator('.fn-arrow-label-text').textContent(),'TURN');
               await page.locator('[data-ab-flip]').click();
               assert.equal(await page.locator('[data-ab-flip]').getAttribute('aria-pressed'),'true');
               assert.equal(await page.locator('.ab-photo-back').getAttribute('aria-hidden'),'false');
@@ -84,7 +99,11 @@ jobs:
               await page.evaluate(()=>scrollTo(0,0));
               await page.screenshot({path:'browser-artifacts/about-'+viewport.width+'.png'});
               assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true,'no horizontal overflow');
-              assert.deepEqual(errors,[],'uncaught browser errors');
+              await page.goto('http://127.0.0.1:4173/project/brace/');
+              await page.waitForSelector('html[data-app-ready]',{state:'attached'});
+              await page.evaluate(async()=>{for(let i=0;i<8;i++){scrollTo(0,document.documentElement.scrollHeight*i/8);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}});
+              await page.waitForTimeout(250);
+              assert.deepEqual(errors,[],'uncaught browser errors on home, About and case study');
               await context.close();
             }
           }finally{await browser.close()}

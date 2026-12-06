@@ -68,7 +68,8 @@ jobs:
               assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
               assert.equal(await page.locator('.fn-ink-corona svg').count(),1);
               // Freeze only the current color marks for a controlled A/B capture.
-              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.setProperty('opacity',e.style.opacity||'0','important')));
+              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.setProperty('--qa-ink-opacity',e.style.opacity||'0')));
+              const freeze=await page.addStyleTag({content:'.fn-page-ink-mark{opacity:var(--qa-ink-opacity,0)!important}.fn-ink-cursor{visibility:hidden!important}'});
               const clip={x:16,y:135,width:130,height:105};
               const shown=await page.screenshot({clip});
               await ink.evaluate(e=>e.style.visibility='hidden');
@@ -80,7 +81,8 @@ jobs:
               console.log('Visible background-color pixels',viewport.width,delta);
               assert.ok(delta>40,'page color must be visible in captured pixels');
               await ink.evaluate(e=>e.style.removeProperty('visibility'));
-              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.removeProperty('opacity')));
+              await freeze.evaluate(e=>e.remove());
+              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.removeProperty('--qa-ink-opacity')));
               await page.mouse.move(112,185,{steps:2});
               await page.screenshot({path:'browser-artifacts/ink-surface-'+viewport.width+'.png'});
               await page.waitForTimeout(650);

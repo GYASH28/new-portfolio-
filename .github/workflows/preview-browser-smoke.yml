@@ -43,7 +43,7 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
-              // Live Ink-Orb reference: actual drawn pixels, precise hotspot and click rings.
+              // Editorial cursor: local paper aperture, physical grid recovery, contextual marks, audio retained.
               const manifest=await (await page.request.get('/assets/audio/sound-map.json')).json();
               assert.ok(manifest.source.includes('DAEDAL')||manifest.source.includes('SFXMint'));
               for(const role of ['click','switchOn','switchOff','select','open','close','confirm','success','error']){
@@ -53,31 +53,37 @@ jobs:
               console.log('UI audio source:',manifest.source);
               const soundToggle=page.locator('#fn-sound-toggle');
               assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
-              await page.mouse.move(180,125);
-              await page.locator('.fn-orb-cursor[data-visible]').waitFor({state:'attached'});
-              assert.equal(await page.locator('.fn-orb-core').count(),1);
-              assert.equal(await page.locator('.fn-register-cursor,.fn-page-ink,.fn-ink-optical-filters').count(),0);
-              await page.mouse.move(245,148,{steps:5});
-              await page.mouse.move(275,190,{steps:5});
-              assert.equal(await page.locator('.fn-field-cursor').evaluate(e=>e.style.transform),'translate3d(275px, 190px, 0px)');
-              await page.waitForFunction(()=>{const c=document.querySelector('.fn-orb-wake');return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>35)});
-              await page.screenshot({path:'browser-artifacts/orb-motion-'+viewport.width+'.png'});
-              await page.waitForFunction(()=>!document.querySelector('.fn-orb-cursor').hasAttribute('data-moving'));
+              // Paper seam is actually inside the hero background, not a cursor child.
+              await page.mouse.move(40,185);
+              await page.locator('.fn-editor-cursor[data-visible]').waitFor({state:'attached'});
+              assert.equal(await page.locator('.fn-editor-point').count(),1);
+              assert.equal(await page.locator('.fn-orb-cursor,.fn-register-cursor,.fn-ink-optical-filters').count(),0);
+              await page.mouse.move(84,200,{steps:4});
+              await page.mouse.move(126,210,{steps:4});
+              assert.equal(await page.locator('.fn-field-cursor').evaluate(e=>e.style.transform),'translate3d(126px, 210px, 0px)');
+              await page.waitForFunction(()=>{const e=document.querySelector('.ideas-atmosphere > .fn-paper-tear');return e?.hasAttribute('data-open')&&e.querySelector('.fn-tear-under')?.getAttribute('d')?.length>60});
+              assert.equal(await page.locator('.fn-editor-cursor .fn-paper-tear').count(),0);
+              await page.screenshot({path:'browser-artifacts/editor-tear-'+viewport.width+'.png'});
+              await page.waitForFunction(()=>!document.querySelector('.fn-paper-tear[data-open]'));
+              await page.waitForFunction(()=>!document.querySelector('.ideas-grid')?.style.translate);
               await soundToggle.hover();
-              await page.waitForFunction(()=>document.querySelector('.fn-orb-cursor').dataset.mode==='action');
-              assert.equal(await page.locator('.fn-orb-word').textContent(),'SOUND');
+              await page.waitForFunction(()=>document.querySelector('.fn-editor-cursor').dataset.mode==='action');
+              assert.equal(await page.locator('.fn-editor-word').textContent(),'SOUND');
+              assert.equal(await page.locator('.fn-editor-annotation[data-active]').count(),1);
+              await page.screenshot({path:'browser-artifacts/editor-annotation-'+viewport.width+'.png'});
               await page.mouse.down();
-              assert.equal(await page.locator('.fn-orb-cursor[data-pressed]').count(),1);
-              assert.equal(await page.locator('.fn-orb-impact[data-fire]').count(),1);
+              assert.equal(await page.locator('.fn-editor-cursor[data-pressed]').count(),1);
+              assert.equal(await page.locator('.fn-editor-stamp[data-fire]').count(),1);
               await page.mouse.up();
               assert.equal(await soundToggle.getAttribute('aria-pressed'),'false');
               assert.equal(await page.evaluate(()=>localStorage.getItem('field-notes-sound')),'off');
               await soundToggle.click();
               assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
               await page.mouse.move(viewport.width-5,viewport.height-5);
-              assert.equal(await page.locator('.fn-orb-cursor').getAttribute('data-edge'),'left-above');
+              assert.equal(await page.locator('.fn-editor-cursor').getAttribute('data-edge'),'left-above');
               await page.emulateMedia({reducedMotion:'reduce'});
               await page.waitForFunction(()=>!document.documentElement.classList.contains('fn-cursor-active'));
+              assert.equal(await page.locator('.fn-paper-tear').count(),0);
               await page.emulateMedia({reducedMotion:'no-preference'});
               await page.screenshot({path:'browser-artifacts/home-'+viewport.width+'.png'});
               await page.goto('http://127.0.0.1:4173/about/');
@@ -106,8 +112,8 @@ jobs:
               await page.screenshot({path:'browser-artifacts/about-composition-'+viewport.width+'.png'});
 
               await page.locator('[data-ab-flip]').hover();
-              await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='turn');
-              assert.equal(await page.locator('.fn-orb-word').textContent(),'TURN');
+              await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='inspect');
+              assert.equal(await page.locator('.fn-editor-word').textContent(),'TURN');
               await page.screenshot({path:'browser-artifacts/cursor-context-'+viewport.width+'.png'});
               await page.locator('[data-ab-flip]').click();
               assert.equal(await page.locator('[data-ab-flip]').getAttribute('aria-pressed'),'true');

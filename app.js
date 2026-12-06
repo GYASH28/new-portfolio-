@@ -237,7 +237,7 @@ let abMotion=null;
 function mountAboutMotion(){
  if(route!=='about')return;
  const cover=$('.ab-cover',main),stretch=$('.ab-stretch',main);if(!cover||!stretch)return;
- abMotion={cover,stretch,letters:$$('#ab-title .ab-letter',main).map(el=>({el,x:0,y:0,a:0,last:null})),stretchLetters:$$('.ab-stretch .ab-letter',main),dot:$('.ab-dot',main),ball:0,ballV:0,top:0,coverTop:0,coverEnd:0,stretchTop:0,stretchEnd:0,scale:0,lastScale:null,lastBall:null,settling:false,parX:0,parY:0,parLast:'',scenes:$('.ab-theatre,.ab-brain,.ab-press,.ab-type-lab',main).map(el=>({el,top:0,height:0,last:null}))};
+ abMotion={cover,stretch,letters:$$('#ab-title .ab-letter',main).map(el=>({el,x:0,y:0,a:0,last:null})),stretchLetters:$$('.ab-stretch .ab-letter',main),dot:$('.ab-dot',main),ball:0,ballV:0,top:0,coverTop:0,coverEnd:0,stretchTop:0,stretchEnd:0,scale:0,lastScale:null,lastBall:null,settling:false,parX:0,parY:0,parLast:'',scenes:$$('.ab-theatre,.ab-brain,.ab-press,.ab-type-lab',main).map(el=>({el,top:0,height:0,last:null}))};
 }
 function measureAboutMotion(){if(!abMotion)return;const a=abMotion,y=scrollY;const r=a.cover.getBoundingClientRect(),t=a.stretch.getBoundingClientRect();a.coverTop=r.top+y;a.coverEnd=r.bottom+y;a.stretchTop=t.top+y;a.stretchEnd=t.bottom+y;for(const scene of a.scenes){const b=scene.el.getBoundingClientRect();scene.top=b.top+y;scene.height=b.height;scene.last=null}for(const l of a.letters){const b=l.el.getBoundingClientRect();l.x=b.left+b.width/2;l.y=b.top+y+b.height/2}}
 function updateAboutMotion(y,h,dt,off){

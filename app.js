@@ -327,14 +327,14 @@ dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDoc
 /* Native scroll chapter handoffs. No clones, scroll locking, timers or new RAF.
    The outgoing leaf gains a sticky tail; its negative bottom margin makes the
    incoming leaf overlap it without adding any document length. */
-let scrollLeaves=[],heroMist=null,mistLast='';
-function clearHeroMist(){heroMist?.remove();heroMist=null;mistLast='';}
+let scrollLeaves=[],heroMist=null,mistLast='',mistLayers=null;
+function clearHeroMist(){heroMist?.remove();heroMist=null;mistLayers=null;mistLast='';}
 function mountHeroMist(){
  clearHeroMist();
  if(!main.querySelector('.fn-ideas-hero'))return;
  const layer=document.createElement('div');layer.className='fn-hero-mist';layer.setAttribute('aria-hidden','true');
  for(const name of ['bank','ribbon']){const img=new Image();img.decoding='async';img.src='/src/paper-cloud-'+name+'.webp';img.decode?.().catch(()=>{});}
- for(const depth of ['far','mid','near','wisp','trail','linger']){const bank=document.createElement('i');bank.className='mist-bank '+depth;layer.append(bank)}
+ mistLayers={};const core=document.createElement('i');core.className='mist-core';layer.append(core);mistLayers.core=core;for(const depth of ['far','mid','near','wisp','trail','linger']){const bank=document.createElement('i');bank.className='mist-bank '+depth;layer.append(bank);mistLayers[depth]=bank}
  document.body.append(layer);heroMist=layer;
 }
 // The first chapter boundary is cached by measureScrollLeaves. No independent
@@ -365,12 +365,22 @@ function updateHeroMist(y,h,off){
  const entry=disabled?-1:(y-(boundary-heroHeight))/h;
  const active=!disabled&&entry>-.43&&entry<1.70;
  if(!active){if(mistLast!=='off'){mistLast='off';heroMist.removeAttribute('data-active')}return}
- const pose=heroCloudPose(entry);
- const entries=Object.entries(pose).map(([name,value])=>[name.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value.toFixed(3)+(name==='coreY'?'%':'')]);
- const key=entries.map(a=>a[1]).join(',');
+ const p=heroCloudPose(entry);
+ const key=entry.toFixed(5);
  if(key===mistLast)return;
- mistLast=key;heroMist.toggleAttribute('data-active',active);
- if(active)for(const [name,value] of entries)heroMist.style.setProperty('--mist-'+name,value);
+ mistLast=key;if(!heroMist.hasAttribute('data-active'))heroMist.setAttribute('data-active','');
+ const put=(name,alpha,x,y,extra='',unit='vh')=>{
+  const el=mistLayers[name],o=alpha.toFixed(4),t='translate3d('+x.toFixed(3)+'vw,'+y.toFixed(3)+unit+',0)'+extra;
+  if(el._fogOpacity!==o){el._fogOpacity=o;el.style.opacity=o}
+  if(el._fogTransform!==t){el._fogTransform=t;el.style.transform=t}
+ };
+ put('core',p.core,0,p.coreY,'','%');
+ put('far',p.far,-5+5*p.farIn+14*p.farLift,115*(1-p.farIn)-131*p.farLift,' rotate(-6deg)');
+ put('mid',p.mid,7-6*p.midIn-12*p.midLift,110*(1-p.midIn)-142*p.midLift,' rotate(7deg) scaleX(-1)');
+ put('near',p.near,-7+7*p.nearIn-11*p.nearLift,94*(1-p.nearIn)-153*p.nearLift,' rotate(-3deg)');
+ put('wisp',p.wisp,6-6*p.wispIn+15*p.wispLift,59*(1-p.wispIn)-158*p.wispLift,' rotate(4deg) scaleX(-1)');
+ put('trail',p.trail,20*p.dissolve-10,12-67*p.dissolve);
+ put('linger',p.linger,0,8-33*p.dissolve);
 }
 function mountScrollLeaves(){
  scrollLeaves=[];

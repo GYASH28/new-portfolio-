@@ -1,27 +1,49 @@
-/* Field Notes arrow — exact hotspot, two-tone print stock and an optional
-   Animorio-style context tag. No trailing cursor, backdrop blend or canvas. */
-.fn-field-cursor{position:fixed;left:0;top:0;width:1px;height:1px;z-index:10050;pointer-events:none;opacity:0;contain:layout style;color:#f3e6cb}
+/* FIELD NOTES / the paper dart. A folded three-plane miniature sculpture.
+   The hotspot remains at the exact pointer coordinate; only its body bends. */
+.fn-field-cursor{position:fixed;left:0;top:0;width:1px;height:1px;z-index:10050;pointer-events:none;opacity:0;contain:layout style;color:#f5e8cb}
 .fn-field-cursor[data-visible]{opacity:1;will-change:transform}
-.fn-arrow-pointer{position:absolute;left:-3px;top:-2.5px;width:32px;height:36px;overflow:visible;transform-origin:3px 2.5px;transform:scale(.78);transition:transform .28s cubic-bezier(.18,1.28,.32,1);filter:drop-shadow(1px 2px 1px #102b2b42)}
-.fn-arrow-shape{fill:#f6e9d1;stroke:#18352f;stroke-width:1.8;stroke-linejoin:round;transition:fill .18s}
-.fn-arrow-fold{fill:#d8b16c;stroke:#18352f;stroke-width:.8;stroke-linejoin:round;transition:fill .18s}
-.fn-field-cursor:not([data-mode=idle]) .fn-arrow-pointer{transform:rotate(-7deg) scale(.91)}
-.fn-field-cursor:not([data-mode=idle]) .fn-arrow-shape{fill:#eeb44c}
-.fn-field-cursor:not([data-mode=idle]) .fn-arrow-fold{fill:#be8027}
-.fn-field-cursor[data-mode=drag] .fn-arrow-pointer{transform:rotate(-22deg) scale(.9)}
-.fn-field-cursor[data-pressed] .fn-arrow-pointer{transform:rotate(-10deg) scale(.66);transition-duration:.1s}
-.fn-arrow-label{position:absolute;left:21px;top:23px;display:flex;align-items:center;gap:9px;white-space:nowrap;padding:5px 7px 5px 9px;background:#17342e;color:#f3e6cb;border:1px solid #e5c18180;border-radius:2px;font:600 10px/1.2 var(--mono,monospace);letter-spacing:.095em;opacity:0;transform:translate3d(-5px,-4px,0) scale(.88);transform-origin:0 0;transition:opacity .18s,transform .28s cubic-bezier(.16,1.2,.3,1)}
-.fn-field-cursor[data-label] .fn-arrow-label{opacity:1;transform:none}
+.fn-dart-motion{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.fn-arrow-pointer{position:absolute;left:-1.56px;top:-1.56px;width:37.44px;height:42.12px;overflow:visible;transform-origin:1.56px 1.56px;transform:scale(.92);transition:transform .42s cubic-bezier(.18,1.3,.28,1)}
+.fn-arrow-pointer path{stroke-linecap:round;stroke-linejoin:round}
+.fn-dart-offset{fill:#b87c28;stroke:#142b2c;stroke-width:1.3;opacity:.82;transform:translate(1px,2px);transition:transform .38s cubic-bezier(.18,1.3,.28,1),opacity .2s}
+.fn-dart-keyline{fill:#17362f;stroke:#f6e8cd;stroke-width:3.4;paint-order:stroke}
+.fn-dart-main{fill:#18392f;stroke:#102923;stroke-width:1.4;transition:fill .2s,transform .38s cubic-bezier(.18,1.3,.28,1);transform-origin:2px 2px}
+.fn-dart-wing{fill:#f2e4c8;stroke:#152f29;stroke-width:1.25;transition:fill .2s,transform .38s cubic-bezier(.18,1.3,.28,1);transform-origin:2px 2px}
+.fn-dart-fold{fill:#eeb44c;stroke:#152f29;stroke-width:1.1;transition:fill .2s,transform .38s cubic-bezier(.18,1.3,.28,1);transform-origin:15px 20px}
+.fn-dart-seam{fill:none;stroke:#0e2923;stroke-width:1}
+.fn-dart-glint{fill:none;stroke:#f6e4b6;stroke-width:.9;opacity:.8}
+.fn-dart-mark{fill:none;stroke:#9b713b;stroke-width:1.1;opacity:.85}
+.fn-field-cursor:not([data-mode=idle]) .fn-arrow-pointer{transform:rotate(-9deg) scale(1.035)}
+.fn-field-cursor:not([data-mode=idle]) .fn-dart-main{fill:#eeb44c;transform:rotate(-4deg)}
+.fn-field-cursor:not([data-mode=idle]) .fn-dart-wing{fill:#fff1d5;transform:rotate(2deg)}
+.fn-field-cursor:not([data-mode=idle]) .fn-dart-fold{fill:#aa5a2d;transform:scaleX(1.13)}
+.fn-field-cursor:not([data-mode=idle]) .fn-dart-offset{transform:translate(3px,4px)}
+.fn-field-cursor[data-mode=inspect] .fn-dart-main{fill:#b44f34}
+.fn-field-cursor[data-mode=drag] .fn-arrow-pointer{transform:rotate(-24deg) scale(1.04)}
+.fn-field-cursor[data-mode=drag] .fn-dart-wing{transform:rotate(8deg)}
+.fn-field-cursor[data-mode=type] .fn-dart-main{fill:#b44f34}
+.fn-field-cursor[data-pressed] .fn-arrow-pointer{transform:rotate(8deg) scale(.72);transition-duration:.13s}
+.fn-field-cursor[data-pressed] .fn-dart-main,.fn-field-cursor[data-pressed] .fn-dart-wing,.fn-field-cursor[data-pressed] .fn-dart-fold{transform:none;transition-duration:.13s}
+.fn-field-cursor[data-pressed] .fn-dart-offset{transform:translate(0,0);opacity:.3}
+.fn-cursor-burst{position:absolute;left:0;top:0;pointer-events:none}
+.fn-cursor-burst i{position:absolute;left:0;top:-1px;width:9px;height:3px;background:#edb54c;border:1px solid #17362f;clip-path:polygon(0 0,100% 50%,0 100%);opacity:0;transform-origin:0 50%}
+.fn-arrow-label{position:absolute;left:28px;top:34px;display:flex;align-items:center;gap:10px;padding:6px 7px 6px 12px;min-height:30px;white-space:nowrap;isolation:isolate;background:#18392f;color:#f8e9cc;font:700 10px/1.1 var(--mono,monospace);letter-spacing:.13em;opacity:0;transform:translate3d(-9px,-10px,0) rotate(-8deg) scale(.76);transform-origin:0 0;transition:opacity .18s,transform .42s cubic-bezier(.16,1.22,.3,1);box-shadow:2px 3px 0 #a86f28;border:1px solid #dfc18a}
+.fn-arrow-label::after{content:"";position:absolute;z-index:-1;inset:2px -4px -4px 3px;background:#e7b75a;clip-path:polygon(0 0,100% 8%,97% 100%,0 92%);opacity:.4;pointer-events:none}
+.fn-label-notch{position:absolute;left:-5px;top:9px;width:8px;height:8px;rotate:45deg;background:#18392f;border-left:1px solid #dfc18a;border-bottom:1px solid #dfc18a}
+.fn-label-window{display:block;overflow:hidden}
+.fn-arrow-label-text{display:block}
+.fn-field-cursor[data-label] .fn-arrow-label{opacity:1;transform:translate3d(0,0,0) rotate(-2deg) scale(1)}
 .fn-field-cursor[data-edge^=left] .fn-arrow-label{left:auto;right:13px;transform-origin:100% 0}
+.fn-field-cursor[data-edge^=left] .fn-label-notch{left:auto;right:-5px;rotate:225deg}
 .fn-field-cursor[data-edge$=above] .fn-arrow-label{top:auto;bottom:12px;transform-origin:0 100%}
-.fn-arrow-icon{position:relative;width:13px;height:13px;overflow:hidden;flex:none;color:#eeb44c}
-.fn-arrow-icon svg{position:absolute;inset:0;width:100%;height:100%;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fn-arrow-icon{position:relative;width:18px;height:18px;overflow:hidden;flex:none;color:#18392f;background:#eeb44c;clip-path:polygon(0 0,100% 0,100% 78%,78% 100%,0 100%)}
+.fn-arrow-icon svg{position:absolute;inset:0;width:100%;height:100%;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .fn-arrow-icon svg+svg{transform:translate(-13px,13px);opacity:0}
-.fn-field-cursor[data-mode=next] .fn-arrow-icon{rotate:45deg}
-.fn-field-cursor[data-mode=turn] .fn-arrow-icon{rotate:90deg}
-.fn-field-cursor[data-pressed][data-label] .fn-arrow-label{transform:scale(.94)}
+.fn-field-cursor[data-mode=next] .fn-arrow-icon svg{rotate:45deg}
+.fn-field-cursor[data-mode=turn] .fn-arrow-icon svg{rotate:90deg}
+.fn-field-cursor[data-pressed][data-label] .fn-arrow-label{transform:rotate(2deg) scale(.91)}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- html.fn-cursor-active:not(.paused),html.fn-cursor-active:not(.paused) :is(a,button,summary,[role=button],.portrait-frame,.panorama-stage){cursor:none!important}
+ html.fn-cursor-active:not(.paused),html.fn-cursor-active:not(.paused) *{cursor:none!important}
  html.fn-cursor-active :is(input,textarea,[contenteditable=true]){cursor:text!important}
  #probe{display:none!important}
  .fn-craft-layered{position:relative;isolation:isolate}

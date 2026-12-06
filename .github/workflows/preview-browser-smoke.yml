@@ -55,18 +55,36 @@ jobs:
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)>0);
               assert.ok(await page.locator('.fn-ink-particles').evaluate(c=>{const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height).data;return data.some((v,i)=>i%4===3&&v>0)}),'particle surface must actually contain visible pixels');
               await page.screenshot({path:'browser-artifacts/ink-wake-'+viewport.width+'.png'});
-              // Color is a short-lived child of the real scene, below content.
-              await page.mouse.move(280,210,{steps:3});
-              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-page-ink-mark')].some(e=>Number(e.style.opacity)>.08));
+              // The homepage atmosphere owns the trail. Assert actual raster
+              // contrast, not just an opacity attribute on a hidden element.
+              await page.mouse.move(44,180,{steps:4});
+              await page.mouse.move(92,180,{steps:4});
+              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-page-ink-mark')].some(e=>Number(e.style.opacity)>.2));
               const ink=page.locator('.fn-page-ink');
               assert.equal(await ink.count(),1);
-              assert.equal(await ink.evaluate(e=>e.parentElement.matches('.fn-ideas-hero,.sheet,.end-cover,.atlas-frame,.atlas-opening-stage,.fn-story-stage')),true);
-              assert.equal(await ink.evaluate(e=>getComputedStyle(e).zIndex),'-1');
-              assert.equal(await ink.locator('i').count(),5);
+              assert.equal(await ink.evaluate(e=>e.parentElement.matches('.ideas-atmosphere')),true);
+              assert.equal(await ink.evaluate(e=>getComputedStyle(e).zIndex),'0');
+              assert.equal(await ink.locator('i').count(),12);
               assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
+              assert.equal(await page.locator('.fn-ink-corona svg').count(),1);
+              // Freeze only the current color marks for a controlled A/B capture.
+              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.setProperty('opacity',e.style.opacity||'0','important')));
+              const clip={x:16,y:135,width:130,height:105};
+              const shown=await page.screenshot({clip});
+              await ink.evaluate(e=>e.style.visibility='hidden');
+              const hidden=await page.screenshot({clip});
+              const delta=await page.evaluate(async({a,b})=>{
+                async function pixels(src){const img=new Image();img.src='data:image/png;base64,'+src;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);return g.getImageData(0,0,c.width,c.height).data}
+                const x=await pixels(a),y=await pixels(b);let changed=0;for(let i=0;i<x.length;i+=4)if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>24)changed++;return changed;
+              },{a:shown.toString('base64'),b:hidden.toString('base64')});
+              console.log('Visible background-color pixels',viewport.width,delta);
+              assert.ok(delta>40,'page color must be visible in captured pixels');
+              await ink.evaluate(e=>e.style.removeProperty('visibility'));
+              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.removeProperty('opacity')));
+              await page.mouse.move(112,185,{steps:2});
               await page.screenshot({path:'browser-artifacts/ink-surface-'+viewport.width+'.png'});
-              await page.waitForTimeout(280);
-              assert.ok(await ink.locator('i').evaluateAll(els=>els.every(e=>Number(e.style.opacity)===0)),'background reaction clears within 280ms of stopping');
+              await page.waitForTimeout(650);
+              assert.ok(await ink.locator('i').evaluateAll(els=>els.every(e=>Number(e.style.opacity)===0)),'background reaction clears within 650ms of stopping');
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)===0);
               await page.mouse.move(180,125);
               await page.mouse.down();

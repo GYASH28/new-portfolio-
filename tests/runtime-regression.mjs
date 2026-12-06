@@ -110,5 +110,5 @@ const aboutSource=app.slice(app.indexOf('const aboutManual='),app.indexOf('let a
 const aboutContext=vm.createContext({E:s=>s,link:p=>'#project/'+p.slug,project:s=>({slug:s}),img:()=>'<img>',aboutSpread:()=>'<section>bio</section>',feat:[],toolbox:()=>'<section>tools</section>',contact:()=>'<section>contact</section>',footer:()=>'<footer></footer>',pad:n=>String(n)});
 vm.runInContext(aboutSource,aboutContext);
 const aboutHTML=vm.runInContext('about()',aboutContext);
-for(const token of ['Professionally curious.','data-ab-tab="0"','data-ab-tab="1"','data-ab-tab="2"','ab-stretch','contact','<footer>'])assert.ok(aboutHTML.includes(token),'About missing '+token);
+for(const token of ['What if?','data-ab-tab="0"','data-ab-tab="1"','data-ab-tab="2"','ab-stretch','data-ab-flip','data-ab-type','ab-type-lab','contact','<footer>'])assert.ok(aboutHTML.includes(token),'About missing '+token);
 console.log('Refresh startup handshake, fail-open path and About editorial content passed');

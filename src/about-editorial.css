@@ -310,3 +310,65 @@ html[data-route=about][data-ab-hero-active] #fn-assistant:not(.fn-open) .fn-laun
  .ab-theatre .ab-bottom{left:6%;right:6%;bottom:12px;font-size:7px}
  html[data-route=about][data-ab-hero-active] #fn-assistant:not(.fn-open){bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+/* Portrait-first composition. Both printed words are aligned to the head,
+   not to the outer rectangle of the cutout. The broad shoulders anchor the
+   lower canvas; all copy lives outside the subject's silhouette. */
+.ab-volume .ab-theatre{
+ --ab-subject-x:50.5%;--ab-subject-width:min(46vw,90svh,1020px);
+ --ab-left:5.2%;--ab-right:6.2%;
+}
+.ab-theatre .ab-portrait{
+ left:var(--ab-subject-x);bottom:8%;width:var(--ab-subject-width);height:82%;
+}
+.ab-theatre .ab-halo{
+ left:var(--ab-subject-x);top:43%;width:min(35vw,66svh,760px);
+}
+.ab-theatre #ab-title{
+ font-size:min(15.2vw,31svh,370px);line-height:.88;
+}
+.ab-theatre #ab-title .ab-what{
+ left:var(--ab-left);top:26%;gap:.012em;
+}
+.ab-theatre #ab-title .ab-if{
+ right:var(--ab-right);top:27.5%;font-size:1.13em;gap:.022em;
+}
+.ab-theatre .ab-cover-copy{
+ left:var(--ab-left);top:58%;width:min(22vw,360px);
+}
+.ab-theatre .ab-margin-note{
+ top:59%;right:var(--ab-right);font-size:clamp(16px,1.5vw,26px);
+ transform:rotate(-5deg);gap:6px;
+}
+.ab-theatre .ab-margin-note svg{width:clamp(45px,5.2vw,88px);transform:rotate(15deg)}
+.ab-theatre .ab-frame{inset:12% 3% 2%;transform:rotate(5deg);border-color:#31433130}
+.ab-theatre .ab-portrait figcaption{left:18%;right:18%;bottom:-.3%;transform:rotate(-2deg)}
+.ab-theatre .ab-hero-orbit{inset:15% 7% 13%}
+.ab-theatre::after{height:15%}
+@media(min-width:681px) and (max-width:1050px){
+ .ab-volume .ab-theatre{--ab-subject-width:48vw}
+ .ab-theatre .ab-portrait{height:76%;bottom:9%}
+ .ab-theatre .ab-halo{width:37vw;top:42%}
+ .ab-theatre #ab-title{font-size:15.1vw}
+ .ab-theatre #ab-title .ab-what{top:25%}
+ .ab-theatre #ab-title .ab-if{top:27%}
+ .ab-theatre .ab-cover-copy{top:53%;width:24vw}
+ .ab-theatre .ab-margin-note{top:56%;font-size:14px;right:5%}
+ .ab-theatre .ab-margin-note svg{width:40px}
+}
+@media(min-width:681px) and (max-height:740px){
+ .ab-theatre #ab-title{font-size:min(15.2vw,31svh)}
+ .ab-theatre .ab-cover-copy{top:53%}
+ .ab-theatre .ab-portrait{height:80%}
+}
+@media(max-width:680px){
+ .ab-volume .ab-theatre{height:max(820px,100svh);--ab-subject-width:88vw;--ab-subject-x:50%}
+ .ab-theatre .ab-portrait{width:var(--ab-subject-width);height:55%;bottom:28%}
+ .ab-theatre .ab-halo{left:50%;top:39%;width:76vw;max-width:420px}
+ .ab-theatre #ab-title{font-size:clamp(64px,19vw,126px)}
+ .ab-theatre #ab-title .ab-what{left:5.5%;top:15%}
+ .ab-theatre #ab-title .ab-if{right:5.5%;top:15.5%;font-size:1.05em}
+ .ab-theatre .ab-cover-copy{top:auto;bottom:8%;left:6%;width:88%}
+ .ab-theatre .ab-portrait figcaption{left:13%;right:13%;padding:7px 8px}
+ .ab-theatre::after{height:30%}
+}

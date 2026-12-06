@@ -48,6 +48,17 @@ jobs:
               await page.locator('.fn-field-cursor[data-visible]').waitFor({state:'attached'});
               assert.equal(await page.locator('.fn-arrow-pointer').count(),1);
               assert.equal(await page.locator('.fn-cursor-ring').count(),0);
+              assert.equal(await page.locator('.fn-dart-main,.fn-dart-wing,.fn-dart-fold').count(),3);
+              await page.mouse.move(206,130);
+              await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('.fn-dart-motion').style.rotate)||0)>.1);
+              await page.waitForFunction(()=>parseFloat(document.querySelector('.fn-dart-motion').style.rotate)===0);
+              await page.mouse.move(180,125);
+              await page.mouse.down();
+              assert.ok(await page.locator('.fn-field-cursor[data-pressed]').count());
+              assert.ok(await page.locator('.fn-cursor-burst i').evaluateAll(els=>els.some(el=>el.getAnimations().length>0)));
+              await page.mouse.up();
+              assert.equal(await page.locator('.fn-field-cursor[data-pressed]').count(),0);
+
               assert.equal(await page.locator('.fn-field-cursor').evaluate(e=>e.style.transform),'translate3d(180px, 125px, 0px)');
               await page.mouse.move(viewport.width-5,viewport.height-5);
               assert.equal(await page.locator('.fn-field-cursor').getAttribute('data-edge'),'left-above');
@@ -84,6 +95,7 @@ jobs:
               await page.locator('[data-ab-flip]').hover();
               await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='turn');
               assert.equal(await page.locator('.fn-arrow-label-text').textContent(),'TURN');
+              await page.screenshot({path:'browser-artifacts/cursor-context-'+viewport.width+'.png'});
               await page.locator('[data-ab-flip]').click();
               assert.equal(await page.locator('[data-ab-flip]').getAttribute('aria-pressed'),'true');
               assert.equal(await page.locator('.ab-photo-back').getAttribute('aria-hidden'),'false');

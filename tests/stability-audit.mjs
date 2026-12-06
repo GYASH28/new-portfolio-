@@ -109,6 +109,10 @@ async function visual(browser, engine) {
         const label = `${engine}-${width}x${height}-dpr${dpr}-${slug(route)}`;
         try {
           await open(page, route);
+          if (process.env.QA_WARM_FONTS === '1') {
+            await page.evaluate(() => Promise.allSettled([...document.fonts].map(font => font.load())));
+            await open(page, route);
+          }
           await page.waitForLoadState('load');
           if (route === '/') await settleHero(page);
           else await settle(page);
@@ -283,9 +287,11 @@ async function profile(browser) {
   const issues = monitor(page);
   const cdp = await context.newCDPSession(page);
   await page.addInitScript(() => sessionStorage.setItem('notebook-studio-boot','1'));
-  for (const rate of [1,4,6]) {
+  const rates = process.env.QA_CPU_RATES?.split(',').map(Number) || [1,4,6];
+  const targets = process.env.QA_ROUTES?.split(',') || ['/', '/projects/', '/world/web/', '/project/brace/'];
+  for (const rate of rates) {
     await cdp.send('Emulation.setCPUThrottlingRate',{ rate });
-    for (const route of ['/', '/projects/', '/world/web/', '/project/brace/']) {
+    for (const route of targets) {
       const label = `cpu${rate}-${slug(route)}`;
       try {
         await open(page, route + '?perf=1');
@@ -390,6 +396,26 @@ async function memory(browser) {
   }
   report.issues.push(...errors);
   await context.close();
+}
+
+async function delivery(browser) {
+  for (const [width,height,format] of [[390,844,'webp'],[900,700,'webp'],[901,700,'png'],[1440,900,'png']]) {
+    const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    const issues = monitor(page);
+    await open(page,'/');
+    await settleHero(page);
+    const assets = await page.locator('.vox-art,.vox-brain img').evaluateAll(images => images.map(img => ({
+      source:img.currentSrc,width:img.naturalWidth,height:img.naturalHeight
+    })));
+    assert.equal(assets.length,4);
+    for (const asset of assets) {
+      assert(asset.source.endsWith('.'+format),asset.source);
+      assert(asset.width>=1000 && asset.height>=900,'original-resolution artwork required');
+    }
+    report.results.push({width,height,format,assets});
+    report.issues.push(...issues);
+    await page.close();
+  }
 }
 
 async function historyDialogs(browser) {
@@ -579,6 +605,8 @@ async function trace(browser) {
     };
   });
   await cdp.send('Performance.enable');
+  const stressRate = Number(process.env.QA_TRACE_CPU_RATE || 1);
+  if (stressRate !== 1) await cdp.send('Emulation.setCPUThrottlingRate',{rate:stressRate});
   const complete = new Promise(resolve => cdp.once('Tracing.tracingComplete',resolve));
   await cdp.send('Tracing.start', {
     categories:'devtools.timeline,blink.user_timing,cc,loading,disabled-by-default-devtools.timeline',
@@ -602,10 +630,30 @@ async function trace(browser) {
   const interval = Object.fromEntries(after.metrics.map(metric => [
     metric.name, metric.value - (before.metrics.find(item => item.name===metric.name)?.value || 0)
   ]));
-  report.results.push({ idle, interval });
-  await page.mouse.move(820,390);
-  await page.mouse.wheel(0,1100);
-  await page.waitForTimeout(800);
+  report.results.push({ idle, interval, stressRate });
+  if (stressRate === 1) {
+    await page.mouse.move(820,390);
+    await page.mouse.wheel(0,1100);
+    await page.waitForTimeout(800);
+  } else {
+    await page.evaluate(async () => {
+      const max = document.documentElement.scrollHeight-innerHeight;
+      let start;
+      performance.mark('field-notes-scroll-start');
+      await new Promise(resolve => {
+        function frame(now) {
+          start ??= now;
+          const fraction = Math.min(1,(now-start)/2600);
+          const progress = fraction < .75 ? fraction/.75 : 1 -(fraction-.75)*1.6;
+          scrollTo({top:max*progress,behavior:'instant'});
+          if (fraction < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+      performance.mark('field-notes-scroll-end');
+    });
+  }
   await cdp.send('Tracing.end');
   const { stream } = await complete;
   const file = await fs.open(directory('chromium-trace.json.gz'),'w');
@@ -698,7 +746,7 @@ async function resilience(browser) {
 }
 
 await fs.mkdir(out, { recursive:true });
-const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs, interaction };
+const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs, interaction, delivery };
 assert(jobs[mode], 'Unknown audit mode ' + mode);
 const selection = process.env.QA_ENGINES?.split(',') || (mode === 'visual' ? Object.keys(engines) : ['chromium']);
 for (const engine of selection) {

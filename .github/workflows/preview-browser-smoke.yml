@@ -56,6 +56,13 @@ jobs:
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)>0);
               assert.ok(await page.locator('.fn-ink-particles').evaluate(c=>{const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height).data;return data.some((v,i)=>i%4===3&&v>0)}),'particle surface must actually contain visible pixels');
               await page.screenshot({path:'browser-artifacts/ink-wake-'+viewport.width+'.png'});
+              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-ink-pigment-tile')].some(c=>c.style.display==='block'&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>20)));
+              const oldTile=await page.locator('.fn-ink-pigment-tile').evaluateAll(els=>els.find(c=>c.style.display==='block')?.style.transform);
+              await page.mouse.move(Math.min(viewport.width-30,510),340,{steps:5});
+              assert.ok(await page.locator('.fn-ink-pigment-tile').evaluateAll((els,pose)=>els.some(c=>c.style.display==='block'&&c.style.transform===pose),oldTile),'pigment remains behind the moving cursor');
+              assert.ok(await page.locator('.fn-ink-pigment-tile').count()<=12,'bounded pigment tile pool');
+              await page.screenshot({path:'browser-artifacts/ink-pigment-'+viewport.width+'.png'});
+              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-ink-pigment-tile')].every(c=>c.style.display==='none'));
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-wake').style.opacity)===0&&Number(document.querySelector('.fn-ink-particles').style.opacity)===0);
               await page.mouse.move(180,125);
               await page.mouse.down();

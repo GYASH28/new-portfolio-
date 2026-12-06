@@ -344,19 +344,6 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
  content:"";display:block;background:#eeb500;height:3px;margin:4px 5% 0;transform:rotate(-2deg);
 }
 @media(min-width:901px){
- html[data-route=home][data-hero-visible] .dock{position:fixed;inset:0 0 auto;height:clamp(64px,11vh,104px);padding:0 4.1vw;display:flex;align-items:flex-start;padding-top:3.25vh;gap:0;background:transparent;border:0;box-shadow:none;color:#101714}
- html[data-route=home][data-hero-visible] .dock .brand{position:relative;flex:none;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111714;box-shadow:none;border-radius:0;min-height:42px;min-width:0}
- html[data-route=home][data-hero-visible] .dock .brand svg{width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px);fill:#f2b600;padding:0;outline:0;transform:none;box-shadow:none;background:none}
- html[data-route=home][data-hero-visible] .dock .brand-name{font-size:clamp(14px,1.22vw,21px);font-weight:750;color:#111714;letter-spacing:-.045em}
- html[data-route=home][data-hero-visible] .dock .brand-name::after,html[data-route=home][data-hero-visible] .dock .brand-name small{display:none}
- html[data-route=home][data-hero-visible] .dock nav{position:relative;margin-left:4.8vw;width:auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:1.15vw;padding:0;height:44px;background:transparent;border:0;box-shadow:none;color:#111714;border-radius:0}
- html[data-route=home][data-hero-visible] .dock nav::before,html[data-route=home][data-hero-visible] .dock nav::after,html[data-route=home][data-hero-visible] .dock nav :is(.nav-line,#dock-progress,.tab-glyph,.tab-code,.tab-corner){display:none}
- html[data-route=home][data-hero-visible] .dock nav .dock-tab{min-width:0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 1.3vw;gap:0;font:650 clamp(15px,1.22vw,21px)/1 var(--body,Arial,sans-serif);color:#111714;background:none;border:0;box-shadow:none;border-radius:0;isolation:isolate}
- html[data-route=home][data-hero-visible] .dock nav .dock-tab[aria-current=page]::before{content:"";display:block;position:absolute;inset:1px -3px;z-index:-1;background:#f7b900;clip-path:polygon(4% 4%,100% 0,96% 91%,0 100%,2% 74%,0 58%,3% 42%,1% 22%);transform:rotate(-1deg)}
- html[data-route=home][data-hero-visible] .dock nav .dock-tab[aria-current=page],html[data-route=home][data-hero-visible] .dock nav .dock-tab:not([aria-current=page]):is(:hover,:focus-visible){color:#111714;background:none}
- html[data-route=home][data-hero-visible] .dock .dock-tools{margin-left:auto;align-self:flex-start;gap:3px;opacity:.7}
- html[data-route=home][data-hero-visible] .dock .dock-tools button{background:transparent;border-color:#e4d8bd28;color:#f3e8d1;box-shadow:none}
- html[data-route=home][data-hero-visible] .dock .dock-tools:focus-within,html[data-route=home][data-hero-visible] .dock .dock-tools:hover{opacity:1}
  html[data-route=home][data-hero-visible] .ruler{display:none}
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent]{
   position:relative!important;top:auto!important;height:100svh!important;min-height:540px!important;max-height:none!important;
@@ -493,127 +480,96 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
  html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1{font-size:clamp(40px,min(6.4vw,11.2vh),86px);margin-bottom:2.5svh}
  html[data-route=home] .hero[data-collage-art=transparent] .hero-actions{margin-top:2.6svh}
 }
-/* Desktop scroll navigation: stable layout and one moving highlight.
-   Only transform and opacity change for the bar entrance. No scroll listener,
-   new RAF loop, or animated layout dimensions. */
+/* One real navigation instrument, continuously transformed by the existing
+   scroll tick. Its link geometry stays stable; no replacement markup, layout
+   animation, new scroll listener, or extra requestAnimationFrame loop. */
 @media(min-width:901px){
- html[data-route=home] .dock.dock{
+ html[data-route=home] header.dock.dock{
   position:fixed;inset:0 0 auto;height:clamp(64px,11vh,104px);padding:3.25vh 4.1vw 0;
   display:flex;align-items:flex-start;gap:0;background:transparent;border:0;box-shadow:none;color:#101714;
   isolation:isolate;pointer-events:none;
  }
- html[data-route=home] .dock.dock::before{
-  content:"";position:absolute;inset:0 0 auto;height:72%;z-index:-1;pointer-events:none;
-  background:#102c29f5;border-bottom:1px solid #e9d9b72b;
-  box-shadow:0 8px 22px #071b1926;opacity:0;transform:translate3d(0,-100%,0);
-  transition:transform .62s cubic-bezier(.22,1,.36,1),opacity .42s ease;
+ html[data-route=home] header.dock.dock::before{display:none}
+ html[data-route=home] header.dock.dock :is(.brand,nav,.dock-tools){pointer-events:auto}
+ html[data-route=home] header.dock.dock .brand{
+  position:relative;flex:none;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111714;
+  box-shadow:none;border-radius:0;min-height:42px;min-width:0;
+  transition:transform .48s cubic-bezier(.22,1,.36,1),background-color .35s,color .35s;
  }
- html[data-route=home] .dock.dock :is(.brand,nav,.dock-tools){pointer-events:auto;transition:transform .62s cubic-bezier(.22,1,.36,1),color .4s ease,opacity .4s ease}
- html[data-route=home] .dock.dock .brand{
-  position:relative;flex:none;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111714;box-shadow:none;border-radius:0;min-height:42px;min-width:0;
+ html[data-route=home] header.dock.dock .brand svg{
+  width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px);fill:#f2b600;padding:0;outline:0;transform:none;box-shadow:none;background:none;
  }
- html[data-route=home] .dock.dock .brand svg{width:clamp(23px,2.25vw,37px);height:clamp(23px,2.25vw,37px);fill:#f2b600;padding:0;outline:0;transform:none;box-shadow:none;background:none}
- html[data-route=home] .dock.dock .brand-name{font-size:clamp(14px,1.22vw,21px);font-weight:750;color:inherit;letter-spacing:-.045em}
- html[data-route=home] .dock.dock .brand-name::after,html[data-route=home] .dock.dock .brand-name small{display:none}
- html[data-route=home] .dock.dock nav{
-  position:relative;margin-left:4.8vw;width:auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;
-  gap:1.15vw;padding:0;height:44px;background:transparent;border:0;box-shadow:none;color:#111714;border-radius:0;isolation:isolate;
+ html[data-route=home] header.dock.dock .brand-name{font-size:clamp(14px,1.22vw,21px);font-weight:750;color:inherit;letter-spacing:-.045em}
+ html[data-route=home] header.dock.dock .brand-name::after,html[data-route=home] header.dock.dock .brand-name small{display:none}
+ html[data-route=home] header.dock.dock nav{
+  --nav-morph:0;
+  --nav-start-x:calc(var(--ref-x,0px) + var(--ref-width,100vw)*.197);
+  --nav-start-y:calc(var(--ref-y,0px) + var(--ref-height,100svh)*.034);
+  position:absolute;left:50%;top:1.5vh;margin:0;width:max-content;min-width:0;
+  display:flex;align-items:center;justify-content:center;align-self:auto;gap:3px;padding:4px;height:52px;
+  transform:translate3d(calc(-50% + (1 - var(--nav-morph)) * (var(--nav-start-x) - 50vw + 50%)),calc((1 - var(--nav-morph)) * (var(--nav-start-y) - 1.5vh)),0);
+  border:1px solid rgb(143 152 135 / calc(.36 * var(--nav-morph)));
+  border-radius:calc(7px * var(--nav-morph));background:rgb(20 43 44 / var(--nav-morph));
+  color:color-mix(in srgb,#111714,#f7ead1 calc(var(--nav-morph)*100%));
+  box-shadow:0 8px 28px rgb(8 24 25 / calc(.21 * var(--nav-morph)));
+  isolation:isolate;overflow:visible;transition:none;
  }
- html[data-route=home] .dock.dock nav::before{
-  content:"";display:block;position:absolute;z-index:-1;left:0;top:3px;bottom:3px;height:auto;width:var(--nav-active-w,88px);
-  background:#f7b900;border:0;box-shadow:none;border-radius:0;
-  clip-path:polygon(4% 4%,100% 0,96% 91%,0 100%,2% 74%,0 58%,3% 42%,1% 22%);
-  transform:translate3d(var(--nav-active-x,0px),0,0);
-  transition:transform .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),clip-path .48s ease,border-radius .48s ease;
+ html[data-route=home][data-nav-compact] header.dock.dock nav{--nav-morph:1}
+ html[data-route=home] header.dock.dock nav::before{
+  content:"";display:block;position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:var(--nav-active-w,92px);height:auto;
+  transform:translateX(var(--nav-active-x,4px));clip-path:none;
+  background:linear-gradient(105deg,color-mix(in srgb,#f7b900,#eeb44c calc(var(--nav-morph)*100%)),color-mix(in srgb,#f7b900,#d79a38 calc(var(--nav-morph)*100%)));
+  border:1px solid rgb(245 213 142 / var(--nav-morph));border-radius:calc(3px * var(--nav-morph));
+  box-shadow:none;pointer-events:none;transition:transform .48s cubic-bezier(.2,.8,.2,1),width .48s cubic-bezier(.2,.8,.2,1);
  }
- html[data-route=home] .dock.dock nav::after,html[data-route=home] .dock.dock nav :is(.nav-line,#dock-progress,.tab-glyph,.tab-code,.tab-corner){display:none}
- html[data-route=home] .dock.dock nav .dock-tab{
-  min-width:0;height:44px;display:flex;align-items:center;justify-content:center;padding:0 1.3vw;gap:0;
-  font:650 clamp(15px,1.22vw,21px)/1 var(--body,Arial,sans-serif);color:inherit;background:none;border:0;box-shadow:none;border-radius:0;isolation:auto;
+ html[data-route=home] header.dock.dock nav::after{display:none}
+ html[data-route=home] header.dock.dock nav .dock-tab{
+  min-width:92px;height:44px;gap:8px;padding:0 12px 0 9px;border-radius:3px;position:relative;
+  display:flex;align-items:center;justify-content:center;isolation:auto;
+  font:600 12px/1.4 var(--body,Arial,sans-serif);letter-spacing:.01em;white-space:nowrap;
+  color:inherit;background:none;border:0;box-shadow:none;transition:none;overflow:visible;
  }
- html[data-route=home] .dock.dock nav .dock-tab[aria-current]::before{content:none;display:none}
- html[data-route=home] .dock.dock nav .dock-tab[aria-current]{color:#111714}
- html[data-route=home] .dock.dock nav .dock-tab:not([aria-current]):is(:hover,:focus-visible){color:inherit;background:none;text-decoration:underline;text-underline-offset:5px}
- html[data-route=home] .dock.dock .dock-tools{margin-left:auto;align-self:flex-start;gap:3px;opacity:.85}
- html[data-route=home] .dock.dock .dock-tools button{background:#102c2966;border-color:#e4d8bd40;color:#f3e8d1;box-shadow:none}
- html[data-route=home][data-nav-compact] .dock.dock::before{opacity:1;transform:translate3d(0,0,0)}
- html[data-route=home][data-nav-compact] .dock.dock :is(.brand,nav,.dock-tools){color:#f7ead1;transform:translate3d(0,-1.75vh,0)}
- html[data-route=home][data-nav-compact] .dock.dock nav::before{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 75%,0 58%,0 42%,0 22%);border-radius:5px}
- html[data-route=home][data-nav-compact] .dock.dock nav .dock-tab[aria-current]{color:#111714}
- html[data-route=home][data-nav-compact] .dock.dock nav .dock-tab:not([aria-current]){color:#f7ead1}
- html[data-route=home] .dock.dock nav .dock-tab:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+ html[data-route=home] header.dock.dock nav .dock-tab::before,html[data-route=home] header.dock.dock nav .dock-tab::after{display:none;content:none}
+ html[data-route=home] header.dock.dock nav .dock-tab[aria-current]{color:#142b2c}
+ html[data-route=home] header.dock.dock nav .dock-tab:not([aria-current]):is(:hover,:focus-visible){color:inherit;background:rgb(247 234 209 / calc(.06 * var(--nav-morph)));text-decoration:none}
+ html[data-route=home] header.dock.dock nav .tab-glyph{
+  display:grid;place-items:center;width:18px;height:18px;flex:none;color:inherit;
+  opacity:var(--nav-morph);translate:0 calc((1 - var(--nav-morph))*5px);
+ }
+ html[data-route=home] header.dock.dock nav .tab-glyph svg{width:16px;height:16px}
+ html[data-route=home] header.dock.dock nav .tab-label{
+  transform:translateX(calc((1 - var(--nav-morph))*-13px)) scale(calc(1 + (1 - var(--nav-morph))*.42));
+  transform-origin:center;transition:none;overflow:visible;
+ }
+ html[data-route=home] header.dock.dock nav .tab-code{
+  display:block;position:absolute;right:5px;top:4px;font:8px/1 var(--mono);opacity:calc(.62 * var(--nav-morph));
+ }
+ html[data-route=home] header.dock.dock nav .nav-flip{transform:none!important;transition:none}
+ html[data-route=home] header.dock.dock nav .nav-flip>span:last-child{display:none}
+ html[data-route=home] header.dock.dock nav .nav-line{
+  display:block;position:absolute;height:1px;bottom:0;opacity:calc(.85 * var(--nav-morph));background:#f7ead1;pointer-events:none;
+  transition:width .48s cubic-bezier(.2,.8,.2,1),transform .48s cubic-bezier(.2,.8,.2,1);
+ }
+ html[data-route=home] header.dock.dock nav .nav-line b{
+  display:block;left:50%;top:-2px;width:5px;height:5px;background:#f7ead1;transform:rotate(45deg);box-shadow:0 0 0 3px #eeb44c24;
+ }
+ html[data-route=home] header.dock.dock nav #dock-progress{display:block;height:1px;bottom:-4px;opacity:calc(.65 * var(--nav-morph));pointer-events:none}
+ html[data-route=home] header.dock.dock nav .tab-corner{display:none}
+ html[data-route=home] header.dock.dock nav .dock-tab:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+ html[data-route=home] header.dock.dock .dock-tools{margin-left:auto;align-self:flex-start;gap:3px;opacity:.85;transition:transform .48s cubic-bezier(.22,1,.36,1)}
+ html[data-route=home] header.dock.dock .dock-tools button{background:#102c2966;border-color:#e4d8bd40;color:#f3e8d1;box-shadow:none}
+ html[data-route=home][data-nav-compact] header.dock.dock .brand{color:#f6e9d2;background:#102c29f2;padding:7px 11px;border-radius:5px;transform:translateY(-1.2vh)}
+ html[data-route=home][data-nav-compact] header.dock.dock .dock-tools{transform:translateY(-1.2vh)}
 }
-@media(min-width:1250px){
- html[data-route=home][data-nav-compact] .dock.dock nav{transform:translate3d(12vw,-1.75vh,0)}
+@media(min-width:901px) and (max-width:1100px){
+ html[data-route=home] header.dock.dock nav .dock-tab{min-width:78px;padding-inline:8px;gap:5px}
+ html[data-route=home] header.dock.dock nav .tab-label{transform:translateX(calc((1 - var(--nav-morph))*-11.5px)) scale(calc(1 + (1 - var(--nav-morph))*.18))}
 }
 @media(max-width:900px){
  html[data-route=home] .dock nav .dock-tab[aria-current=location]{color:#142b2c}
  html[data-route=home] .hero[data-collage-art=transparent] .vox-building{width:29%;bottom:-2%;left:4%}
 }
+html.paused[data-route=home] header.dock.dock :is(.brand,.dock-tools,.nav-line),html.paused[data-route=home] header.dock.dock nav::before{transition:none!important}
 @media(prefers-reduced-motion:reduce){
- html[data-route=home] .dock.dock::before,html[data-route=home] .dock.dock :is(.brand,nav,.dock-tools),html[data-route=home] .dock.dock nav::before{transition:none!important}
-}
-html.paused[data-route=home] .dock.dock::before,html.paused[data-route=home] .dock.dock :is(.brand,nav,.dock-tools),html.paused[data-route=home] .dock.dock nav::before{transition:none!important}
-
-/* Keep a single overlay nav geometry in both home modes so the change is
-   a genuine spatial transition rather than a switch between layout trees. */
-@media(min-width:901px){
- html[data-route=home] header.dock.dock nav{
-  position:absolute;left:18.5%;top:3.25vh;margin:0;transform:translate3d(0,0,0);padding:4px;gap:4px;height:50px;
-  transition:left .62s cubic-bezier(.22,1,.36,1),top .62s cubic-bezier(.22,1,.36,1),transform .62s cubic-bezier(.22,1,.36,1),background-color .4s,color .4s,border-color .4s,box-shadow .4s;
-  border:1px solid transparent;
- }
- html[data-route=home] header.dock.dock nav .dock-tab{
-  font-size:clamp(13px,1.06vw,18px);padding:0 clamp(12px,1.35vw,24px);height:40px;
- }
- html[data-route=home][data-nav-compact] header.dock.dock::before{display:none}
- html[data-route=home][data-nav-compact] header.dock.dock nav{
-  left:50%;top:1.5vh;margin:0;transform:translate3d(-50%,0,0);padding:4px;gap:4px;height:50px;
-  background:#102c29f2;color:#f7ead1;border:1px solid #f2e5ca33;border-radius:7px;box-shadow:0 8px 25px #051a1933;
- }
- html[data-route=home][data-nav-compact] header.dock.dock .brand{color:#f6e9d2;background:#102c29f2;padding:7px 11px;border-radius:5px;transform:translateY(-1.2vh)}
- html[data-route=home][data-nav-compact] header.dock.dock .dock-tools{transform:translateY(-1.2vh)}
- html[data-route=home] header.dock.dock nav::before{top:4px;bottom:4px}
-}
-html.paused[data-route=home] header.dock.dock nav{transition:none!important}
-@media(prefers-reduced-motion:reduce){html[data-route=home] header.dock.dock nav{transition:none!important}}
-
-/* Restore the existing Field Notes instrument, not a new nav design.
-   The paper-tab hero state is retained; the exact same nav node becomes
-   the original dark instrument as soon as the compact state begins. */
-@media(min-width:901px){
- html[data-route=home][data-nav-compact] header.dock.dock nav{
-  background:#142b2c;color:#f7ead1;border:1px solid #8f98875c;border-radius:7px;
-  box-shadow:0 8px 28px #08181935;gap:3px;padding:4px;height:52px;isolation:isolate;
- }
- html[data-route=home][data-nav-compact] header.dock.dock nav::before{
-  content:"";display:block;position:absolute;z-index:-1;top:4px;bottom:4px;left:0;
-  width:var(--nav-active-w,92px);height:auto;transform:translateX(var(--nav-active-x,4px));
-  background:linear-gradient(105deg,#eeb44c,#d79a38);border:1px solid #f5d58e;
-  border-radius:3px;clip-path:none;box-shadow:none;pointer-events:none;
-  transition:transform .48s cubic-bezier(.2,.8,.2,1),width .48s cubic-bezier(.2,.8,.2,1);
- }
- html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab{
-  min-width:92px;height:44px;gap:8px;padding:0 12px 0 9px;border-radius:3px;
-  position:relative;isolation:auto;font:650 12px/1 var(--body,Arial,sans-serif);
-  letter-spacing:.01em;color:#f7ead1;background:none;
- }
- html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab[aria-current]{color:#142b2c}
- html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab[aria-current]::before{display:none;content:none}
- html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab:not([aria-current]):is(:hover,:focus-visible){color:#f6c773;background:#f7ead110;text-decoration:none}
- html[data-route=home][data-nav-compact] header.dock.dock nav .tab-glyph{display:grid;place-items:center;width:18px;height:18px;color:inherit}
- html[data-route=home][data-nav-compact] header.dock.dock nav .tab-glyph svg{width:16px;height:16px}
- html[data-route=home][data-nav-compact] header.dock.dock nav .tab-code{display:block;position:absolute;right:5px;top:4px;font:8px/1 var(--mono);opacity:.62}
- html[data-route=home][data-nav-compact] header.dock.dock nav .nav-line{display:block;position:absolute;height:1px;bottom:0;opacity:.85;background:#f7ead1;pointer-events:none}
- html[data-route=home][data-nav-compact] header.dock.dock nav .nav-line b{display:block;left:50%;top:-2px;width:5px;height:5px;background:#f7ead1;transform:rotate(45deg);box-shadow:0 0 0 3px #eeb44c24}
- html[data-route=home][data-nav-compact] header.dock.dock nav #dock-progress{display:block;height:1px;bottom:-4px;opacity:.65;pointer-events:none}
- html[data-route=home][data-nav-compact] header.dock.dock nav .tab-corner{display:none}
- html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab:focus-visible{outline:2px solid #f7ead1;outline-offset:-2px}
-}
-@media(min-width:901px) and (max-width:1100px){
- html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab{min-width:78px;padding-inline:8px;gap:5px}
-}
-html.paused[data-route=home][data-nav-compact] header.dock.dock nav::before{transition:none}
-@media(prefers-reduced-motion:reduce){
- html[data-route=home][data-nav-compact] header.dock.dock nav::before,html[data-route=home][data-nav-compact] header.dock.dock nav .nav-line{transition:none!important}
+ html[data-route=home] header.dock.dock :is(.brand,.dock-tools,.nav-line),html[data-route=home] header.dock.dock nav::before{transition:none!important}
 }

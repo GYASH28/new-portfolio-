@@ -29,7 +29,8 @@ jobs:
             for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
               const context=await browser.newContext({viewport});
               const page=await context.newPage();const errors=[];
-              page.on('pageerror',e=>errors.push(e.message));
+              page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.stack||e.message)});
+              page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('BROWSER:',m.text())});
               await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
               await page.route('**/app.js?*',async route=>{await new Promise(r=>setTimeout(r,700));await route.continue()});
               await page.goto('http://127.0.0.1:4173/',{waitUntil:'commit'});

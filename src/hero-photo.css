@@ -412,11 +412,11 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
  mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,#0008 54%,transparent 82%);
 }
 .fn-ideas-hero .ideas-atmosphere{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.fn-ideas-hero .ideas-atmosphere::before{
+.fn-ideas-hero .ideas-backplate::before{
  content:"";position:absolute;inset:0;
  background:radial-gradient(ellipse at 29% 34%,#6e8c6c24,transparent 37%),radial-gradient(ellipse at 78% 23%,#d1b67b18,transparent 31%),radial-gradient(ellipse at 50% 93%,#010d0b88,transparent 62%),linear-gradient(115deg,#081c1b88,transparent 42%,#102e2833 67%,#061d1c88);
 }
-.fn-ideas-hero .ideas-atmosphere::after{
+.fn-ideas-hero .ideas-backplate::after{
  content:"";position:absolute;inset:-3%;opacity:.34;mix-blend-mode:screen;
  background:radial-gradient(ellipse at 10% 45%,#d8d2a338 .75px,transparent 1.35px) 0 0/5px 5px;
  mask-image:radial-gradient(ellipse at 9% 50%,#000 0,transparent 32%),radial-gradient(ellipse at 92% 38%,#000 0,transparent 26%);
@@ -689,17 +689,9 @@ html:not([data-hero-visible]) .fn-ideas-hero .ideas-glyph{animation:none!importa
 /* Hero rendering budget: static printed textures stay cached; only individual
    moving artwork is promoted. Preserve the same anchors and floating motion. */
 html[data-route=home][data-hero-visible] .fn-editor-cursor[data-visible]{visibility:visible!important}
-.fn-ideas-hero .ideas-word{filter:none!important}
-.fn-ideas-hero .ideas-word .ideas-glyph{background-blend-mode:normal,normal,normal}
-.fn-ideas-hero .ideas-grain{mix-blend-mode:normal;opacity:.25}
-.fn-ideas-hero .ideas-atmosphere::after{mix-blend-mode:normal;opacity:.23}
-.fn-ideas-hero .ideas-disc::before{mix-blend-mode:normal;opacity:.20}
-.fn-ideas-hero .ideas-portrait img{filter:grayscale(1) contrast(1.055) sepia(.075) drop-shadow(1px 0 0 #f2e2c6)}
 @media(prefers-reduced-motion:no-preference) and (pointer:fine){
  html[data-hero-visible]:not(.paused) .fn-ideas-hero :is(.ideas-float,.ideas-portrait,.ideas-word,.ideas-disc,.ideas-building){will-change:transform,translate}
  html[data-hero-visible]:not(.paused) .fn-ideas-hero .ideas-grid[data-editor-displaced]{will-change:translate}
- html[data-scroll-moving] .fn-ideas-hero .ideas-glyph::before,
- html[data-scroll-moving] .fn-ideas-hero .ideas-glyph::after{opacity:0}
 }
 
 /* Sound/motion controls remain reachable even while the desktop cover is up.
@@ -712,3 +704,19 @@ html[data-route=home][data-hero-visible] .fn-editor-cursor[data-visible]{visibil
 html[data-route=home][data-hero-visible] .dock-tools #fn-sound-toggle{display:inline-grid!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important}
 
 html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+
+/* Retain the original print grain, halftones, shadows and ink offset. Cache
+   the stationary composite independently of cursor/foreground movement. */
+.fn-ideas-hero .ideas-backplate{position:absolute;inset:0;z-index:0;overflow:hidden;isolation:isolate;background:inherit;pointer-events:none;contain:paint}
+.fn-ideas-hero .ideas-backplate .ideas-grain{z-index:1}
+.fn-ideas-hero .ideas-disc{isolation:isolate}
+.fn-ideas-hero .ideas-atmosphere{contain:paint}
+.fn-ideas-hero .ideas-grid[data-editor-displaced]{transform:translateZ(0)}
+.fn-paper-tear{contain:strict!important}
+.fn-hero-mist .mist-bank:not([data-fog-visible]),.fn-hero-mist .mist-core:not([data-fog-visible]){visibility:hidden;will-change:auto!important}
+.fn-hero-mist[data-active] :is(.mist-bank,.mist-core)[data-fog-visible]{visibility:visible;will-change:transform,opacity}
+@media(prefers-reduced-motion:no-preference){
+ html[data-hero-visible]:not(.paused) .fn-ideas-hero .ideas-backplate{transform:translateZ(0)}
+ html[data-hero-visible]:not(.paused) .fn-ideas-hero .ideas-orbits{will-change:transform,opacity}
+}
+[data-fn-ambient-off] :is(.ab-disc,.ab-halo,.ab-measure i,.end-rotor,.world-art-main,.stage-node svg,.cover-orbit i){animation-play-state:paused!important}

@@ -701,3 +701,10 @@ html[data-route=home][data-hero-visible] .fn-editor-cursor[data-visible]{visibil
  html[data-scroll-moving] .fn-ideas-hero .ideas-glyph::before,
  html[data-scroll-moving] .fn-ideas-hero .ideas-glyph::after{opacity:0}
 }
+
+/* Sound/motion controls remain reachable even while the desktop cover is up.
+   Preserve the approved navigation; reveal only the existing tool group. */
+@media(min-width:901px){
+ html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{visibility:visible!important;pointer-events:auto!important;opacity:.88}
+ html[data-route=home][data-hero-visible] header.dock.dock .dock-tools button{pointer-events:auto!important}
+}

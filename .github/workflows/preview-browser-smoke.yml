@@ -43,82 +43,42 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
-              // Ink-orb: exact core, no attached trail, scene-local background reaction.
-              for(const role of ['click','switchOn','switchOff','select','disrupt','open','close']){
-                const audio=await page.request.get('/assets/audio/'+role+'.ogg');
+              // Registration cursor and recorded PCM audio: no heavy trail.
+              for(const role of ['click','click2','click3','switchOn','switchOff','select','open','close','confirm']){
+                const audio=await page.request.get('/assets/audio/'+role+'.wav');
                 assert.equal(audio.status(),200);
-                assert.equal((await audio.body()).subarray(0,4).toString(),'OggS');
+                const data=await audio.body();
+                assert.equal(data.subarray(0,4).toString(),'RIFF');
+                assert.equal(data.subarray(8,12).toString(),'WAVE');
+                assert.ok(data.length>1000);
+                const decoded=await page.evaluate(async role=>{const ctx=new AudioContext();try{const buf=await ctx.decodeAudioData(await (await fetch('/assets/audio/'+role+'.wav')).arrayBuffer());return {duration:buf.duration,channels:buf.numberOfChannels}}finally{await ctx.close()}},role);
+                assert.equal(decoded.channels,1);
+                assert.ok(decoded.duration>.02&&decoded.duration<=.32);
               }
               const soundToggle=page.locator('#fn-sound-toggle');
               assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
-
-              assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
-              assert.equal(await page.locator('.fn-ink-corona svg').count(),1);
               await page.mouse.move(180,125);
-              await page.locator('.fn-ink-cursor[data-visible]').waitFor({state:'attached'});
-              assert.equal(await page.locator('.fn-ink-seed').count(),1);
-              assert.equal(await page.locator('.fn-arrow-pointer,.fn-dart-motion').count(),0);
-              await page.mouse.move(230,140,{steps:6});
-              await page.mouse.move(258,180,{steps:5});
-              assert.equal(await page.locator('.fn-ink-wake,.fn-ink-rest').count(),0);
-              assert.equal(await page.locator('.fn-ink-satellites i').count(),8);
-              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)>0);
-              assert.ok(await page.locator('.fn-ink-particles').evaluate(c=>{const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height).data;return data.some((v,i)=>i%4===3&&v>0)}),'particle surface must actually contain visible pixels');
-              await page.screenshot({path:'browser-artifacts/ink-wake-'+viewport.width+'.png'});
-              // The homepage atmosphere owns the trail. Assert actual raster
-              // contrast, not just an opacity attribute on a hidden element.
-              await page.mouse.move(44,180,{steps:4});
-              await page.mouse.move(92,180,{steps:4});
-              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-page-ink-mark')].some(e=>Number(e.style.opacity)>.2));
-              const ink=page.locator('.fn-page-ink');
-              assert.equal(await ink.count(),1);
-              assert.equal(await ink.evaluate(e=>e.parentElement.matches('.ideas-atmosphere')),true);
-              assert.equal(await ink.evaluate(e=>getComputedStyle(e).zIndex),'0');
-              assert.equal(await ink.locator('i').count(),12);
-              assert.equal(await ink.locator('.fn-ink-split-half').count(),12);
-              assert.equal(await page.locator('#fn-ink-refraction-a feDisplacementMap').count(),1);
-              assert.ok(await ink.locator('.fn-ink-split-half').first().evaluate(e=>getComputedStyle(e).filter.includes('fn-ink-refraction')));
-              // Freeze only the current color marks for a controlled A/B capture.
-              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.setProperty('--qa-ink-opacity',e.style.opacity||'0')));
-              const freeze=await page.addStyleTag({content:'.fn-page-ink-mark{opacity:var(--qa-ink-opacity,0)!important}.fn-ink-cursor{visibility:hidden!important}'});
-              const clip={x:16,y:135,width:130,height:105};
-              const shown=await page.screenshot({clip});
-              await ink.evaluate(e=>e.style.visibility='hidden');
-              const inkHidden=await page.screenshot({clip});
-              const delta=await page.evaluate(async({a,b})=>{
-                async function pixels(src){const img=new Image();img.src='data:image/png;base64,'+src;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);return g.getImageData(0,0,c.width,c.height).data}
-                const x=await pixels(a),y=await pixels(b);let changed=0;for(let i=0;i<x.length;i+=4)if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>24)changed++;return changed;
-              },{a:shown.toString('base64'),b:inkHidden.toString('base64')});
-              console.log('Visible background-color pixels',viewport.width,delta);
-              assert.ok(delta>40,'page color must be visible in captured pixels');
-              await ink.evaluate(e=>e.style.removeProperty('visibility'));
-              await freeze.evaluate(e=>e.remove());
-              await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.removeProperty('--qa-ink-opacity')));
-              await page.mouse.move(112,185,{steps:2});
-              await page.screenshot({path:'browser-artifacts/ink-surface-'+viewport.width+'.png'});
-              await page.waitForTimeout(650);
-              assert.ok(await ink.locator('i').evaluateAll(els=>els.every(e=>Number(e.style.opacity)===0)),'background reaction clears within 650ms of stopping');
-              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)===0);
-              await page.mouse.move(180,125);
+              await page.locator('.fn-register-cursor[data-visible]').waitFor({state:'attached'});
+              assert.equal(await page.locator('.fn-register-mark i').count(),1);
+              assert.equal(await page.locator('.fn-ink-particles,.fn-page-ink,.fn-ink-wake,.fn-ink-optical-filters,.fn-arrow-pointer').count(),0);
+              await page.mouse.move(258,180,{steps:6});
+              assert.equal(await page.locator('.fn-field-cursor').evaluate(e=>e.style.transform),'translate3d(258px, 180px, 0px)');
+              await page.waitForFunction(()=>document.querySelector('.fn-register-impression').style.transform.includes('translate3d'));
+              await page.waitForFunction(()=>!document.querySelector('.fn-register-impression').style.transform);
+              await page.screenshot({path:'browser-artifacts/register-idle-'+viewport.width+'.png'});
+              await soundToggle.hover();
+              await page.waitForFunction(()=>document.querySelector('.fn-register-cursor').dataset.mode==='action');
+              assert.equal(await page.locator('.fn-register-ticket-word').textContent(),'SOUND');
               await page.mouse.down();
-              assert.ok(await page.locator('.fn-ink-cursor[data-pressed]').count());
-              const hit=page.locator('.fn-ink-impact[data-fire]');
-              assert.equal(await hit.count(),1);
-              assert.equal(await hit.locator('i').count(),24);
-              const hitPose=await hit.evaluate(e=>e.style.transform);
-              await page.mouse.move(210,145);
-              assert.equal(await hit.evaluate(e=>e.style.transform),hitPose,'click ripple stays at original location');
+              assert.equal(await page.locator('.fn-register-cursor[data-pressed]').count(),1);
+              assert.equal(await page.locator('.fn-register-stamp[data-fire]').count(),1);
               await page.mouse.up();
-              assert.equal(await page.locator('.fn-ink-cursor[data-pressed]').count(),0);
-              assert.equal(await page.locator('.fn-ink-cursor').evaluate(e=>e.style.transform),'translate3d(210px, 145px, 0px)');
-              await page.waitForFunction(()=>!document.querySelector('.fn-ink-impact[data-fire]'));
-              await page.mouse.move(viewport.width-5,viewport.height-5);
-              assert.equal(await page.locator('.fn-ink-cursor').getAttribute('data-edge'),'left-above');
-              await soundToggle.click();
               assert.equal(await soundToggle.getAttribute('aria-pressed'),'false');
               assert.equal(await page.evaluate(()=>localStorage.getItem('field-notes-sound')),'off');
               await soundToggle.click();
               assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
+              await page.mouse.move(viewport.width-5,viewport.height-5);
+              assert.equal(await page.locator('.fn-register-cursor').getAttribute('data-edge'),'left-above');
               await page.emulateMedia({reducedMotion:'reduce'});
               await page.waitForFunction(()=>!document.documentElement.classList.contains('fn-cursor-active'));
               await page.emulateMedia({reducedMotion:'no-preference'});
@@ -150,7 +110,7 @@ jobs:
 
               await page.locator('[data-ab-flip]').hover();
               await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='turn');
-              assert.equal(await page.locator('.fn-ink-label-text').textContent(),'TURN');
+              assert.equal(await page.locator('.fn-register-ticket-word').textContent(),'TURN');
               await page.screenshot({path:'browser-artifacts/cursor-context-'+viewport.width+'.png'});
               await page.locator('[data-ab-flip]').click();
               assert.equal(await page.locator('[data-ab-flip]').getAttribute('aria-pressed'),'true');

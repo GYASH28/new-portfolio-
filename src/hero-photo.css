@@ -124,10 +124,7 @@ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-buildin
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-cta span{letter-spacing:0}
 }
 
-html[data-route=home][data-hero-visible] .fn-field-cursor{visibility:hidden!important}
-html[data-route=home][data-hero-visible].fn-cursor-active,
-html[data-route=home][data-hero-visible].fn-cursor-active :is(a,button,summary,[role=button],.portrait-frame){cursor:auto!important}
-html[data-route=home][data-hero-visible].fn-cursor-active :is(a,button,summary,[role=button]){cursor:pointer!important}
+/* The editorial cursor now participates in the hero, too. */
 @media(min-width:901px){
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-cta{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;white-space:nowrap!important;gap:.65cqw;
@@ -687,4 +684,20 @@ html:not([data-hero-visible]) .fn-ideas-hero .ideas-glyph{animation:none!importa
 .fn-hero-mist .mist-bank.trail{top:59%;height:43%}
 .fn-hero-mist .mist-bank.linger{
  background-image:radial-gradient(ellipse at 10% 65%,#e7e1d3ae,transparent 59%),radial-gradient(ellipse at 87% 79%,#fff3e1ad,transparent 64%),linear-gradient(0deg,#f3e7d038,transparent 65%);
+}
+
+/* Hero rendering budget: static printed textures stay cached; only individual
+   moving artwork is promoted. Preserve the same anchors and floating motion. */
+html[data-route=home][data-hero-visible] .fn-editor-cursor[data-visible]{visibility:visible!important}
+.fn-ideas-hero .ideas-word{filter:none!important}
+.fn-ideas-hero .ideas-word .ideas-glyph{background-blend-mode:normal,normal,normal}
+.fn-ideas-hero .ideas-grain{mix-blend-mode:normal;opacity:.25}
+.fn-ideas-hero .ideas-atmosphere::after{mix-blend-mode:normal;opacity:.23}
+.fn-ideas-hero .ideas-disc::before{mix-blend-mode:normal;opacity:.20}
+.fn-ideas-hero .ideas-portrait img{filter:grayscale(1) contrast(1.055) sepia(.075) drop-shadow(1px 0 0 #f2e2c6)}
+@media(prefers-reduced-motion:no-preference) and (pointer:fine){
+ html[data-hero-visible]:not(.paused) .fn-ideas-hero :is(.ideas-float,.ideas-portrait,.ideas-word,.ideas-disc,.ideas-building){will-change:transform,translate}
+ html[data-hero-visible]:not(.paused) .fn-ideas-hero .ideas-grid[data-editor-displaced]{will-change:translate}
+ html[data-scroll-moving] .fn-ideas-hero .ideas-glyph::before,
+ html[data-scroll-moving] .fn-ideas-hero .ideas-glyph::after{opacity:0}
 }

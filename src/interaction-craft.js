@@ -58,7 +58,7 @@ function attachPigment(surface){
  for(const [i,m] of pigmentMarks.entries()){m.el=document.createElement('i');m.el.className='fn-page-ink-mark';m.el.dataset.inkSlot=String(i);pigmentLayer.append(m.el)}
  // Atmosphere is a real full-size background element at z=0. Its opaque
  // pseudo background used to hide the negative-z marks on the hero.
- if(host===surface&&!surface.matches('.ab-theatre'))surface.prepend(pigmentLayer);else host.append(pigmentLayer);
+ host.append(pigmentLayer);
  return true;
 }
 function depositPigment(x0,y0,x1,y1,now){pigmentPending={x:x1,y:y1,fromX:x0,fromY:y0,now,target};}
@@ -83,7 +83,7 @@ function paintPigment(now){
  for(const m of pigmentMarks){const age=Math.max(0,now-m.born),dist=lastDeposit?Math.hypot(m.x-lastDeposit.x,m.y-lastDeposit.y):0;const alpha=age>=COLOR_LIFE||dist>COLOR_REACH?0:Math.pow(1-age/COLOR_LIFE,1.2)*Math.pow(Math.max(0,1-dist/(COLOR_REACH+24)),.65);if(alpha>0)active=true;if(m.el){const v=alpha.toFixed(3);if(m.el.style.opacity!==v)m.el.style.opacity=v}}
  pigmentActive=active;return active;
 }
-function resetTrail(){clearPigment();clearParticles();if(raf)cancelAnimationFrame(raf);raf=0;frameTime=0;speed=0;deform=deformV=0;lastInput=-Infinity;heading=goalHeading=0;body.style.transform='';bodyCache='';cursor.removeAttribute('data-moving')}
+function resetTrail(){clearPigment();clearParticles();if(raf)cancelAnimationFrame(raf);raf=0;frameTime=0;speed=0;deform=deformV=0;lastInput=-Infinity;heading=goalHeading=0;body.style.transform='';corona.style.transform='';bodyCache='';cursor.removeAttribute('data-moving')}
 const enabled=()=>fine.matches&&!reduce.matches&&!root.classList.contains('paused')&&!root.hasAttribute('data-app-pending')&&!root.hasAttribute('data-intro-pending')&&!document.hidden&&!document.fullscreenElement&&!document.querySelector('dialog[open],.fn-intro');
 function clearImpacts(){for(const el of impacts){el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.removeAttribute('data-fire')}}
 function hide(){if(visible){visible=false;resetTrail();cursor.removeAttribute('data-visible');root.classList.remove('fn-cursor-active');clearImpacts()}if(pressed){pressed=false;cursor.removeAttribute('data-pressed')}}

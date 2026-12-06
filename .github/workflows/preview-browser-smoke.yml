@@ -60,8 +60,12 @@ jobs:
               assert.ok(layout.what.left>=0&&layout.what.right<=viewport.width&&layout.iff.left>=0&&layout.iff.right<=viewport.width,'both headline words fit the viewport');
               assert.ok(layout.what.right<layout.iff.left,'headline words must not collide');
               if(viewport.width>=1000){
-                assert.ok(layout.what.right<=layout.photo.left+12,'WHAT must not be hidden behind portrait');
-                assert.ok(layout.iff.left>=layout.photo.right-12,'IF must not be hidden behind portrait');
+                const faceCenter=(layout.photo.left+layout.photo.right)/2;
+                const faceHalfWidth=layout.photo.width*.19;
+                assert.ok(layout.photo.width>=viewport.width*.37,'portrait must be dominant');
+                assert.ok(layout.what.right<=faceCenter-faceHalfWidth,'WHAT must clear the central face zone');
+                assert.ok(layout.iff.left>=faceCenter+faceHalfWidth,'IF must clear the central face zone');
+                assert.ok(Math.abs(layout.what.top-layout.iff.top)<viewport.height*.06,'headline words share a visual level');
               }
               await page.screenshot({path:'browser-artifacts/about-composition-'+viewport.width+'.png'});
 

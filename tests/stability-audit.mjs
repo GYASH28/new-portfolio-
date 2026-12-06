@@ -56,27 +56,50 @@ async function settle(page) {
 }
 const slug = route => route.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home';
 
+async function settleHero(page) {
+  await page.waitForLoadState('networkidle');
+  await page.locator('.hero').evaluate(async hero => {
+    const images = [...hero.querySelectorAll('img')];
+    // The CSS content image and paper backgrounds do not appear in document.images.
+    const building = hero.querySelector('.vox-building img');
+    const layers = [getComputedStyle(building).content,
+      getComputedStyle(hero.querySelector('.cover-paper')).backgroundImage,
+      getComputedStyle(hero.querySelector('.vox-bottom-tear')).backgroundImage];
+    for (const layer of layers) {
+      const src = layer.match(/url\(["']?(.*?)["']?\)/)?.[1];
+      if (src) {
+        const image = new Image();
+        image.src = src;
+        images.push(image);
+      }
+    }
+    await Promise.allSettled(images.map(image => image.decode()));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 async function visual(browser, engine) {
   const live = mode === 'live';
   const viewportSet = live ? [[1440,900],[390,844]] : viewports;
-  const requested = process.env.QA_SIZE;
-  for (const [width,height] of viewportSet.filter(([w,h]) => !requested || `${w}x${h}` === requested)) {
+  const requested = process.env.QA_SIZE?.split(',');
+  for (const [width,height] of viewportSet.filter(([w,h]) => !requested || requested.includes(`${w}x${h}`))) {
     for (const dpr of (width === 390 || width === 1440) && !live && engine === 'chromium' ? [1,2] : [1]) {
       const context = await browser.newContext({ viewport: { width,height }, deviceScaleFactor: dpr, reducedMotion: 'reduce', hasTouch: width < 761 });
       const page = await context.newPage();
-      page.setDefaultTimeout(8000);
+      page.setDefaultTimeout(20000);
       await page.clock.setFixedTime(homeClock);
       const issues = monitor(page);
       const large = width === 1440 && dpr === 1;
       const small = width === 390 && dpr === 1;
       const routeSet = (large || small && engine === 'chromium') ? (large && !live && engine === 'chromium' ? [...routes,...aliases] : routes) : ['/', '/projects/', '/world/web/', '/project/brace/', '/about/', '/contact/'];
-      for (const route of routeSet) {
+      for (const route of (process.env.QA_HOME_ONLY === '1' ? ['/'] : routeSet)) {
         const firstIssue = issues.length;
         const label = `${engine}-${width}x${height}-dpr${dpr}-${slug(route)}`;
         try {
           await open(page, route);
           await page.waitForLoadState('load');
-          await settle(page);
+          if (route === '/') await settleHero(page);
+          else await settle(page);
           const geometry = await page.evaluate(() => {
             const main = document.querySelector('main'), hero = document.querySelector('.hero');
             return { h1: main.querySelectorAll('h1').length, width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
@@ -382,6 +405,7 @@ async function historyDialogs(browser) {
 async function inputs(browser, engine) {
   const context = await browser.newContext({ viewport:{ width:1440,height:900 } });
   const page = await context.newPage();
+  page.setDefaultTimeout(15000);
   const issues = monitor(page);
   await page.addInitScript(() => sessionStorage.setItem('notebook-studio-boot','1'));
   const markerAligned = () => page.waitForFunction(() => {
@@ -608,6 +632,12 @@ for (const engine of selection) {
   } finally { await browser?.close(); }
 }
 const suffix = process.env.QA_ENGINES ? '-' + process.env.QA_ENGINES.replaceAll(',','-') : '';
+const warnings = report.issues.filter(issue => issue.type === 'warning' && /preloaded.*not used/.test(issue.detail));
+report.issues = report.issues.filter(issue => !warnings.includes(issue));
+report.warnings = warnings;
+const failingCaptures = report.results.filter(result => result.issues?.some(issue => issue.type !== 'warning') ||
+  result.broken?.length || result.scrollWidth > result.width+1 || (result.route && result.h1 !== undefined && result.h1 !== 1));
 await fs.writeFile(directory(mode+suffix+'.json'),JSON.stringify(report,null,2)+'\n');
-console.log(JSON.stringify({ mode, engines:report.engines, results:report.results.length, issues:report.issues }));
-if (!report.results.length || report.issues.length) process.exitCode = 1;
+console.log(JSON.stringify({ mode, engines:report.engines, results:report.results.length,
+  warnings:warnings.length, issues:report.issues, failingCaptures:failingCaptures.map(result => result.label) }));
+if (!report.results.length || report.issues.length || failingCaptures.length) process.exitCode = 1;

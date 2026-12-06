@@ -137,7 +137,7 @@ function bundleStyles(shell) {
   });
  });
  fs.writeFileSync(path.join(output,'field-notes.bundle.css'),sheets.join('\n\n'));
- let first=true;return shell.replace(/<link rel="stylesheet" href="([^"]+)">/g,()=>{if(!first)return '';first=false;return '<link rel="stylesheet" href="/field-notes.bundle.css">'});
+ let first=true;return shell.replace(/<link rel="stylesheet" href="([^"]+)">/g,()=>{if(!first)return '';first=false;return '<link rel="stylesheet" href="/field-notes.bundle.css?v='+createHash('sha256').update(sheets.join('\n\n')).digest('hex').slice(0,12)+'">'});
 }
 const base = fingerprintAssets(bundleStyles(fs.readFileSync(path.join(output, 'index.html'), 'utf8')))
   .replace(/href="#(home|projects|about|contact)"/g, (_, route) => 'href="' + navAliases[route] + '"')

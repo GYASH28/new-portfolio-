@@ -437,44 +437,61 @@ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant .vox-cu
  }
 }
 
-/* Composition refinement: one continuous foreground mask, no independent
-   portrait clipping, real vector architecture, and reference-scale subject. */
+/* Reference composition: all desktop anchors are measured against the
+   1672 × 941 artwork, not the old portrait column or scroll transforms. */
 @media(min-width:901px){
- html[data-route=home] .hero[data-collage-art=transparent] .hero-copy{left:4.15%;top:20%;width:36%}
- html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1{
-  font-size:clamp(49px,min(7.05vw,11.7vh),136px);letter-spacing:-.058em;line-height:.91;margin-bottom:3.35vh;
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy{
+  left:4.15%;top:20%;width:35%;max-width:none;padding:0;margin:0;
+  transform:none;opacity:1;align-self:auto;
  }
- html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1 .line>span{scale:1.075 1;transform-origin:left center}
- html[data-route=home] .hero[data-collage-art=transparent] .hero-copy p{font-size:clamp(13px,min(1.23vw,2.12vh),22px);white-space:normal;max-width:37ch}
- html[data-route=home] .hero[data-collage-art=transparent] .hero-actions{margin-top:3.9vh}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-kicker{
+  margin:0 0 5.25svh;font-size:clamp(10px,min(.96vw,1.72vh),18px);
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1{
+  font-size:clamp(46px,min(6.65vw,11.8vh),160px);letter-spacing:-.055em;
+  line-height:.9;margin:0 0 3.25svh;padding:0;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1 .line{line-height:.91;padding:0;overflow:visible}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1 .line>span{scale:1.02 1;transform-origin:left center}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy p{
+  font-size:clamp(13px,min(1.23vw,2.12vh),26px);line-height:1.35;white-space:normal;max-width:100%;margin:0;
+ }
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-actions{margin-top:4svh}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-cta{width:16.8vw;min-width:180px;max-width:340px;min-height:6.4svh}
  html[data-route=home] .hero[data-collage-art=transparent] .cover-sun{
-  left:64.5%;top:60%;width:32%;max-width:59vh;transform:translate(-50%,-50%);aspect-ratio:1;
+  left:64.2%;top:59.1%;width:32%;max-width:60svh;aspect-ratio:1;
+  transform:translate(-50%,-50%);z-index:1;
  }
  html[data-route=home] .hero[data-collage-art=transparent] .fn-sun-face{background-color:#eeb500}
  html[data-route=home] .hero[data-collage-art=transparent] .fn-sun-atmosphere{opacity:.86;background-size:5px 5px;mask-image:radial-gradient(ellipse at 42% 37%,transparent 32%,#000 87%)}
  html[data-route=home] .hero[data-collage-art=transparent] :is(.portrait-frame,.cover-portrait-shadow){
-  inset:-6% 13% -4% 38%;clip-path:none;transform-origin:50% 100%;width:auto;height:auto;max-width:none;max-height:none;
+  inset:12% 19.5% -1% 39.6%;clip-path:none;transform-origin:50% 100%;
+  width:auto;height:auto;min-height:0;max-width:none;max-height:none;margin:0;
  }
- html[data-route=home] .hero[data-collage-art=transparent] .portrait-frame{transform:scale(1.16);filter:drop-shadow(1px 2px 0 #f5e8d4) drop-shadow(-1px -1px 0 #f5e8d4)}
- html[data-route=home] .hero[data-collage-art=transparent] .cover-portrait-shadow{transform:translate(4px,7px) scale(1.16);opacity:.24}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-brain{left:38%;top:11.8%;width:17.5%;rotate:-4deg}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-brain::before{inset:12% 34% 26% -5%;rotate:9deg;opacity:.8}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-newsprint{left:32%;top:19%;width:14%;height:27%;rotate:-9deg;opacity:.91}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-ai{left:34.5%;top:26.7%;width:18.7%;z-index:6}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-learn{right:1.4%;top:15.2%;width:23.8%}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant{right:2.6%;bottom:10.8%;width:22%;z-index:7}
+ html[data-route=home] .hero[data-collage-art=transparent] .portrait-frame{transform:none;filter:drop-shadow(1px 2px 0 #f5e8d4) drop-shadow(-1px -1px 0 #f5e8d4)}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-portrait-shadow{transform:translate(4px,7px);opacity:.24}
+ html[data-route=home] .hero[data-collage-art=transparent] .portrait-frame img{object-fit:contain;object-position:50% 100%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-brain{left:39%;top:14%;width:15.8%;rotate:-4deg}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-brain::before{inset:8% 35% 22% -9%;rotate:9deg;opacity:.8}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-newsprint{left:32.5%;top:19.4%;width:13.3%;height:24.5%;rotate:-9deg;opacity:.91}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-ai{left:34.8%;top:27.1%;width:16.6%;z-index:6}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-learn{right:1.3%;top:15.9%;width:23.2%;z-index:6}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant{right:2%;bottom:10.2%;width:22.2%;z-index:7}
  html[data-route=home] .hero[data-collage-art=transparent] .vox-assistant-paper{inset:-8% 0 2% -3%;rotate:-12deg}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-building{
-  left:20%;bottom:-4.5%;width:25%;z-index:3;transform:none;filter:none;opacity:1;
- }
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-building{left:23%;bottom:-1.5%;width:22%;z-index:3;transform:none;filter:none;opacity:1}
  html[data-route=home] .hero[data-collage-art=transparent] .vox-building img{clip-path:none;image-rendering:auto}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-bottom-tear{
-  left:13%;right:0;bottom:-1%;height:39%;z-index:5;
- }
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-bottom-tear{left:13%;right:0;bottom:-1%;height:33%;z-index:5}
  html[data-route=home] .hero[data-collage-art=transparent] .vox-native-bottom{overflow:visible}
- html[data-route=home] .hero[data-collage-art=transparent] .cover-spatial-lines{inset:1% 1% 32% 43%;opacity:.62}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-spatial-lines{inset:0 1% 24% 0;opacity:.72;mask-image:linear-gradient(90deg,transparent 45%,#000 55%)}
  html[data-route=home] .hero[data-collage-art=transparent] .cover-depth-field{background:radial-gradient(ellipse at 64% 44%,#153b35,#092925 78%)}
- html[data-route=home] .hero[data-collage-art=transparent] .vox-dots-mid{left:40%;top:59%;width:11%;height:13%}
+ html[data-route=home] .hero[data-collage-art=transparent] .vox-dots-mid{left:40.5%;top:58.9%;width:8%;height:12%}
+}
+/* Short and wide desktop frames: keep artwork clear of the copy and header. */
+@media(min-width:901px) and (max-height:700px){
+ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .hero-copy{top:17.5%}
+ html[data-route=home] .hero[data-collage-art=transparent] .cover-kicker{margin-bottom:3.4svh}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-copy h1{font-size:clamp(40px,min(6.4vw,11.2vh),86px);margin-bottom:2.5svh}
+ html[data-route=home] .hero[data-collage-art=transparent] .hero-actions{margin-top:2.6svh}
 }
 /* Desktop scroll navigation: stable layout and one moving highlight.
    Only transform and opacity change for the bar entrance. No scroll listener,
@@ -560,3 +577,43 @@ html.paused[data-route=home] .dock.dock::before,html.paused[data-route=home] .do
 }
 html.paused[data-route=home] header.dock.dock nav{transition:none!important}
 @media(prefers-reduced-motion:reduce){html[data-route=home] header.dock.dock nav{transition:none!important}}
+
+/* Restore the existing Field Notes instrument, not a new nav design.
+   The paper-tab hero state is retained; the exact same nav node becomes
+   the original dark instrument as soon as the compact state begins. */
+@media(min-width:901px){
+ html[data-route=home][data-nav-compact] header.dock.dock nav{
+  background:#142b2c;color:#f7ead1;border:1px solid #8f98875c;border-radius:7px;
+  box-shadow:0 8px 28px #08181935;gap:3px;padding:4px;height:52px;isolation:isolate;
+ }
+ html[data-route=home][data-nav-compact] header.dock.dock nav::before{
+  content:"";display:block;position:absolute;z-index:-1;top:4px;bottom:4px;left:0;
+  width:var(--nav-active-w,92px);height:auto;transform:translateX(var(--nav-active-x,4px));
+  background:linear-gradient(105deg,#eeb44c,#d79a38);border:1px solid #f5d58e;
+  border-radius:3px;clip-path:none;box-shadow:none;pointer-events:none;
+  transition:transform .48s cubic-bezier(.2,.8,.2,1),width .48s cubic-bezier(.2,.8,.2,1);
+ }
+ html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab{
+  min-width:92px;height:44px;gap:8px;padding:0 12px 0 9px;border-radius:3px;
+  position:relative;isolation:auto;font:650 12px/1 var(--body,Arial,sans-serif);
+  letter-spacing:.01em;color:#f7ead1;background:none;
+ }
+ html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab[aria-current]{color:#142b2c}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab[aria-current]::before{display:none;content:none}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab:not([aria-current]):is(:hover,:focus-visible){color:#f6c773;background:#f7ead110;text-decoration:none}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .tab-glyph{display:grid;place-items:center;width:18px;height:18px;color:inherit}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .tab-glyph svg{width:16px;height:16px}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .tab-code{display:block;position:absolute;right:5px;top:4px;font:8px/1 var(--mono);opacity:.62}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .nav-line{display:block;position:absolute;height:1px;bottom:0;opacity:.85;background:#f7ead1;pointer-events:none}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .nav-line b{display:block;left:50%;top:-2px;width:5px;height:5px;background:#f7ead1;transform:rotate(45deg);box-shadow:0 0 0 3px #eeb44c24}
+ html[data-route=home][data-nav-compact] header.dock.dock nav #dock-progress{display:block;height:1px;bottom:-4px;opacity:.65;pointer-events:none}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .tab-corner{display:none}
+ html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab:focus-visible{outline:2px solid #f7ead1;outline-offset:-2px}
+}
+@media(min-width:901px) and (max-width:1100px){
+ html[data-route=home][data-nav-compact] header.dock.dock nav .dock-tab{min-width:78px;padding-inline:8px;gap:5px}
+}
+html.paused[data-route=home][data-nav-compact] header.dock.dock nav::before{transition:none}
+@media(prefers-reduced-motion:reduce){
+ html[data-route=home][data-nav-compact] header.dock.dock nav::before,html[data-route=home][data-nav-compact] header.dock.dock nav .nav-line{transition:none!important}
+}

@@ -117,3 +117,9 @@ assert.ok(aboutHTML.includes('<strong>CODE</strong>')&&aboutHTML.includes('<stro
 assert.ok(aboutHTML.includes('The interface should not need an interface.'));
 assert.ok(!aboutHTML.includes('undefined'),'no undefined About copy');
 console.log('About paper theatre, flip controls, department content and typeface lab passed');
+
+const aboutMountCtx=vm.createContext({route:'about',main:{},$:()=>({}),$$:()=>[{},{}],abMotion:null});
+vm.runInContext(block('mountAboutMotion','measureAboutMotion'),aboutMountCtx);
+vm.runInContext('mountAboutMotion()',aboutMountCtx);
+assert.equal(aboutMountCtx.abMotion.scenes.length,2,'About scene selector must return a collection');
+assert.equal(aboutMountCtx.abMotion.letters.length,2);

@@ -49,13 +49,6 @@ html.paused .fn-chapter-curtain{display:none}
   color:#f6e9d2;background:#102c29f2;padding:7px 11px;border-radius:5px;
   transform:translate3d(0,-1.2vh,0);box-shadow:0 4px 18px #04171428
  }
- html[data-route=home][data-nav-compact] .dock.dock nav{
-  position:absolute;left:50%;top:1.5vh;margin:0;transform:translateX(-50%);
-  padding:4px;gap:3px;height:50px;background:#102c29f2;color:#f7ead1;
-  border:1px solid #f2e5ca33;border-radius:7px;box-shadow:0 8px 25px #051a1933;
- }
- html[data-route=home][data-nav-compact] .dock.dock nav .dock-tab{font-size:13px;padding:0 clamp(12px,1.4vw,25px);height:40px}
- html[data-route=home][data-nav-compact] .dock.dock nav::before{top:4px;bottom:4px}
  html[data-route=home][data-nav-compact] .dock.dock .dock-tools{transform:translateY(-1.2vh);margin-left:auto}
  html[data-route=home][data-nav-compact] .dock.dock .dock-tools button{background:#102c29f2}
 }

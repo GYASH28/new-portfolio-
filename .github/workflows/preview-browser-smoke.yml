@@ -26,7 +26,7 @@ jobs:
           import assert from 'node:assert/strict';
           const browser=await chromium.launch({headless:true});
           try{
-            for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+            for(const viewport of [{width:1724,height:900},{width:1440,height:900},{width:390,height:844}]){
               const context=await browser.newContext({viewport});
               const page=await context.newPage();const errors=[];
               page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.stack||e.message)});
@@ -48,6 +48,23 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.locator('#ab-title').waitFor();
               assert.equal(await page.locator('#ab-title').getAttribute('aria-label'),'What if?');
+              await page.evaluate(()=>document.fonts.ready);
+              await page.waitForTimeout(1250);
+              const layout=await page.evaluate(()=>{
+                const rect=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}};
+                const what=rect('.ab-what'),iff=rect('.ab-if'),photo=rect('.ab-portrait'),halo=rect('.ab-halo'),copy=rect('.ab-cover-copy');
+                return {what,iff,photo,halo,copy,viewport:innerWidth,haloZ:getComputedStyle(document.querySelector('.ab-halo')).zIndex,titleZ:getComputedStyle(document.querySelector('#ab-title')).zIndex,independent:!document.querySelector('.ab-portrait').contains(document.querySelector('.ab-halo'))};
+              });
+              console.log('About composition',viewport.width,JSON.stringify(layout));
+              assert.ok(layout.independent&&Number(layout.haloZ)<Number(layout.titleZ),'halo cannot cover title');
+              assert.ok(layout.what.left>=0&&layout.what.right<=viewport.width&&layout.iff.left>=0&&layout.iff.right<=viewport.width,'both headline words fit the viewport');
+              assert.ok(layout.what.right<layout.iff.left,'headline words must not collide');
+              if(viewport.width>=1000){
+                assert.ok(layout.what.right<=layout.photo.left+12,'WHAT must not be hidden behind portrait');
+                assert.ok(layout.iff.left>=layout.photo.right-12,'IF must not be hidden behind portrait');
+              }
+              await page.screenshot({path:'browser-artifacts/about-composition-'+viewport.width+'.png'});
+
               await page.locator('[data-ab-flip]').click();
               assert.equal(await page.locator('[data-ab-flip]').getAttribute('aria-pressed'),'true');
               assert.equal(await page.locator('.ab-photo-back').getAttribute('aria-hidden'),'false');

@@ -61,3 +61,16 @@ assert.ok(photoCSS.includes('43svh')&&photoCSS.includes('position:sticky!importa
 assert.ok(photoCSS.includes('prefers-reduced-motion:no-preference'));
 assert.ok(fs.existsSync('src/editorial-cloud.svg'),'billowing cloud asset exists');
 console.log('Hero cloud timeline: pre-cover, opaque hold, upward sweep and lingering veil passed');
+
+assert.ok(fog(-.22).farIn>fog(-.22).nearIn,'rear cloud enters ahead of foreground');
+assert.ok(fog(.50).farLift>fog(.50).nearLift,'rear cloud lifts faster than foreground');
+assert.ok(fog(.9).near>0&&fog(.9).trail>0,'foreground and residual paper wisps overlap');
+assert.equal(fog(1.70).trail,0);
+const weightedSource=fs.readFileSync('src/weighted-scroll.js','utf8');
+const weightedContext=vm.createContext({});vm.runInContext(weightedSource,weightedContext);
+const wm=weightedContext.FieldWeightedModel;
+assert.equal(wm.accumulate(50,100,120),120);
+assert.ok(wm.advance(0,100,16)>0&&wm.advance(0,100,16)<100);
+assert.ok(wm.advance(wm.advance(0,100,16),100,16)>wm.advance(0,100,16));
+assert.ok(weightedSource.includes("data-fn-elastic")&&!weightedSource.includes("data-page-stretch"),'local rather than full-document elasticity');
+console.log('Weighted motion and independent cloud depth timings passed');

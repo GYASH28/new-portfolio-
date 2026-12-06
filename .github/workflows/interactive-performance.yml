@@ -1,0 +1,70 @@
+name: Interactive performance audit
+on:
+  push:
+    branches: [fix/full-page-scroll-elasticity]
+    paths: ['app.js','src/**','styles.css','immersive.css','.github/workflows/interactive-performance.yml']
+  workflow_dispatch:
+concurrency:
+  group: interactive-performance-preview
+  cancel-in-progress: true
+jobs:
+  interactive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash build.sh
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Measure hero pointer and scrolling across routes
+        run: |
+          python3 -m http.server 4173 --directory site > /tmp/fn-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          mkdir -p docs/verification-artifacts/performance
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          const report=[];
+          const pct=(a,q)=>a.length?Math.round([...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*q))]*10)/10:null;
+          for(const throttle of [1,4]){
+            const page=await browser.newPage({viewport:{width:1440,height:900}});
+            const cdp=await page.context().newCDPSession(page);
+            await cdp.send('Emulation.setCPUThrottlingRate',{rate:throttle});
+            await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            for(const route of ['/','/projects/','/world/web/','/about/','/project/circuitforge/','/contact/']){
+              errors.length=0;
+              await page.goto('http://127.0.0.1:4173'+route+'?perf=1');
+              await page.waitForSelector('html[data-app-ready]',{state:'attached'});
+              await page.evaluate(()=>document.fonts.ready);
+              await page.waitForTimeout(750);
+              await page.evaluate(()=>{window.__fnBench={frames:[],long:[],stop:false};const b=window.__fnBench;let t=performance.now();function frame(n){if(b.stop)return;b.frames.push(n-t);t=n;requestAnimationFrame(frame)}requestAnimationFrame(frame);try{b.observer=new PerformanceObserver(l=>b.long.push(...l.getEntries().map(e=>e.duration)));b.observer.observe({entryTypes:['longtask']})}catch{}});
+              if(route==='/'){
+                for(let i=0;i<50;i++)await page.mouse.move(100+i*23,450+Math.sin(i*.22)*180);
+                await page.waitForTimeout(350);
+                assert.equal(await page.locator('.fn-editor-cursor').evaluate(e=>getComputedStyle(e).visibility),'visible');
+                assert.equal(await page.locator('.fn-editor-cursor[data-visible]').count(),1);
+              }
+              for(let i=0;i<9;i++){await page.mouse.wheel(0,420);await page.waitForTimeout(160)}
+              await page.waitForTimeout(600);
+              const data=await page.evaluate(()=>{const b=window.__fnBench;b.stop=true;b.observer?.disconnect();return {frames:b.frames,long:b.long,js:window.FieldScrollTiming||[],scrollY,overflow:document.documentElement.scrollWidth>innerWidth+2}});
+              const result={route,throttle,frames:data.frames.length,medianMs:pct(data.frames,.5),p95Ms:pct(data.frames,.95),jsP95Ms:pct(data.js,.95),longTasks:data.long.length,scrollY:data.scrollY,overflow:data.overflow,errors:[...errors]};
+              report.push(result);console.log('PERF',JSON.stringify(result));await page.screenshot({path:'docs/verification-artifacts/performance/'+route.replace(/[^a-z0-9]/gi,'-')+'-'+throttle+'.png'});
+            }
+            await page.close();
+          }
+          await browser.close();
+          fs.writeFileSync('docs/verification-artifacts/performance/metrics.json',JSON.stringify(report,null,2));
+          assert.ok(report.every(r=>!r.errors.length),'runtime errors during benchmark');
+          assert.ok(report.every(r=>!r.overflow),'horizontal overflow');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interactive-performance
+          path: docs/verification-artifacts/performance/

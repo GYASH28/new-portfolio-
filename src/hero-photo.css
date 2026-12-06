@@ -350,7 +350,7 @@ html.paused .fn-ideas-hero *,html:not([data-hero-visible]) .fn-ideas-hero .ideas
  html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-art:is(:hover,:focus-visible) .ideas-float{animation-play-state:paused;transform:translate3d(calc(var(--mx,0)*12px),calc(var(--my,0)*9px - 5px),0) scale(1.035)}
 }
 @media(prefers-reduced-motion:no-preference){
- html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-float{animation:ideas-editorial-float var(--period,8s) ease-in-out var(--delay,0s) infinite;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-art .ideas-float{animation:ideas-editorial-float var(--period,8s) ease-in-out var(--delay,0s) infinite;transition:transform .5s cubic-bezier(.16,1,.3,1)}
  html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-brain{--float-x:4px;--float-y:8px}
  html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-systems{--float-x:-4px;--float-y:11px}
  html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-learning{--float-x:5px;--float-y:8px}
@@ -710,3 +710,5 @@ html[data-route=home][data-hero-visible] .fn-editor-cursor[data-visible]{visibil
 }
 
 html[data-route=home][data-hero-visible] .dock-tools #fn-sound-toggle{display:inline-grid!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important}
+
+html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{display:flex!important;visibility:visible!important;pointer-events:auto!important}

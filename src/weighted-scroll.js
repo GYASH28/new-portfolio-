@@ -18,7 +18,8 @@ let target=0,position=0,expected=0,active=false,wake=null,max=0;
 const enabled=()=>fine.matches&&!reduce.matches&&!root.classList.contains('paused')&&!document.hidden&&!root.classList.contains('fn-intro-playing');
 function cancel(){active=false;target=position=expected=g.scrollY;resetStretch()}
 function connect(callback){wake=callback;cancel()}
-function nested(el,dy){for(let n=el;n&&n!==document.body&&n!==root;n=n.parentElement){if(n.matches?.('input,textarea,select,[contenteditable=true],#fn-assistant,dialog'))return true;if(n.scrollHeight>n.clientHeight+2){const s=getComputedStyle(n);if(/auto|scroll|overlay/.test(s.overflowY))return true}}return false}
+let nestedCache=new WeakMap();
+function nested(el){if(!el||el.nodeType!==1)return false;if(nestedCache.has(el))return nestedCache.get(el);let found=false;for(let n=el;n&&n!==document.body&&n!==root;n=n.parentElement){if(n.matches?.('input,textarea,select,[contenteditable=true],#fn-assistant,dialog')){found=true;break}const style=getComputedStyle(n);if(/auto|scroll|overlay/.test(style.overflowY)&&n.scrollHeight>n.clientHeight+2){found=true;break}}nestedCache.set(el,found);return found}
 g.addEventListener('wheel',e=>{
  if(document.querySelector('dialog[open],.fn-intro')||!enabled()||e.defaultPrevented||!e.cancelable||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY||nested(e.target,e.deltaY))return;
  const y=g.scrollY;if(!max)max=Math.max(0,document.documentElement.scrollHeight-g.innerHeight);
@@ -43,7 +44,7 @@ document.addEventListener('visibilitychange',cancel);reduce.addEventListener('ch
 // sticky containers and their scroll geometry are never transformed.
 let surface=null,elastic=0,lastValue='',localLayers=[],previous=null;
 function resetStretch(){elastic=0;if(previous){previous.style.removeProperty('--fn-local-stretch');previous.removeAttribute('data-fn-elastic');previous=null}lastValue=''}
-function measure(){max=Math.max(0,document.documentElement.scrollHeight-g.innerHeight);if(surface){localLayers=[...surface.querySelectorAll('.hero-pin,.exhibit-pin,.sheet,.end-cover')].filter(el=>!el.parentElement.closest('.sheet,.exhibit-pin,.hero-pin')).map(el=>{const r=el.getBoundingClientRect();return {el,top:r.top+g.scrollY,end:r.bottom+g.scrollY}})}}
+function measure(){nestedCache=new WeakMap();max=Math.max(0,document.documentElement.scrollHeight-g.innerHeight);if(surface){localLayers=[...surface.querySelectorAll('.hero-pin,.exhibit-pin,.sheet,.end-cover')].filter(el=>!el.parentElement.closest('.sheet,.exhibit-pin,.hero-pin')).map(el=>{const r=el.getBoundingClientRect();return {el,top:r.top+g.scrollY,end:r.bottom+g.scrollY}})}}
 function mount(main){resetStretch();surface=main;localLayers=[];if(main)measure()}
 function stretch(dt,velocity,off){
  if(!surface||off||!fine.matches||reduce.matches){resetStretch();return false}
@@ -53,7 +54,7 @@ function stretch(dt,velocity,off){
  const center=g.scrollY+g.innerHeight*.5;
  const node=localLayers.find(x=>center>=x.top&&center<x.end)?.el;
  if(node!==previous){if(previous){previous.removeAttribute('data-fn-elastic');previous.style.removeProperty('--fn-local-stretch')}previous=node;lastValue='';if(node)node.setAttribute('data-fn-elastic','')}
- const value=(elastic*Math.sign(velocity||1)).toFixed(3);
+ const value=elastic.toFixed(3);
  if(node&&value!==lastValue){node.style.setProperty('--fn-local-stretch',value);lastValue=value}
  return true;
 }

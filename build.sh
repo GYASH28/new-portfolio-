@@ -21,7 +21,6 @@ rm -rf site
 mkdir -p site
 cp index.html styles.css immersive.css app.js data.js site/
 cp -R assets src site/
-cp art/delivery/*.webp site/assets/img/
 # The supplied expression pack is optional; publish it only when all source poses exist.
 node --input-type=module - <<'JS'
 import fs from 'node:fs';

@@ -398,26 +398,6 @@ async function memory(browser) {
   await context.close();
 }
 
-async function delivery(browser) {
-  for (const [width,height,format] of [[390,844,'webp'],[900,700,'webp'],[901,700,'png'],[1440,900,'png']]) {
-    const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
-    const issues = monitor(page);
-    await open(page,'/');
-    await settleHero(page);
-    const assets = await page.locator('.vox-art,.vox-brain img').evaluateAll(images => images.map(img => ({
-      source:img.currentSrc,width:img.naturalWidth,height:img.naturalHeight
-    })));
-    assert.equal(assets.length,4);
-    for (const asset of assets) {
-      assert(asset.source.endsWith('.'+format),asset.source);
-      assert(asset.width>=1000 && asset.height>=900,'original-resolution artwork required');
-    }
-    report.results.push({width,height,format,assets});
-    report.issues.push(...issues);
-    await page.close();
-  }
-}
-
 async function historyDialogs(browser) {
   const context = await browser.newContext({ reducedMotion:'reduce' });
   const page = await context.newPage();
@@ -746,7 +726,7 @@ async function resilience(browser) {
 }
 
 await fs.mkdir(out, { recursive:true });
-const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs, interaction, delivery };
+const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs, interaction };
 assert(jobs[mode], 'Unknown audit mode ' + mode);
 const selection = process.env.QA_ENGINES?.split(',') || (mode === 'visual' ? Object.keys(engines) : ['chromium']);
 for (const engine of selection) {

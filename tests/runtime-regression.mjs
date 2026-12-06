@@ -112,3 +112,8 @@ vm.runInContext(aboutSource,aboutContext);
 const aboutHTML=vm.runInContext('about()',aboutContext);
 for(const token of ['What if?','data-ab-tab="0"','data-ab-tab="1"','data-ab-tab="2"','ab-stretch','data-ab-flip','data-ab-type','ab-type-lab','contact','<footer>'])assert.ok(aboutHTML.includes(token),'About missing '+token);
 console.log('Refresh startup handshake, fail-open path and About editorial content passed');
+
+assert.ok(aboutHTML.includes('<strong>CODE</strong>')&&aboutHTML.includes('<strong>WIRE</strong>')&&aboutHTML.includes('<strong>LEARN</strong>'),'department labels must be authored text');
+assert.ok(aboutHTML.includes('The interface should not need an interface.'));
+assert.ok(!aboutHTML.includes('undefined'),'no undefined About copy');
+console.log('About paper theatre, flip controls, department content and typeface lab passed');

@@ -48,10 +48,13 @@ try:
   if len(wavs)<30: raise ValueError('Incomplete library: '+str(len(wavs)))
   lib=out/'daedal'; lib.mkdir(exist_ok=True)
   for _,name,buf in wavs: (lib/name).write_bytes(buf)
-  choices={'click':['click'],'switchOn':['toggle','switch'],'switchOff':['toggle','switch'],'select':['click','pop'],'open':['swipe','whoosh'],'close':['swipe','whoosh'],'confirm':['notification','pop'],'success':['notification','pop'],'error':['notification','click']}
+  choices={'click':['click'],'switchOn':['toggle_on','switch_on','toggle','switch'],'switchOff':['toggle_off','switch_off','toggle','switch'],'select':['click','pop'],'open':['swipe_up','swipe','whoosh'],'close':['swipe_down','swipe','whoosh'],'confirm':['notification','notify','notif','pop'],'success':['notification','notify','notif','pop'],'error':['click','pop']}
   used=set()
   for role,terms in choices.items():
-   hits=[v for term in terms for v in wavs if term in v[0]]
+   hits=[]
+   for term in terms:
+    hits=[v for v in wavs if term in v[0] and v[1] not in used]
+    if hits: break
    if not hits: hits=wavs
    hits.sort(key=lambda v:(v[1] in used, 'long' in v[0],len(v[2])))
    chosen=hits[0];used.add(chosen[1]);mapping[role]='/assets/audio/daedal/'+chosen[1]

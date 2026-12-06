@@ -43,7 +43,7 @@ document.addEventListener('visibilitychange',cancel);reduce.addEventListener('ch
 // wrapper prevents the transformed visual bounds from extending scroll travel.
 let surface=null,wrapper=null,elastic=0,origin=0,lastValue='',lastPivot='';
 function clearSurface(){
- if(surface){surface.removeAttribute('data-page-stretch');surface.style.removeProperty('--fn-page-elastic');surface.style.removeProperty('--fn-page-pivot')}
+ if(surface&&lastValue){surface.removeAttribute('data-page-stretch');surface.style.removeProperty('--fn-page-elastic');surface.style.removeProperty('--fn-page-pivot')}
  lastValue=lastPivot='';
 }
 function resetStretch(){elastic=0;clearSurface()}
@@ -71,9 +71,9 @@ function stretch(dt,velocity,off){
  if(elastic<.005)return target>0;
  // All sections share the same vertical deformation about the viewport centre.
  const value=elastic.toFixed(3),pivot=(g.scrollY+g.innerHeight*.5-origin).toFixed(1)+'px';
+ if(!lastValue)surface.setAttribute('data-page-stretch','');
  if(value!==lastValue){surface.style.setProperty('--fn-page-elastic',value);lastValue=value}
  if(pivot!==lastPivot){surface.style.setProperty('--fn-page-pivot',pivot);lastPivot=pivot}
- surface.setAttribute('data-page-stretch','');
  return true;
 }
 g.FieldWeightedScroll=Object.freeze({connect,step,cancel,mount,measure,stretch});

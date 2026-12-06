@@ -5,14 +5,16 @@
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const TAU=Math.PI*2;
  function hash(n){n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967295}
- let canvas=null,ctx=null,w=0,h=0,points=[],clock=0,lastPaint=-1,px=-1000,py=-1000,active=false,wasOff=false,frame=0;
+ let canvas=null,ctx=null,rendered=false,w=0,h=0,points=[],clock=0,lastPaint=-1,px=-1000,py=-1000,active=false,wasOff=false,frame=0;
  function mount(hero){
   clean();canvas=hero?.querySelector('.fn-hero-particles')||null;
-  ctx=canvas?.getContext('2d',{alpha:true})||null;
  }
- function clean(){canvas=null;ctx=null;points=[];w=h=clock=frame=0;lastPaint=-1;px=py=-1000;active=wasOff=false}
+ function clean(){canvas=null;ctx=null;rendered=false;points=[];w=h=clock=frame=0;lastPaint=-1;px=py=-1000;active=wasOff=false}
  function measure(rect){
-  if(!ctx||!rect||!rect.width||!rect.height)return;
+  rendered=!!(rect?.width&&rect.height&&canvas?.getClientRects().length);
+  if(!rendered)return;
+  ctx??=canvas.getContext('2d',{alpha:true});
+  if(!ctx)return;
   const W=Math.round(rect.width),H=Math.round(rect.height);
   if(W===w&&H===h)return;
   w=W;h=H;const dpr=Math.min(g.devicePixelRatio||1,1.25);
@@ -30,7 +32,7 @@
   canvas.dataset.particleCount=String(points.length);lastPaint=-1;
  }
  function paint(t,dt,pointer,rect,off,theme,visible,scrolling=false){
-  if(!ctx||!w||!h||!visible)return;
+  if(!rendered||!ctx||!w||!h||!visible)return;
   if(off&&wasOff&&lastPaint>=0)return;
   if(!off&&lastPaint>=0&&t-lastPaint<(scrolling?33:24))return;
   if(!off)clock+=Math.min(100,Math.max(0,lastPaint<0?dt:t-lastPaint))/1000;

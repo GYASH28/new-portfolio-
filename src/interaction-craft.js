@@ -44,7 +44,7 @@ function paintParticles(now){
 // cursor. Reusable, bounded canvases and pre-rendered directional brush stamps.
 const TILE=256,TILE_LIMIT=12,MARK_LIMIT=78,PIGMENT_LIFE=1180,STAMP=64,STEPS=24;
 const tileDpr=Math.min(1.25,g.devicePixelRatio||1),tiles=[],tileMap=new Map();
-let pigmentSerial=0,pigmentCarry=0,pigmentLastPaint=0,pigmentActive=false;
+let pigmentSerial=0,pigmentCarry=0,pigmentLastPaint=0,pigmentActive=false,pigmentLayer=null;
 const palette=[
  ['#102e2b','#268f83','#eac06a','#fff0be'],
  ['#2a382b','#68a88e','#e9ad3e','#fff0c8'],
@@ -64,12 +64,13 @@ function makePigmentStamp(angle,variant){
  for(let i=0;i<38;i++){const q=Math.sin(i*92.17+variant*4.7)*43758.5453,u=q-Math.floor(q),v=Math.sin(i*17.19+variant)*43758.5453,w=v-Math.floor(v);const x=(u-.5)*51,y=(w-.5)*23;if(Math.abs(y)<11*(1-Math.abs(x)/30)){oval(x,y,.35+(i%4)*.23,.32+(i%3)*.15,c[i%4],.16+(i%4)*.13)}}
  p.globalAlpha=1;return canvas;
 }
-const pigmentStamps=Array.from({length:palette.length},(_,v)=>Array.from({length:STEPS},(_,i)=>makePigmentStamp(i*Math.PI*2/STEPS,v)));
+const pigmentStamps=Array.from({length:palette.length},()=>new Array(STEPS));
+function pigmentStamp(v,a){return pigmentStamps[v][a]||(pigmentStamps[v][a]=makePigmentStamp(a*Math.PI*2/STEPS,v))}
 function releaseTile(tile){if(tile.key!==null)tileMap.delete(tile.key);tile.key=null;tile.marks.length=0;tile.el.style.display='none'}
 function getTile(tx,ty,now){
  const key=tx+','+ty;let tile=tileMap.get(key);if(tile)return tile;
  tile=tiles.find(t=>t.key===null);
- if(!tile&&tiles.length<TILE_LIMIT){const el=document.createElement('canvas');el.className='fn-ink-pigment-tile';el.setAttribute('aria-hidden','true');el.width=el.height=Math.round(TILE*tileDpr);document.body.append(el);tile={el,ctx:el.getContext('2d'),key:null,marks:[],last:0,x:0,y:0};tiles.push(tile)}
+ if(!tile&&tiles.length<TILE_LIMIT){const el=document.createElement('canvas');el.className='fn-ink-pigment-tile';el.setAttribute('aria-hidden','true');el.width=el.height=Math.round(TILE*tileDpr);if(!pigmentLayer){pigmentLayer=document.createElement('div');pigmentLayer.className='fn-ink-pigment-layer';pigmentLayer.setAttribute('aria-hidden','true');document.body.append(pigmentLayer)}pigmentLayer.append(el);tile={el,ctx:el.getContext('2d'),key:null,marks:[],last:0,x:0,y:0};tiles.push(tile)}
  if(!tile){tile=tiles.reduce((a,b)=>a.last<b.last?a:b);releaseTile(tile)}
  if(!tile.ctx)return null;
  tile.key=key;tile.x=tx*TILE;tile.y=ty*TILE;tile.last=now;tile.el.style.transform='translate3d('+tile.x+'px,'+tile.y+'px,0)';tile.el.style.display='block';tile.ctx.setTransform(tileDpr,0,0,tileDpr,0,0);tile.ctx.clearRect(0,0,TILE,TILE);tileMap.set(key,tile);return tile;
@@ -87,10 +88,10 @@ function depositPigment(x0,y0,x1,y1,now){
 }
 function clearPigment(){for(const t of tiles)releaseTile(t);pigmentActive=false;pigmentCarry=0;pigmentLastPaint=0}
 function paintPigment(now){
- if(!pigmentActive)return false;if(now-pigmentLastPaint<32)return true;pigmentLastPaint=now;
+ if(!pigmentActive)return false;if(now-pigmentLastPaint<25)return true;pigmentLastPaint=now;
  let active=false;
- for(const tile of tiles){if(tile.key===null)continue;const p=tile.ctx;tile.marks=tile.marks.filter(m=>now-m.born<PIGMENT_LIFE);if(!tile.marks.length){releaseTile(tile);continue}active=true;p.clearRect(0,0,TILE,TILE);
- for(const m of tile.marks){const age=now-m.born,t=clamp(age/PIGMENT_LIFE,0,1),alpha=Math.pow(1-t,1.55)*.72;p.globalAlpha=alpha;const half=m.size/2;p.drawImage(pigmentStamps[m.variant][m.angle],m.x-tile.x-half,m.y-tile.y-half,m.size,m.size)}p.globalAlpha=1}
+ for(const tile of tiles){if(tile.key===null)continue;const p=tile.ctx;let keep=0;for(const mark of tile.marks)if(now-mark.born<PIGMENT_LIFE)tile.marks[keep++]=mark;tile.marks.length=keep;if(!tile.marks.length){releaseTile(tile);continue}active=true;p.clearRect(0,0,TILE,TILE);
+ for(const m of tile.marks){const age=now-m.born,t=clamp(age/PIGMENT_LIFE,0,1),alpha=Math.pow(1-t,1.55)*.72;p.globalAlpha=alpha;const half=m.size/2;p.drawImage(pigmentStamp(m.variant,m.angle),m.x-tile.x-half,m.y-tile.y-half,m.size,m.size)}p.globalAlpha=1}
  pigmentActive=active;return active;
 }
 function setPath(i,d){if(pathCache[i]!==d){pathCache[i]=d;paths[i].setAttribute('d',d)}}

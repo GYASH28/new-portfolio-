@@ -21,19 +21,37 @@ rm -rf site
 mkdir -p site
 cp index.html styles.css immersive.css app.js data.js site/
 cp -R assets src site/
-# Publish the vendored CC0 interface samples as real local audio assets.
+# Publish authentic recorded typewriter strikes as normalized local PCM WAV.
 node - <<'JS'
 const fs=require('node:fs');
-const pack=JSON.parse(fs.readFileSync('src/ui-sound-pack.json','utf8'));
+const pack=JSON.parse(fs.readFileSync('src/ui-mechanical-pack.json','utf8'));
 fs.mkdirSync('site/assets/audio',{recursive:true});
 for(const [role,item] of Object.entries(pack.sounds)){
- if(!/^[a-zA-Z]+$/.test(role))throw Error('Invalid audio role');
- const bytes=Buffer.from(item.base64,'base64');
- if(bytes.toString('ascii',0,4)!=='OggS')throw Error('Invalid Ogg audio: '+role);
- fs.writeFileSync('site/assets/audio/'+role+'.ogg',bytes);
+ if(!/^[a-zA-Z0-9]+$/.test(role))throw Error('Invalid audio role');
+ const src=Buffer.from(item.base64,'base64');
+ if(src.toString('ascii',0,4)!=='RIFF'||src.toString('ascii',8,12)!=='WAVE')throw Error('Invalid WAV '+role);
+ let fmt,data;
+ for(let i=12;i+8<=src.length;){const name=src.toString('ascii',i,i+4),n=src.readUInt32LE(i+4);if(i+8+n>src.length)throw Error('Invalid chunk '+role);if(name==='fmt ')fmt=src.subarray(i+8,i+8+n);if(name==='data')data=src.subarray(i+8,i+8+n);i+=8+n+(n%2)}
+ if(!fmt||!data||fmt.readUInt16LE(0)!==1||fmt.readUInt16LE(2)!==1||fmt.readUInt16LE(14)!==16)throw Error('Expected mono PCM '+role);
+ const rate=fmt.readUInt32LE(4),len=data.length/2;
+ let peak=0;for(let i=0;i<len;i++)peak=Math.max(peak,Math.abs(data.readInt16LE(i*2)));
+ if(!peak)throw Error('Empty audio '+role);
+ let first=0;while(first<len-1&&Math.abs(data.readInt16LE(first*2))<peak*.035)first++;
+ first=Math.max(0,first-Math.round(rate*.0015));
+ const count=Math.min(len-first,Math.round(rate*.31)),out=Buffer.alloc(44+count*2);
+ out.write('RIFF',0);out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16);out.writeUInt16LE(1,20);out.writeUInt16LE(1,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*2,28);out.writeUInt16LE(2,32);out.writeUInt16LE(16,34);out.write('data',36);out.writeUInt32LE(count*2,40);
+ // Remove leading silence, tame DC/rumble, preserve recorded transient.
+ let previous=0,hp=0;const fadeIn=Math.round(rate*.0008),fadeOut=Math.round(rate*.012);
+ const samples=new Float32Array(count);let max=0;
+ for(let i=0;i<count;i++){const x=data.readInt16LE((first+i)*2)/32768;hp=.994*(hp+x-previous);previous=x;const env=Math.min(1,i/Math.max(1,fadeIn),(count-1-i)/Math.max(1,fadeOut));samples[i]=hp*Math.max(0,env);max=Math.max(max,Math.abs(samples[i]))}
+ const gain=.88/Math.max(.001,max);
+ for(let i=0;i<count;i++)out.writeInt16LE(Math.round(Math.max(-1,Math.min(1,samples[i]*gain))*32767),44+i*2);
+ fs.writeFileSync('site/assets/audio/'+role+'.wav',out);
+ console.log('Mechanical audio',role,rate+'Hz',Math.round(count/rate*1000)+'ms');
 }
-fs.writeFileSync('site/assets/audio/CREDITS.txt',pack.source+' — '+pack.license+'\n'+pack.sourceUrl+'\n'+pack.mirror+'\n');
+fs.writeFileSync('site/assets/audio/CREDITS.txt',pack.source+' — '+pack.license+'\n'+pack.credits+'\n'+pack.mirror+'\n');
 fs.rmSync('site/src/ui-sound-pack.json',{force:true});
+fs.rmSync('site/src/ui-mechanical-pack.json',{force:true});
 JS
 # Decode the generated cloud cutouts into actual WebP files. Verify every byte.
 node - <<'JS'

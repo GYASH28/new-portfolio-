@@ -43,15 +43,14 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
-              // Ink-orb: no arrow, exact core, real curved wake, independent click location.
+              // Ink-orb: exact core, no attached trail, document-bound watercolor.
               await page.mouse.move(180,125);
               await page.locator('.fn-ink-cursor[data-visible]').waitFor({state:'attached'});
               assert.equal(await page.locator('.fn-ink-seed').count(),1);
               assert.equal(await page.locator('.fn-arrow-pointer,.fn-dart-motion').count(),0);
               await page.mouse.move(230,140,{steps:6});
               await page.mouse.move(258,180,{steps:5});
-              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-wake').style.opacity)>.1&&document.querySelector('.fn-ink-gold').getAttribute('d')?.includes('Q'));
-              assert.equal(await page.locator('.fn-ink-wake path').count(),8);
+              assert.equal(await page.locator('.fn-ink-wake,.fn-ink-rest').count(),0);
               assert.equal(await page.locator('.fn-ink-satellites i').count(),8);
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)>0);
               assert.ok(await page.locator('.fn-ink-particles').evaluate(c=>{const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height).data;return data.some((v,i)=>i%4===3&&v>0)}),'particle surface must actually contain visible pixels');
@@ -62,8 +61,13 @@ jobs:
               assert.ok(await page.locator('.fn-ink-pigment-tile').evaluateAll((els,pose)=>els.some(c=>c.style.display==='block'&&c.style.transform===pose),oldTile),'pigment remains behind the moving cursor');
               assert.ok(await page.locator('.fn-ink-pigment-tile').count()<=12,'bounded pigment tile pool');
               await page.screenshot({path:'browser-artifacts/ink-pigment-'+viewport.width+'.png'});
+              const pageAnchor=await page.locator('.fn-ink-pigment-tile').evaluateAll(els=>{const e=els.find(c=>c.style.display==='block');return e?{index:els.indexOf(e),y:e.getBoundingClientRect().top+scrollY}:null});
+              assert.ok(pageAnchor);
+              await page.evaluate(()=>scrollTo(0,40));
+              await page.waitForFunction(({index,y})=>{const e=document.querySelectorAll('.fn-ink-pigment-tile')[index];return scrollY>=39&&e.style.display==='block'&&Math.abs(e.getBoundingClientRect().top+scrollY-y)<2},pageAnchor);
+              await page.evaluate(()=>scrollTo(0,0));
               await page.waitForFunction(()=>[...document.querySelectorAll('.fn-ink-pigment-tile')].every(c=>c.style.display==='none'));
-              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-wake').style.opacity)===0&&Number(document.querySelector('.fn-ink-particles').style.opacity)===0);
+              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)===0);
               await page.mouse.move(180,125);
               await page.mouse.down();
               assert.ok(await page.locator('.fn-ink-cursor[data-pressed]').count());

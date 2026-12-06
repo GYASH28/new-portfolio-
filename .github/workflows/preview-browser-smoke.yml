@@ -44,6 +44,16 @@ jobs:
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
               // Ink-orb: exact core, no attached trail, scene-local background reaction.
+              for(const role of ['click','switchOn','switchOff','select','disrupt','open','close']){
+                const audio=await page.request.get('/assets/audio/'+role+'.ogg');
+                assert.equal(audio.status(),200);
+                assert.equal((await audio.body()).subarray(0,4).toString(),'OggS');
+              }
+              const soundToggle=page.locator('#fn-sound-toggle');
+              assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
+
+              assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
+              assert.equal(await page.locator('.fn-ink-corona svg').count(),1);
               await page.mouse.move(180,125);
               await page.locator('.fn-ink-cursor[data-visible]').waitFor({state:'attached'});
               assert.equal(await page.locator('.fn-ink-seed').count(),1);
@@ -68,16 +78,6 @@ jobs:
               assert.equal(await ink.locator('.fn-ink-split-half').count(),12);
               assert.equal(await page.locator('#fn-ink-refraction-a feDisplacementMap').count(),1);
               assert.ok(await ink.locator('.fn-ink-split-half').first().evaluate(e=>getComputedStyle(e).filter.includes('fn-ink-refraction')));
-              for(const role of ['click','switchOn','switchOff','select','disrupt','open','close']){
-                const audio=await page.request.get('/assets/audio/'+role+'.ogg');
-                assert.equal(audio.status(),200);
-                assert.equal((await audio.body()).subarray(0,4).toString(),'OggS');
-              }
-              const soundToggle=page.locator('#fn-sound-toggle');
-              assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
-
-              assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
-              assert.equal(await page.locator('.fn-ink-corona svg').count(),1);
               // Freeze only the current color marks for a controlled A/B capture.
               await ink.locator('i').evaluateAll(els=>els.forEach(e=>e.style.setProperty('--qa-ink-opacity',e.style.opacity||'0')));
               const freeze=await page.addStyleTag({content:'.fn-page-ink-mark{opacity:var(--qa-ink-opacity,0)!important}.fn-ink-cursor{visibility:hidden!important}'});

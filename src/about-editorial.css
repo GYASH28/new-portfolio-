@@ -216,3 +216,20 @@ html.paused .ab-editorial *{animation:none!important;transition:none!important}
 }
 @media(prefers-reduced-motion:reduce){.ab-theatre .ab-photo-print,.ab-roll-letter>span{transition:none!important}.ab-theatre .ab-hero-orbit{transform:none}}
 html.paused .ab-theatre .ab-hero-orbit{transform:none}
+
+/* A reversible editorial score. These are real scroll-linked transforms,
+   not an additional observer or animation loop. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) .ab-theatre .ab-what{translate:0 calc(var(--ab-travel,0)*-8vh)}
+ html:not(.paused) .ab-theatre .ab-if{translate:0 calc(var(--ab-travel,0)*-4vh)}
+ html:not(.paused) .ab-theatre .ab-portrait{translate:0 calc(var(--ab-travel,0)*4vh)}
+ html:not(.paused) .ab-theatre .ab-margin-note{translate:0 calc(var(--ab-travel,0)*-12vh)}
+ html:not(.paused) .ab-brain .ab-manual-intro{transform:translate3d(calc((1 - var(--ab-enter,1))*-24px),calc((1 - var(--ab-enter,1))*45px),0);opacity:calc(.25 + .75*var(--ab-enter,1))}
+ html:not(.paused) .ab-brain .ab-panel-illustration{translate:calc((1 - var(--ab-enter,1))*60px) calc((1 - var(--ab-enter,1))*65px);rotate:calc((1 - var(--ab-enter,1))*-13deg)}
+ html:not(.paused) .ab-press .ab-stretch-stage{translate:0 calc((1 - var(--ab-enter,1))*75px)}
+ html:not(.paused) .ab-press .ab-paper-notes div:nth-child(1){transform:translate3d(calc((1 - var(--ab-enter,1))*65px),calc((1 - var(--ab-enter,1))*70px),0) rotate(calc(-2deg - (1 - var(--ab-enter,1))*16deg))}
+ html:not(.paused) .ab-press .ab-paper-notes div:nth-child(2){transform:translate3d(0,calc((1 - var(--ab-enter,1))*95px),0) rotate(calc(1deg + (1 - var(--ab-enter,1))*12deg))}
+ html:not(.paused) .ab-press .ab-paper-notes div:nth-child(3){transform:translate3d(calc((1 - var(--ab-enter,1))*-65px),calc((1 - var(--ab-enter,1))*70px),0) rotate(calc(-1deg + (1 - var(--ab-enter,1))*17deg))}
+ html:not(.paused) .ab-press .ab-paper-notes div:hover{transform:translateY(-10px) rotate(0)}
+ html:not(.paused) .ab-type-lab .ab-roll-letter{translate:0 calc((1 - var(--ab-enter,1))*(.35em + var(--ab-i)*.035em));opacity:calc(.35 + .65*var(--ab-enter,1))}
+}

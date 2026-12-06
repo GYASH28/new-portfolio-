@@ -122,29 +122,13 @@ html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-buildin
  }
  html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock .brand svg{width:calc(var(--ref-unit)*2.15);height:calc(var(--ref-unit)*2.15)}
  html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock .brand-name{font-size:calc(var(--ref-unit)*1.2);letter-spacing:-.01em;word-spacing:normal;white-space:pre}
- html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav{
-  left:calc(var(--ref-x) + var(--ref-width)*.197);top:calc(var(--ref-y) + var(--ref-height)*.034);
-  height:calc(var(--ref-unit)*2.65);padding:0;gap:calc(var(--ref-unit)*1.05);transform:none;
- }
- html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav .dock-tab{
-  height:100%;padding:0 calc(var(--ref-unit)*1.28);font-size:calc(var(--ref-unit)*1.12);letter-spacing:0;
- }
- html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav::before{
-  clip-path:none;border-radius:0;top:0;bottom:0;rotate:none;transform:translate3d(var(--nav-active-x,0px),0,0);
- }
 }
 @media(max-width:900px){
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building{left:1%;width:38%;bottom:-4%}
 }
 
-/* The reference's stationary paper tab does not depend on the scroll-nav
-   indicator's cached measurements. The animated indicator resumes below hero. */
+/* Reference artwork surface details. Navigation is owned by hero-collage.css. */
 @media(min-width:901px){
- html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav::before{display:none!important}
- html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav .dock-tab{position:relative;isolation:isolate}
- html[data-route=home][data-hero-visible]:not([data-nav-compact]) header.dock.dock nav .dock-tab[aria-current=page]::before{
-  content:"";display:block;position:absolute;inset:0;background:#f7b900;clip-path:none;transform:none;rotate:none;border-radius:0;z-index:-1;
- }
  html[data-route=home] .hero-pin.fn-scroll-leaf::before,html[data-route=home] .hero-pin.fn-scroll-leaf::after{background-blend-mode:soft-light,normal}
  html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .cover-cta span{letter-spacing:0}
 }

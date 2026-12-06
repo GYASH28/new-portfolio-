@@ -233,3 +233,80 @@ html.paused .ab-theatre .ab-hero-orbit{transform:none}
  html:not(.paused) .ab-press .ab-paper-notes div:hover{transform:translateY(-10px) rotate(0)}
  html:not(.paused) .ab-type-lab .ab-roll-letter{translate:0 calc((1 - var(--ab-enter,1))*(.35em + var(--ab-i)*.035em));opacity:calc(.35 + .65*var(--ab-enter,1))}
 }
+
+/* Composition correction: three non-overlapping text / subject zones.
+   The halo is a sibling of the headline and sits underneath all printed type,
+   not inside the portrait's foreground stacking context. */
+.ab-volume .ab-theatre{--ab-left:5.5%;--ab-right:6.6%}
+.ab-theatre .ab-halo{
+ position:absolute;z-index:1;left:52%;top:44%;width:min(29vw,52vh,530px);
+ aspect-ratio:1;height:auto;transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(circle at 33% 27%,#ffdb74,#eab32e 62%,#c38a20);
+ box-shadow:0 0 0 1px #946b2126;
+}
+.ab-theatre #ab-title{font-size:min(17.4vw,34vh,328px);line-height:.89;letter-spacing:0}
+.ab-theatre #ab-title .ab-type-line{display:flex;align-items:baseline;gap:.009em;letter-spacing:0}
+.ab-theatre #ab-title .ab-what{left:var(--ab-left);top:21.5%;transform:translate3d(calc(var(--ab-x,0)*-10px),calc(var(--ab-y,0)*-8px),0)}
+.ab-theatre #ab-title .ab-if{right:var(--ab-right);top:47%;font-size:1.04em;gap:.028em;transform:translate3d(calc(var(--ab-x,0)*10px),calc(var(--ab-y,0)*7px),0)}
+.ab-theatre .ab-dot{margin-left:.035em;flex:none;letter-spacing:0}
+.ab-theatre .ab-portrait{
+ left:52%;bottom:9.4%;width:min(29vw,500px);height:64%;
+ transform:translate3d(calc(-50% + var(--ab-x,0)*12px),calc(var(--ab-y,0)*8px),0)
+}
+.ab-theatre .ab-frame{inset:15% -3% 0;transform:rotate(6deg);border-color:#3143313b}
+.ab-theatre .ab-portrait figcaption{left:8%;right:8%;bottom:-1.5%;transform:rotate(-2deg);padding:10px 13px}
+.ab-theatre .ab-cover-copy{left:var(--ab-left);top:56%;bottom:auto;width:min(23vw,340px)}
+.ab-theatre .ab-kicker{font-size:clamp(23px,2.35vw,38px);margin:0 0 10px}
+.ab-theatre .ab-intro{font-size:clamp(14px,1.1vw,19px);line-height:1.48;max-width:34ch;margin:0 0 18px}
+.ab-theatre .ab-link{padding:12px 17px;background:#193b31 url('/assets/img/grain.webp');background-blend-mode:soft-light;box-shadow:4px 4px 0 #d59e30;gap:18px}
+.ab-theatre .ab-link span{display:inline-block;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.ab-theatre .ab-link:is(:hover,:focus-visible) span{transform:translate(3px,-3px)}
+.ab-theatre .ab-margin-note{right:10%;top:21%;gap:4px;transform:rotate(5deg);font-size:clamp(14px,1.45vw,24px)}
+.ab-theatre .ab-margin-note svg{width:clamp(48px,5.8vw,96px)}
+.ab-theatre .ab-hero-orbit{inset:13% 8% 16%}
+.ab-theatre .ab-hero-orbit svg{opacity:.38;stroke-width:.85}
+.ab-theatre .ab-hero-orbit svg path{opacity:.3}
+.ab-theatre::after{height:13%;bottom:-1%}
+.ab-theatre .ab-bottom{bottom:17px;left:var(--ab-left);right:var(--ab-right);padding-top:11px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.paused) .ab-theatre .ab-halo{animation:ab-halo-breathe 9s ease-in-out infinite alternate;translate:calc(var(--ab-x,0)*-13px) calc(var(--ab-y,0)*-9px + var(--ab-travel,0)*2vh)}
+ html:not(.paused) .ab-theatre .ab-what{translate:0 calc(var(--ab-travel,0)*-6vh)}
+ html:not(.paused) .ab-theatre .ab-if{translate:0 calc(var(--ab-travel,0)*-3vh)}
+ @keyframes ab-halo-breathe{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.025)}}
+}
+/* Compact companion remains fully functional, but cannot intrude on headline
+   or annotation while the cover is the main focus. Normal roaming resumes. */
+html[data-route=about][data-ab-hero-active] #fn-assistant:not(.fn-open){transform:none!important}
+html[data-route=about][data-ab-hero-active] #fn-assistant:not(.fn-open) .fn-launch-copy{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0
+}
+@media(min-width:681px) and (max-width:1050px){
+ .ab-volume .ab-theatre{height:max(750px,100svh)}
+ .ab-theatre #ab-title{font-size:17.6vw}
+ .ab-theatre .ab-halo{width:34vw;top:42%}
+ .ab-theatre .ab-portrait{width:33vw;height:61%;bottom:10.5%}
+ .ab-theatre .ab-cover-copy{top:53%;width:27vw}
+ .ab-theatre .ab-margin-note{right:8%;top:23%;font-size:15px}
+}
+@media(min-width:681px) and (max-height:740px){
+ .ab-theatre #ab-title{font-size:min(17.4vw,30vh)}
+ .ab-theatre .ab-cover-copy{top:51%}
+ .ab-theatre .ab-intro{font-size:14px;line-height:1.4}
+ .ab-theatre .ab-portrait{height:61%}
+}
+@media(max-width:680px){
+ .ab-volume .ab-theatre{height:max(790px,100svh)}
+ .ab-theatre .ab-halo{left:50%;top:39%;width:63vw;max-width:340px}
+ .ab-theatre #ab-title{font-size:clamp(78px,23vw,145px)}
+ .ab-theatre #ab-title .ab-what{left:6%;top:15.5%}
+ .ab-theatre #ab-title .ab-if{right:6%;top:37%;font-size:.91em}
+ .ab-theatre .ab-portrait{left:48%;bottom:30%;width:59%;height:42%}
+ .ab-theatre .ab-portrait figcaption{left:2%;right:2%;padding:7px 8px}
+ .ab-theatre .ab-cover-copy{left:6%;top:auto;bottom:8.5%;width:86%;color:#f5e7ca}
+ .ab-theatre .ab-kicker{font-size:24px;margin-bottom:7px}
+ .ab-theatre .ab-intro{color:#f5e7ca;font-size:14px;line-height:1.43;margin-bottom:13px;max-width:40ch}
+ .ab-theatre .ab-link{background:#eeb44c;color:#193b31;box-shadow:none;padding:10px 14px}
+ .ab-theatre::after{height:29.5%}
+ .ab-theatre .ab-bottom{left:6%;right:6%;bottom:12px;font-size:7px}
+ html[data-route=about][data-ab-hero-active] #fn-assistant:not(.fn-open){bottom:calc(12px + env(safe-area-inset-bottom))}
+}

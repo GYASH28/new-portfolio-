@@ -65,6 +65,17 @@ jobs:
               assert.equal(await ink.evaluate(e=>e.parentElement.matches('.ideas-atmosphere')),true);
               assert.equal(await ink.evaluate(e=>getComputedStyle(e).zIndex),'0');
               assert.equal(await ink.locator('i').count(),12);
+              assert.equal(await ink.locator('.fn-ink-split-half').count(),12);
+              assert.equal(await page.locator('#fn-ink-refraction-a feDisplacementMap').count(),1);
+              assert.ok(await ink.locator('.fn-ink-split-half').first().evaluate(e=>getComputedStyle(e).filter.includes('fn-ink-refraction')));
+              for(const role of ['click','switchOn','switchOff','select','disrupt','open','close']){
+                const audio=await page.request.get('/assets/audio/'+role+'.ogg');
+                assert.equal(audio.status(),200);
+                assert.equal((await audio.body()).subarray(0,4).toString(),'OggS');
+              }
+              const soundToggle=page.locator('#fn-sound-toggle');
+              assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
+
               assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
               assert.equal(await page.locator('.fn-ink-corona svg').count(),1);
               // Freeze only the current color marks for a controlled A/B capture.
@@ -103,6 +114,11 @@ jobs:
               await page.waitForFunction(()=>!document.querySelector('.fn-ink-impact[data-fire]'));
               await page.mouse.move(viewport.width-5,viewport.height-5);
               assert.equal(await page.locator('.fn-ink-cursor').getAttribute('data-edge'),'left-above');
+              await soundToggle.click();
+              assert.equal(await soundToggle.getAttribute('aria-pressed'),'false');
+              assert.equal(await page.evaluate(()=>localStorage.getItem('field-notes-sound')),'off');
+              await soundToggle.click();
+              assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
               await page.emulateMedia({reducedMotion:'reduce'});
               await page.waitForFunction(()=>!document.documentElement.classList.contains('fn-cursor-active'));
               await page.emulateMedia({reducedMotion:'no-preference'});

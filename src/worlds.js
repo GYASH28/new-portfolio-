@@ -123,7 +123,13 @@ function mountAtlas() {
   const {signal} = ctl;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0, previous = 0, active = -1, alive = true;
-  let pointer = null, visible = true;
+  let pointer = null, visible = true, geometryDirty = true;
+  let metrics=[],openingMetrics=null,railLine=0;
+  const styleCache=new WeakMap();
+  function setVar(el,k,v){let c=styleCache.get(el);if(!c){c=Object.create(null);styleCache.set(el,c)}if(c[k]!==v){c[k]=v;el.style.setProperty(k,v)}}
+  function flag(el,k,on){if(el.hasAttribute(k)!==on)el.toggleAttribute(k,on)}
+  function measureAtlas(){const y=scrollY;railLine=(parseFloat(getComputedStyle(rail).top)||0)+rail.offsetHeight;metrics=sections.map((section,i)=>{const r=section.getBoundingClientRect(),frame=frames[i];return {top:r.top+y,height:r.height,frameHeight:frame.offsetHeight,travel:Math.max(1,section.offsetHeight-frame.offsetHeight),sticky:getComputedStyle(frame).position==='sticky'}});if(opening&&openingStage){const r=opening.getBoundingClientRect();openingMetrics={top:r.top+y,travel:Math.max(1,opening.offsetHeight-openingStage.offsetHeight)}}geometryDirty=false}
+  const invalidate=()=>{geometryDirty=true;wake()};
   const motionOff = () => reduced.matches || document.documentElement.classList.contains('paused');
   const poses = arts.map(() => ({depth: 0, x: 0, y: 0}));
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -139,27 +145,28 @@ function mountAtlas() {
     previous = now;
     const amount = 1 - Math.exp(-dt / 45);
     const off = motionOff();
-    const rects = sections.map(section => section.getBoundingClientRect());
-    const top=parseFloat(getComputedStyle(rail).top)||0;
-    const line=top+rail.offsetHeight;
+    if(geometryDirty)measureAtlas();
+    const scroll=scrollY,line=railLine;
+    const rects=metrics.map(m=>({top:m.top-scroll,bottom:m.top-scroll+m.height,height:m.height}));
+    const pointerRect = pointer?.stage.getBoundingClientRect();
     if(opening&&openingStage){
-      const r=opening.getBoundingClientRect(),travel=Math.max(1,opening.offsetHeight-openingStage.offsetHeight);
-      const p=off?1:clamp((line-r.top)/travel,0,1);
+      const m=openingMetrics;
+      const p=off?1:clamp((line-(m.top-scroll))/m.travel,0,1);
       const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
       const poses={p,spread:ease((p-.08)/.46),title:ease((p-.03)/.29),exit:ease((p-.68)/.32)};
-      for(const [k,v] of Object.entries(poses))openingStage.style.setProperty('--opening-'+k,v.toFixed(4));
+      for(const [k,v] of Object.entries(poses))setVar(openingStage,'--opening-'+k,v.toFixed(4));
     }
-    const pointerRect = pointer?.stage.getBoundingClientRect();
     let closest = 0, distance = Infinity, moving = false;
 
     rects.forEach((rect, i) => {
       const section=sections[i],frame=frames[i];
-      const frameRect=frame.getBoundingClientRect();
-      const pinned=!off&&getComputedStyle(frame).position==='sticky';
-      const travel=Math.max(1,section.offsetHeight-frame.offsetHeight);
+      const m=metrics[i];
+      const pinned=!off&&m.sticky;
+      const travel=m.travel;
+      const frameTop=pinned?clamp(line,rect.top,Math.max(rect.top,rect.bottom-m.frameHeight)):rect.top;
       const p=pinned?clamp((line-rect.top)/travel,0,1):0;
-      const center=pinned?frameRect.top+frameRect.height/2:rect.top+rect.height/2;
-      const gap=pinned?Math.max(rect.top-line,line-rect.bottom,0)+Math.abs(frameRect.top-line)*.01:Math.abs(center-height*.54);
+      const center=pinned?frameTop+m.frameHeight/2:rect.top+rect.height/2;
+      const gap=pinned?Math.max(rect.top-line,line-rect.bottom,0)+Math.abs(frameTop-line)*.01:Math.abs(center-height*.54);
       const projects=filmProjects[i];
       const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
       const key=section.dataset.world;
@@ -173,26 +180,26 @@ function mountAtlas() {
       const titleP=off?1:entry;
       const selected=Math.round(station);
       const film=frame.style;
-      film.setProperty('--atlas-progress',p.toFixed(4));
-      film.setProperty('--atlas-title-p',titleP.toFixed(4));
-      film.setProperty('--atlas-approach',approach.toFixed(4));
-      film.setProperty('--atlas-aperture',aperture.toFixed(4));
-      film.setProperty('--atlas-exit',exit.toFixed(4));
-      film.setProperty('--atlas-focus',ease(1-Math.abs(station-selected)).toFixed(4));
-      frame.toggleAttribute('data-atlas-pinned',pinned);
+      setVar(frame,'--atlas-progress',p.toFixed(4));
+      setVar(frame,'--atlas-title-p',titleP.toFixed(4));
+      setVar(frame,'--atlas-approach',approach.toFixed(4));
+      setVar(frame,'--atlas-aperture',aperture.toFixed(4));
+      setVar(frame,'--atlas-exit',exit.toFixed(4));
+      setVar(frame,'--atlas-focus',ease(1-Math.abs(station-selected)).toFixed(4));
+      flag(frame,'data-atlas-pinned',pinned);
       projects.forEach((project,j)=>{
         const delta=station-j,active=j===selected;
         const distance=Math.abs(delta),alpha=pinned?approach*ease(1-distance):1;
         const focus=ease(1-distance);
         const signed=clamp(delta,-1,1);
-        project.style.setProperty('--film-alpha',alpha.toFixed(4));
-        project.style.setProperty('--film-distance',clamp(delta,-1,1).toFixed(4));
-        project.style.setProperty('--film-focus',focus.toFixed(4));
-        project.style.setProperty('--film-open',ease((focus-.12)/.88).toFixed(4));
-        project.style.setProperty('--film-turn',(signed*(key==='education'?12:key==='ai'?32:5)).toFixed(2)+'deg');
+        setVar(project,'--film-alpha',alpha.toFixed(4));
+        setVar(project,'--film-distance',clamp(delta,-1,1).toFixed(4));
+        setVar(project,'--film-focus',focus.toFixed(4));
+        setVar(project,'--film-open',ease((focus-.12)/.88).toFixed(4));
+        setVar(project,'--film-turn',(signed*(key==='education'?12:key==='ai'?32:5)).toFixed(2)+'deg');
         const hidden=pinned&&(!active||approach<.25)&&!project.contains(document.activeElement);
-        project.inert=hidden;project.toggleAttribute('data-film-active',!hidden);
-        project.toggleAttribute('data-film-visible',!pinned||alpha>.005||project.contains(document.activeElement));
+        if(project.inert!==hidden)project.inert=hidden;flag(project,'data-film-active',!hidden);
+        flag(project,'data-film-visible',!pinned||alpha>.005||project.contains(document.activeElement));
       });
       if (gap < distance) {
         distance = gap;
@@ -208,10 +215,10 @@ function mountAtlas() {
       pose.x += (x - pose.x) * (off ? 1 : amount);
       pose.y += (y - pose.y) * (off ? 1 : amount);
       const style = arts[i].style;
-      style.setProperty('--exhibit-depth', pose.depth.toFixed(3));
-      style.setProperty('--exhibit-distance', Math.abs(pose.depth).toFixed(3));
-      style.setProperty('--exhibit-x', pose.x.toFixed(3));
-      style.setProperty('--exhibit-y', pose.y.toFixed(3));
+      setVar(arts[i],'--exhibit-depth', pose.depth.toFixed(3));
+      setVar(arts[i],'--exhibit-distance', Math.abs(pose.depth).toFixed(3));
+      setVar(arts[i],'--exhibit-x', pose.x.toFixed(3));
+      setVar(arts[i],'--exhibit-y', pose.y.toFixed(3));
       moving ||= !off && Math.abs(depth - pose.depth) + Math.abs(x - pose.x) + Math.abs(y - pose.y) > .002;
     });
 
@@ -272,16 +279,18 @@ function mountAtlas() {
   });
   visibility.observe(hub);
   addEventListener('scroll', wake, {passive:true, signal});
-  addEventListener('resize', wake, {passive:true, signal});
-  reduced.addEventListener('change', preload, {signal});
-  document.querySelector('#motion')?.addEventListener('click', () => queueMicrotask(preload), {signal});
+  addEventListener('resize', invalidate, {passive:true, signal});
+  const atlasResize=new ResizeObserver(invalidate);atlasResize.observe(hub);atlasResize.observe(rail);sections.forEach(el=>atlasResize.observe(el));frames.forEach(el=>atlasResize.observe(el));if(openingStage)atlasResize.observe(openingStage);
+  document.fonts?.ready.then(()=>{if(alive)invalidate()});
+  reduced.addEventListener('change', ()=>{invalidate();preload()}, {signal});
+  document.querySelector('#motion')?.addEventListener('click', () => queueMicrotask(()=>{invalidate();preload()}), {signal});
   document.addEventListener('visibilitychange', wake, {signal});
   wake();
   unmount = () => {
     alive = false;
     ctl.abort();
     range.disconnect();
-    visibility.disconnect();
+    visibility.disconnect();atlasResize.disconnect();
     cancelAnimationFrame(frame);
   };
 }

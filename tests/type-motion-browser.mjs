@@ -49,6 +49,6 @@ try{
   assert.equal(await page.locator('[data-type-reveal]').evaluateAll(els=>els.filter(el=>getComputedStyle(el).filter!=='none').length),0,'reduced-motion filters disabled');
   await page.close();
  }
- assert.deepEqual([...seen].sort(),['distort','focus','fog','ink','lead','letterbox','sliced','stretch']);
+ assert.deepEqual([...seen].sort(),['about-custom','distort','focus','fog','ink','lead','letterbox','sliced','stretch']);
 }finally{await browser.close()}
-console.log('All eight type treatments registered across routes, mobile/desktop, no double splitting, reduced-motion and SVG checks passed');
+console.log('All eight shared type treatments and custom About typography registered across routes, mobile/desktop, no double splitting, reduced-motion and SVG checks passed');

@@ -75,13 +75,13 @@ assert.ok(wm.advance(wm.advance(0,100,16),100,16)>wm.advance(0,100,16));
 assert.ok(weightedSource.includes("data-fn-elastic")&&!weightedSource.includes("data-page-stretch"),'local rather than full-document elasticity');
 console.log('Weighted motion and independent cloud depth timings passed');
 
-const mockFogLayers=Object.fromEntries(['core','far','mid','near','wisp','trail','linger'].map(name=>[name,{style:{},name}]));
+const mockFogLayers=Object.fromEntries(['core','far','mid','near','wisp','trail','linger'].map(name=>[name,{style:{},name,attrs:new Set(),toggleAttribute(k,v){if(v)this.attrs.add(k);else this.attrs.delete(k)}}]));
 let fogActive=false;
 const mockFog={hasAttribute:()=>fogActive,setAttribute:()=>{fogActive=true},removeAttribute:()=>{fogActive=false}};
 Object.assign(fogContext,{heroMist:mockFog,mistLayers:mockFogLayers,mistLast:'',scrollLeaves:[{height:900},{top:1300}],root:{classList:{contains:()=>false}}});
 vm.runInContext(block('updateHeroMist','mountScrollLeaves'),fogContext);
 vm.runInContext('updateHeroMist(400,900,false)',fogContext);
-assert.equal(fogActive,true);assert.equal(mockFogLayers.core.style.opacity,'1.0000');
+assert.equal(fogActive,true);assert.equal(mockFogLayers.core.style.opacity,'1.0000');assert.ok(mockFogLayers.core.attrs.has('data-fog-visible'),'visible cloud core is retained');assert.ok(!mockFogLayers.linger.attrs.has('data-fog-visible'),'transparent lingering plane is culled');
 assert.ok(mockFogLayers.far.style.transform.startsWith('translate3d('));
 const originalPose=mockFogLayers.mid.style.transform;
 vm.runInContext('updateHeroMist(850,900,false)',fogContext);

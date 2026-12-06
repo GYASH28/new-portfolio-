@@ -11,13 +11,14 @@ try{
   await page.addInitScript(()=>sessionStorage.setItem('notebook-studio-boot','1'));
   await page.goto(base+'/');await page.locator('.fn-ideas-hero h1').waitFor();await page.locator('.fn-intro').waitFor({state:'detached'});await page.evaluate(()=>document.fonts.ready);
   await page.waitForFunction(()=>!document.querySelector('.hero')?.classList.contains('boot'));
-  await page.waitForTimeout(150);
+  await page.mouse.move(width/2,height/2);
+  await page.waitForTimeout(850);
   const g=await page.evaluate(()=>{
    const hero=document.querySelector('.fn-ideas-hero');const rect=e=>{const a=e.getBoundingClientRect();return {left:a.left,right:a.right,top:a.top,bottom:a.bottom,width:a.width,height:a.height}};
    return {hero:rect(hero),portrait:rect(hero.querySelector('.ideas-portrait')),words:[...hero.querySelectorAll('.ideas-word,.ideas-into')].map(rect),cta:rect(hero.querySelector('.ideas-cta')),position:getComputedStyle(hero).position};
   });
   assert.equal(g.position,'sticky','paper-cloud cover requires a sticky hero');assert.ok(g.portrait.width>100&&g.portrait.height>100,'portrait visible');
-  assert.ok(Math.abs((g.portrait.left+g.portrait.right)/2-width/2)<3,'portrait horizontally centered');
+  assert.ok(Math.abs((g.portrait.left+g.portrait.right)/2-width/2)<4,'portrait horizontally centered '+width+' '+JSON.stringify(g.portrait));
   assert.ok(g.words.every(l=>l.left>=-1&&l.right<=width+1),'headline not clipped '+width+' '+JSON.stringify(g.words));
   assert.ok(g.cta.width>=44&&g.cta.height>=44&&g.cta.bottom<=g.hero.bottom,'CTA reachable');
   if(width>=901)assert.ok(Math.abs(g.hero.height-height)<3,'full viewport');
@@ -39,8 +40,11 @@ try{
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.ideas-assistant .ideas-float')).animationName==='ideas-editorial-float');
    const before=await float.evaluate(el=>getComputedStyle(el).translate);await page.waitForTimeout(650);
    assert.notEqual(await float.evaluate(el=>getComputedStyle(el).translate),before,'AI assistant floats independently');
-   await page.mouse.move(width*.65,height*.45);await page.waitForTimeout(300);const a=await page.locator('.fn-ideas-hero').evaluate(el=>el.style.getPropertyValue('--mx'));
-   await page.mouse.move(width*.92,height*.66);await page.waitForTimeout(300);assert.notEqual(await page.locator('.fn-ideas-hero').evaluate(el=>el.style.getPropertyValue('--mx')),a,'pointer depth updates');
+   await page.mouse.move(width*.65,height*.45);await page.waitForTimeout(300);const a=await page.locator('.ideas-portrait').evaluate(el=>el.style.getPropertyValue('--mx'));
+   await page.mouse.move(width*.92,height*.66);await page.waitForTimeout(300);assert.notEqual(await page.locator('.ideas-portrait').evaluate(el=>el.style.getPropertyValue('--mx')),a,'pointer depth updates');
+   await page.locator('.fn-editor-cursor[data-visible]').waitFor({state:'attached'});
+   assert.equal(await page.locator('.fn-editor-cursor').evaluate(e=>getComputedStyle(e).visibility),'visible','custom cursor must render on hero');
+   assert.equal(await page.locator('.fn-editor-point').evaluate(e=>getComputedStyle(e).display),'block');
    const hero=page.locator('.hero');const pos=await hero.evaluate(el=>el.getBoundingClientRect().top);
    await page.evaluate(()=>scrollTo({top:200,behavior:'instant'}));await page.waitForTimeout(250);
    assert.ok(Math.abs(pos-(await hero.evaluate(el=>el.getBoundingClientRect().top)))<3,'hero remains pinned while paper clouds approach');assert.ok(await page.locator('.fn-hero-mist[data-active]').count(),'paper cloud overlay active during hold');

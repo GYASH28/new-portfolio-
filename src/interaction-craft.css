@@ -177,3 +177,9 @@ html:not(.paused) .motion-word{clip-path:none}
 }
 @media(prefers-reduced-motion:reduce),(hover:none){.fn-ink-pigment-layer{display:none!important}}
 html.paused .fn-ink-pigment-layer{display:none!important}
+
+/* The cursor is a compact orb; the color belongs to the page, not its body.
+   A translucent, granular watercolor wash never obstructs pointer events. */
+.fn-ink-wake,.fn-ink-rest{display:none!important}
+.fn-ink-pigment-tile{opacity:.73}
+.fn-ink-cursor[data-moving] .fn-ink-seed{scale:1}

@@ -30,6 +30,7 @@ jobs:
           import fs from 'node:fs';
           const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
           const report=[];
+          const budgets={targetHz:120,frameMs:1000/120};
           const pct=(a,q)=>a.length?Math.round([...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*q))]*10)/10:null;
           for(const throttle of [1,4]){
             const page=await browser.newPage({viewport:{width:1440,height:900}});
@@ -43,23 +44,26 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.evaluate(()=>document.fonts.ready);
               await page.waitForTimeout(750);
-              await page.evaluate(()=>{window.__fnBench={frames:[],long:[],stop:false};const b=window.__fnBench;let t=performance.now();function frame(n){if(b.stop)return;b.frames.push(n-t);t=n;requestAnimationFrame(frame)}requestAnimationFrame(frame);try{b.observer=new PerformanceObserver(l=>b.long.push(...l.getEntries().map(e=>e.duration)));b.observer.observe({entryTypes:['longtask']})}catch{}});
+              await page.evaluate(()=>{window.__fnBench={frames:[],long:[],phases:{idle:[],pointer:[],scroll:[]},phase:'idle',stop:false};const b=window.__fnBench;let t=performance.now();function frame(n){if(b.stop)return;b.frames.push(n-t);b.phases[b.phase].push(n-t);t=n;requestAnimationFrame(frame)}requestAnimationFrame(frame);try{b.observer=new PerformanceObserver(l=>b.long.push(...l.getEntries().map(e=>e.duration)));b.observer.observe({entryTypes:['longtask']})}catch{}});
+              await page.waitForTimeout(500);
               if(route==='/'){
+                await page.evaluate(()=>window.__fnBench.phase='pointer');
                 for(let i=0;i<50;i++)await page.mouse.move(100+i*23,450+Math.sin(i*.22)*180);
                 await page.waitForTimeout(350);
                 assert.equal(await page.locator('.fn-editor-cursor').evaluate(e=>getComputedStyle(e).visibility),'visible');
                 assert.equal(await page.locator('.fn-editor-cursor[data-visible]').count(),1);
               }
+              await page.evaluate(()=>window.__fnBench.phase='scroll');
               for(let i=0;i<9;i++){await page.mouse.wheel(0,420);await page.waitForTimeout(160)}
               await page.waitForTimeout(600);
-              const data=await page.evaluate(()=>{const b=window.__fnBench;b.stop=true;b.observer?.disconnect();return {frames:b.frames,long:b.long,js:window.FieldScrollTiming||[],scrollY,overflow:document.documentElement.scrollWidth>innerWidth+2}});
-              const result={route,throttle,frames:data.frames.length,medianMs:pct(data.frames,.5),p95Ms:pct(data.frames,.95),jsP95Ms:pct(data.js,.95),longTasks:data.long.length,scrollY:data.scrollY,overflow:data.overflow,errors:[...errors]};
+              const data=await page.evaluate(()=>{const b=window.__fnBench;b.stop=true;b.observer?.disconnect();return {frames:b.frames,phases:b.phases,long:b.long,js:window.FieldScrollTiming||[],scrollY,overflow:document.documentElement.scrollWidth>innerWidth+2}});
+              const result={route,throttle,frames:data.frames.length,medianMs:pct(data.frames,.5),p95Ms:pct(data.frames,.95),jsP95Ms:pct(data.js,.95),longTasks:data.long.length,phaseP95:Object.fromEntries(Object.entries(data.phases).map(([k,v])=>[k,pct(v,.95)])),over8ms:data.frames.filter(v=>v>8.8).length,scrollY:data.scrollY,overflow:data.overflow,errors:[...errors]};
               report.push(result);console.log('PERF',JSON.stringify(result));await page.screenshot({path:'docs/verification-artifacts/performance/'+route.replace(/[^a-z0-9]/gi,'-')+'-'+throttle+'.png'});
             }
             await page.close();
           }
           await browser.close();
-          fs.writeFileSync('docs/verification-artifacts/performance/metrics.json',JSON.stringify(report,null,2));
+          fs.writeFileSync('docs/verification-artifacts/performance/metrics.json',JSON.stringify({budgets,displayNote:'CI headless browser cadence is not evidence of 120Hz display output',routes:report},null,2));
           assert.ok(report.every(r=>!r.errors.length),'runtime errors during benchmark');
           assert.ok(report.every(r=>!r.overflow),'horizontal overflow');
           JS

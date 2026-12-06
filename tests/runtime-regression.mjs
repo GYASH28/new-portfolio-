@@ -42,3 +42,22 @@ const model=caseCtx.FieldCaseModel;assert.ok(model);for(const group of ['web','e
 const html=fs.readFileSync('index.html','utf8');for(const mod of ['case-film.js','case-film.css','route-studies.js','scroll-seams.js','animorio-motion.js','weighted-scroll.js'])assert.ok(html.includes(mod),mod+' not loaded');
 assert.ok(app.includes("if(!committed)commit()"),'transition commit recovery missing');
 console.log('Runtime regressions: nav initialization and scroll states, project records, case film model and transition dependencies passed');
+
+const fogContext=vm.createContext({motionPhase:(p,a,b)=>{const x=Math.max(0,Math.min(1,(p-a)/(b-a)));return x*x*(3-2*x);}});
+vm.runInContext(block('heroCloudPose','updateHeroMist'),fogContext);
+const fog=entry=>vm.runInContext('heroCloudPose('+entry+')',fogContext);
+assert.equal(fog(-.5).cover,0,'hero remains clear before the approach');
+assert.equal(fog(-.045).cover,1,'cloud fully covers the pinned hero before the next page enters');
+assert.equal(fog(0).lift,0,'cloud does not rise before next chapter starts');
+assert.equal(fog(0).core,1,'opaque cover at first next-page pixel');
+assert.ok(fog(.65).lift>0&&fog(.65).linger>.4,'rising cloud has separate residual fog');
+assert.equal(fog(1.04).lift,1,'main cloud bank has lifted');
+assert.ok(fog(1.12).linger>0,'residual fog outlasts the main cloud');
+assert.equal(fog(1.70).linger,0,'residual fog clears entirely');
+assert.equal(fog(1.70).core,0);
+assert.deepEqual(fog(.35),fog(.35),'reversible deterministic cloud pose');
+const photoCSS=fs.readFileSync('src/hero-photo.css','utf8');
+assert.ok(photoCSS.includes('43svh')&&photoCSS.includes('position:sticky!important'),'pinned transition hold is present');
+assert.ok(photoCSS.includes('prefers-reduced-motion:no-preference'));
+assert.ok(fs.existsSync('src/editorial-cloud.svg'),'billowing cloud asset exists');
+console.log('Hero cloud timeline: pre-cover, opaque hold, upward sweep and lingering veil passed');

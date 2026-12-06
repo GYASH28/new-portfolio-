@@ -1,19 +1,19 @@
 /* Adapted interaction motifs from supplied Animorio portfolio archive.
-   Direct pointer hotspot; bounded SVG wake and CSS/WAAPI effects.
+   Direct pointer hotspot; bounded page pigment and CSS/WAAPI effects.
    No wheel interception, full-viewport canvas or perpetual animation loop. */
 (function(g){
 'use strict';
 const root=document.documentElement,fine=matchMedia('(hover:hover) and (pointer:fine)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
-// Ink-orb: an exact hotspot, a short time-sampled calligraphic wake and
+// Ink-orb: an exact hotspot, a diffuse page-bound watercolor trail and
 // bounded, position-anchored click effects. No full-screen drawing surface.
 const cursor=document.createElement('div');cursor.className='fn-field-cursor fn-ink-cursor';cursor.setAttribute('aria-hidden','true');
-cursor.innerHTML='<canvas class="fn-ink-particles" width="360" height="360"></canvas><svg class="fn-ink-wake" viewBox="-168 -168 336 336" focusable="false"><path class="fn-ink-wash"/><path class="fn-ink-ribbon"/><path class="fn-ink-cream"/><path class="fn-ink-gold"/><path class="fn-ink-rust"/><path class="fn-ink-fine"/><path class="fn-ink-silk"/><path class="fn-ink-echo"/><g class="fn-ink-flecks">'+Array.from({length:6},()=>'<circle r="1"/>').join('')+'</g></svg><svg class="fn-ink-rest" viewBox="-36 -36 72 72"><path d="M-2 2Q-11 8 -20 4T-33 13"/><path d="M-2 2Q-15 2 -22 10T-35 17"/><path d="M-2 2Q-12 11 -23 15T-31 22"/></svg><span class="fn-ink-halo"><i></i><i></i><i></i></span><span class="fn-ink-satellites"><i style="--orbit:0deg;--delay:0s;--radius:15px"></i><i style="--orbit:45deg;--delay:-0.23s;--radius:19px"></i><i style="--orbit:90deg;--delay:-0.46s;--radius:23px"></i><i style="--orbit:135deg;--delay:-0.6900000000000001s;--radius:15px"></i><i style="--orbit:180deg;--delay:-0.92s;--radius:19px"></i><i style="--orbit:225deg;--delay:-1.1500000000000001s;--radius:23px"></i><i style="--orbit:270deg;--delay:-1.3800000000000001s;--radius:15px"></i><i style="--orbit:315deg;--delay:-1.61s;--radius:19px"></i></span><span class="fn-ink-focus"><i></i><i></i><i></i><i></i></span><span class="fn-ink-body"><span class="fn-ink-seed"></span><span class="fn-ink-glint"></span></span><span class="fn-ink-label"><span class="fn-ink-label-window"><span class="fn-ink-label-text"></span></span><i></i></span>';
+cursor.innerHTML='<canvas class="fn-ink-particles" width="360" height="360"></canvas><span class="fn-ink-halo"><i></i><i></i><i></i></span><span class="fn-ink-satellites"><i style="--orbit:0deg;--delay:0s;--radius:15px"></i><i style="--orbit:45deg;--delay:-0.23s;--radius:19px"></i><i style="--orbit:90deg;--delay:-0.46s;--radius:23px"></i><i style="--orbit:135deg;--delay:-0.6900000000000001s;--radius:15px"></i><i style="--orbit:180deg;--delay:-0.92s;--radius:19px"></i><i style="--orbit:225deg;--delay:-1.1500000000000001s;--radius:23px"></i><i style="--orbit:270deg;--delay:-1.3800000000000001s;--radius:15px"></i><i style="--orbit:315deg;--delay:-1.61s;--radius:19px"></i></span><span class="fn-ink-focus"><i></i><i></i><i></i><i></i></span><span class="fn-ink-body"><span class="fn-ink-seed"></span><span class="fn-ink-glint"></span></span><span class="fn-ink-label"><span class="fn-ink-label-window"><span class="fn-ink-label-text"></span></span><i></i></span>';
 document.body.append(cursor);
-const rest=cursor.querySelector('.fn-ink-rest'),tag=cursor.querySelector('.fn-ink-label-text'),wakeSVG=cursor.querySelector('.fn-ink-wake'),body=cursor.querySelector('.fn-ink-body'),paths=[...wakeSVG.querySelectorAll('path')],flecks=[...wakeSVG.querySelectorAll('circle')];
+const tag=cursor.querySelector('.fn-ink-label-text'),body=cursor.querySelector('.fn-ink-body');
 const impacts=Array.from({length:2},()=>{const el=document.createElement('div');el.className='fn-ink-impact';el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="-48 -48 96 96"><path d="M-31 7A32 32 0 0 1 24-22M31-7A32 32 0 0 1-24 22"/><path d="M-23-4A24 24 0 0 1 9-22M23 4A24 24 0 0 1-9 22"/></svg><span class="fn-ink-impact-ring"></span>'+Array.from({length:24},(_,i)=>'<i style="--a:'+i*15+'deg;--n:'+i+'"></i>').join('');document.body.append(el);return el});
 let visible=false,inside=false,pressed=false,kind='',target=null,edgeKey='',lastX=-1,lastY=-1,lastInput=-Infinity,raf=0,frameTime=0,speed=0,heading=0,goalHeading=0,impactIndex=0;
-const history=[],N=23,life=480,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
-const pathCache=new Array(paths.length).fill('');let bodyCache='',wakeCache='';
+const life=480,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
+let bodyCache='';
 // A fixed, local particle field. Particles live in world coordinates, so
 // they drift off the brush rather than sticking to the cursor silhouette.
 // Bounded pool, pre-rendered glints, no per-particle DOM updates.
@@ -40,62 +40,50 @@ function paintParticles(now){
  for(const p of particles){const age=now-p.born;if(age<0||age>=p.life)continue;const t=age/p.life,x=HALF+p.x-lastX+p.vx*age+Math.sin(t*5+p.phase)*t*4,y=HALF+p.y-lastY+p.vy*age+Math.cos(t*4+p.phase)*t*3;if(x<0||x>SIZE||y<0||y>SIZE){p.born=-Infinity;continue}alive=true;const alpha=Math.min(1,age/20)*Math.pow(1-t,.85),size=p.r*(1-.35*t)*5.6;ctx.globalAlpha=alpha*.95;ctx.drawImage(sprites[p.c],x-size/2,y-size/2,size,size)}
  ctx.globalAlpha=1;particleActive=alive;const opacity=alive?'1':'0';if(field.style.opacity!==opacity)field.style.opacity=opacity;return alive;
 }
-// Persistent pigment deposits: screen-space tiles, independent of the moving
-// cursor. Reusable, bounded canvases and pre-rendered directional brush stamps.
-const TILE=256,TILE_LIMIT=12,MARK_LIMIT=78,PIGMENT_LIFE=1180,STAMP=64,STEPS=24;
+// Page-surface watercolor: non-directional, diffuse deposits in document
+// coordinates. A fixed clipping viewport holds only active raster tiles;
+// scrolling shifts those tiles with the page rather than with the mouse.
+const TILE=256,TILE_LIMIT=12,MARK_LIMIT=100,PIGMENT_LIFE=1500,STAMP=128;
 const tileDpr=Math.min(1.25,g.devicePixelRatio||1),tiles=[],tileMap=new Map();
 let pigmentSerial=0,pigmentCarry=0,pigmentLastPaint=0,pigmentActive=false,pigmentLayer=null;
-const palette=[
- ['#102e2b','#268f83','#eac06a','#fff0be'],
- ['#2a382b','#68a88e','#e9ad3e','#fff0c8'],
- ['#482b2a','#c35c43','#e4a84b','#ffddb0'],
- ['#183737','#3ba8a1','#c6db9f','#fff1c6']
-];
-function makePigmentStamp(angle,variant){
+const palette=['#319b87','#e4ad43','#c75a40','#79b99d','#d6c28a'];
+function makePigmentStamp(color){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=STAMP;const p=canvas.getContext('2d');if(!p)return canvas;
- const c=palette[variant];p.translate(32,32);p.rotate(angle);
- // A broad translucent wash, layered opaque ink and luminous metallic filaments.
- function oval(x,y,rx,ry,color,alpha){p.globalAlpha=alpha;p.fillStyle=color;p.beginPath();p.ellipse(x,y,rx,ry,0,0,Math.PI*2);p.fill()}
- oval(0,0,28,13,c[1],.065);oval(-1,0,24,10,c[1],.14);oval(0,0,22,6,c[0],.24);
- oval(2,-3,21,3.8,c[1],.48);oval(-1,3,20,3.2,c[2],.37);
- const line=(color,w,y,alpha)=>{p.globalAlpha=alpha;p.strokeStyle=color;p.lineWidth=w;p.lineCap='round';p.beginPath();p.moveTo(-23,y+1);p.bezierCurveTo(-9,y-3,9,y+2,23,y);p.stroke()};
- line(c[1],3.3,-3,.75);line(c[2],1.7,2,.85);line(c[3],.8,1,.9);
- // Dry pigment grain, generated once, never at runtime per particle.
- for(let i=0;i<38;i++){const q=Math.sin(i*92.17+variant*4.7)*43758.5453,u=q-Math.floor(q),v=Math.sin(i*17.19+variant)*43758.5453,w=v-Math.floor(v);const x=(u-.5)*51,y=(w-.5)*23;if(Math.abs(y)<11*(1-Math.abs(x)/30)){oval(x,y,.35+(i%4)*.23,.32+(i%3)*.15,c[i%4],.16+(i%4)*.13)}}
- p.globalAlpha=1;return canvas;
+ // Soft watercolor granulation, no directional stroke, point or tail.
+ const grad=p.createRadialGradient(64,64,0,64,64,63);
+ grad.addColorStop(0,color+'70');grad.addColorStop(.28,color+'58');grad.addColorStop(.57,color+'27');grad.addColorStop(.82,color+'0b');grad.addColorStop(1,color+'00');p.fillStyle=grad;p.fillRect(0,0,STAMP,STAMP);
+ for(let i=0;i<145;i++){const q=Math.sin(i*92.17+color.charCodeAt(2))*43758.5453,u=q-Math.floor(q),v=Math.sin(i*17.19+9)*43758.5453,w=v-Math.floor(v);const x=(u-.5)*126,y=(w-.5)*126,d=Math.hypot(x,y)/63;if(d>=1)continue;p.globalAlpha=(1-d)*(.06+i%4*.025);p.fillStyle=color;p.beginPath();p.arc(64+x,64+y,.35+(i%5)*.24,0,Math.PI*2);p.fill()}p.globalAlpha=1;return canvas;
 }
-const pigmentStamps=Array.from({length:palette.length},()=>new Array(STEPS));
-function pigmentStamp(v,a){return pigmentStamps[v][a]||(pigmentStamps[v][a]=makePigmentStamp(a*Math.PI*2/STEPS,v))}
+const pigmentStamps=palette.map(makePigmentStamp);
 function releaseTile(tile){if(tile.key!==null)tileMap.delete(tile.key);tile.key=null;tile.marks.length=0;tile.el.style.display='none'}
+function positionTile(tile){const pose='translate3d('+(tile.x-g.scrollX)+'px,'+(tile.y-g.scrollY)+'px,0)';if(tile.pose!==pose){tile.pose=pose;tile.el.style.transform=pose}}
+function positionPigment(){if(pigmentActive)for(const tile of tiles)if(tile.key!==null)positionTile(tile)}
 function getTile(tx,ty,now){
  const key=tx+','+ty;let tile=tileMap.get(key);if(tile)return tile;
  tile=tiles.find(t=>t.key===null);
- if(!tile&&tiles.length<TILE_LIMIT){const el=document.createElement('canvas');el.className='fn-ink-pigment-tile';el.setAttribute('aria-hidden','true');el.width=el.height=Math.round(TILE*tileDpr);if(!pigmentLayer){pigmentLayer=document.createElement('div');pigmentLayer.className='fn-ink-pigment-layer';pigmentLayer.setAttribute('aria-hidden','true');document.body.append(pigmentLayer)}pigmentLayer.append(el);tile={el,ctx:el.getContext('2d'),key:null,marks:[],last:0,x:0,y:0};tiles.push(tile)}
+ if(!tile&&tiles.length<TILE_LIMIT){const el=document.createElement('canvas');el.className='fn-ink-pigment-tile';el.setAttribute('aria-hidden','true');el.width=el.height=Math.round(TILE*tileDpr);if(!pigmentLayer){pigmentLayer=document.createElement('div');pigmentLayer.className='fn-ink-pigment-layer';pigmentLayer.setAttribute('aria-hidden','true');document.body.append(pigmentLayer)}pigmentLayer.append(el);tile={el,ctx:el.getContext('2d'),key:null,marks:[],last:0,x:0,y:0,pose:''};tiles.push(tile)}
  if(!tile){tile=tiles.reduce((a,b)=>a.last<b.last?a:b);releaseTile(tile)}
  if(!tile.ctx)return null;
- tile.key=key;tile.x=tx*TILE;tile.y=ty*TILE;tile.last=now;tile.el.style.transform='translate3d('+tile.x+'px,'+tile.y+'px,0)';tile.el.style.display='block';tile.ctx.setTransform(tileDpr,0,0,tileDpr,0,0);tile.ctx.clearRect(0,0,TILE,TILE);tileMap.set(key,tile);return tile;
+ tile.key=key;tile.x=tx*TILE;tile.y=ty*TILE;tile.last=now;positionTile(tile);tile.el.style.display='block';tile.ctx.setTransform(tileDpr,0,0,tileDpr,0,0);tile.ctx.clearRect(0,0,TILE,TILE);tileMap.set(key,tile);return tile;
 }
 function depositPigment(x0,y0,x1,y1,now){
  const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);if(d<.5)return;
- // Ignore discontinuities such as moving between browser windows.
- const distance=Math.min(d,240),start=1-distance/d;const spacing=5;
- pigmentCarry+=distance;const count=Math.min(48,Math.floor(pigmentCarry/spacing));if(!count)return;pigmentCarry%=spacing;
- const angle=(Math.round(Math.atan2(dy,dx)*STEPS/(Math.PI*2))+STEPS)%STEPS;
- for(let i=0;i<count;i++){const t=start+(1-start)*(i+1)/count,x=x0+dx*t,y=y0+dy*t,j=pigmentSerial++,variant=Math.floor(j/12)%palette.length,scale=.74+Math.min(.52,speed*.23),size=STAMP*scale,half=size/2;
- const mark={x,y,born:now,variant,angle,size};
- for(let ty=Math.floor((y-half)/TILE);ty<=Math.floor((y+half)/TILE);ty++)for(let tx=Math.floor((x-half)/TILE);tx<=Math.floor((x+half)/TILE);tx++){if(tx*TILE>=innerWidth||ty*TILE>=innerHeight||(tx+1)*TILE<=0||(ty+1)*TILE<=0)continue;const tile=getTile(tx,ty,now);if(!tile)continue;tile.last=now;tile.marks.push(mark);if(tile.marks.length>MARK_LIMIT)tile.marks.shift()}}
+ const distance=Math.min(d,240),start=1-distance/d,spacing=9,sx=g.scrollX,sy=g.scrollY;
+ pigmentCarry+=distance;const count=Math.min(28,Math.floor(pigmentCarry/spacing));if(!count)return;pigmentCarry%=spacing;
+ for(let i=0;i<count;i++){const t=start+(1-start)*(i+1)/count,x=x0+dx*t+sx,y=y0+dy*t+sy,j=pigmentSerial++,variant=Math.floor(j/12)%palette.length,next=(variant+1)%palette.length,blend=(j%12)/12,size=92+Math.min(52,speed*21),half=size*.68;
+ const mark={x,y,born:now,variant,next,blend,size};
+ for(let ty=Math.floor((y-half)/TILE);ty<=Math.floor((y+half)/TILE);ty++)for(let tx=Math.floor((x-half)/TILE);tx<=Math.floor((x+half)/TILE);tx++){if(tx*TILE>=sx+innerWidth||ty*TILE>=sy+innerHeight||(tx+1)*TILE<=sx||(ty+1)*TILE<=sy)continue;const tile=getTile(tx,ty,now);if(!tile)continue;tile.last=now;tile.marks.push(mark);if(tile.marks.length>MARK_LIMIT)tile.marks.shift()}}
  pigmentActive=true;
 }
 function clearPigment(){for(const t of tiles)releaseTile(t);pigmentActive=false;pigmentCarry=0;pigmentLastPaint=0}
 function paintPigment(now){
  if(!pigmentActive)return false;if(now-pigmentLastPaint<25)return true;pigmentLastPaint=now;
  let active=false;
- for(const tile of tiles){if(tile.key===null)continue;const p=tile.ctx;let keep=0;for(const mark of tile.marks)if(now-mark.born<PIGMENT_LIFE)tile.marks[keep++]=mark;tile.marks.length=keep;if(!tile.marks.length){releaseTile(tile);continue}active=true;p.clearRect(0,0,TILE,TILE);
- for(const m of tile.marks){const age=now-m.born,t=clamp(age/PIGMENT_LIFE,0,1),alpha=Math.pow(1-t,1.55)*.72;p.globalAlpha=alpha;const half=m.size/2;p.drawImage(pigmentStamp(m.variant,m.angle),m.x-tile.x-half,m.y-tile.y-half,m.size,m.size)}p.globalAlpha=1}
+ for(const tile of tiles){if(tile.key===null)continue;positionTile(tile);const p=tile.ctx;let keep=0;for(const mark of tile.marks)if(now-mark.born<PIGMENT_LIFE)tile.marks[keep++]=mark;tile.marks.length=keep;if(!tile.marks.length){releaseTile(tile);continue}active=true;p.clearRect(0,0,TILE,TILE);
+ for(const m of tile.marks){const t=clamp((now-m.born)/PIGMENT_LIFE,0,1),alpha=Math.pow(1-t,1.7)*.52,size=m.size*(1+.3*t),half=size/2,x=m.x-tile.x-half,y=m.y-tile.y-half;p.globalAlpha=alpha*(1-m.blend);p.drawImage(pigmentStamps[m.variant],x,y,size,size);if(m.blend>0){p.globalAlpha=alpha*m.blend;p.drawImage(pigmentStamps[m.next],x,y,size,size)}}p.globalAlpha=1}
  pigmentActive=active;return active;
 }
-function setPath(i,d){if(pathCache[i]!==d){pathCache[i]=d;paths[i].setAttribute('d',d)}}
-function resetTrail(){clearPigment();clearParticles();if(raf)cancelAnimationFrame(raf);raf=0;frameTime=0;history.length=0;speed=0;lastInput=-Infinity;heading=goalHeading=0;for(let i=0;i<paths.length;i++)setPath(i,'');wakeSVG.style.opacity='0';wakeCache='0';body.style.transform='';bodyCache='';cursor.removeAttribute('data-moving');flecks.forEach(el=>el.setAttribute('opacity','0'))}
+function resetTrail(){clearPigment();clearParticles();if(raf)cancelAnimationFrame(raf);raf=0;frameTime=0;speed=0;lastInput=-Infinity;heading=goalHeading=0;body.style.transform='';bodyCache='';cursor.removeAttribute('data-moving')}
 const enabled=()=>fine.matches&&!reduce.matches&&!root.classList.contains('paused')&&!root.hasAttribute('data-app-pending')&&!root.hasAttribute('data-intro-pending')&&!document.hidden&&!document.fullscreenElement&&!document.querySelector('dialog[open],.fn-intro');
 function clearImpacts(){for(const el of impacts){el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.removeAttribute('data-fire')}}
 function hide(){if(visible){visible=false;resetTrail();cursor.removeAttribute('data-visible');root.classList.remove('fn-cursor-active');clearImpacts()}if(pressed){pressed=false;cursor.removeAttribute('data-pressed')}}
@@ -119,41 +107,20 @@ function mode(el){
 }
 function setMode(el){target=el;const [k,word]=mode(el);if(k===kind&&tag.textContent===word)return;kind=k;cursor.dataset.mode=k;tag.textContent=word;cursor.toggleAttribute('data-label',!!word);if(k==='native'){hide();return}if(word&&visible){tag.getAnimations().forEach(a=>a.cancel());tag.animate([{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'})}}
 function schedule(){if(!raf&&visible)raf=requestAnimationFrame(paint)}
-// Convert actual pointer history into a smooth bounded curve, preserving
-// direction changes instead of rotating a decorative stock tail.
-function centerline(now){
- const pts=[{x:0,y:0}];let total=0,px=lastX,py=lastY;
- for(let i=history.length-1;i>=0;i--){const h=history[i];if(now-h.t>life)break;const dx=h.x-px,dy=h.y-py,d=Math.hypot(dx,dy);if(d<1.4)continue;const remaining=150-total;if(remaining<=0)break;const f=Math.min(1,remaining/d);px+=dx*f;py+=dy*f;total+=d*f;pts.push({x:px-lastX,y:py-lastY});if(f<1||pts.length>=N)break}
- if(pts.length<2)return [];
- // Equal-distance resampling makes strand thickness independent of mouse polling rate.
- const result=[],count=17;let segment=1,passed=0;let len=Math.hypot(pts[1].x,pts[1].y);
- for(let i=0;i<count;i++){const distance=total*i/(count-1);while(segment<pts.length-1&&passed+len<distance){passed+=len;segment++;len=Math.hypot(pts[segment].x-pts[segment-1].x,pts[segment].y-pts[segment-1].y)}const q=clamp((distance-passed)/Math.max(.01,len),0,1),a=pts[segment-1],b=pts[segment];result.push({x:mix(a.x,b.x,q),y:mix(a.y,b.y,q)})}
- return result;
-}
-const f=n=>n.toFixed(1),xy=p=>f(p.x)+' '+f(p.y);
-function curve(points){if(points.length<2)return '';let d='M'+xy(points[0]);for(let i=1;i<points.length-1;i++){const p=points[i],q=points[i+1];d+='Q'+xy(p)+' '+xy({x:(p.x+q.x)/2,y:(p.y+q.y)/2})}return d+'L'+xy(points[points.length-1])}
-function strand(base,width,offset,phase){return base.map((p,i)=>{const t=i/(base.length-1),a=base[Math.max(0,i-1)],b=base[Math.min(base.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,m=Math.max(.001,Math.hypot(dx,dy)),w=Math.sin(Math.PI*t)*Math.sin(t*5+phase)*width+offset*Math.sin(Math.PI*t);return{x:p.x-dy/m*w,y:p.y+dx/m*w}})}
-function ribbon(base,width,phase){const line=strand(base,width*.75,0,phase),left=[],right=[];line.forEach((p,i)=>{const t=i/(line.length-1),a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,m=Math.max(.001,Math.hypot(dx,dy)),w=width*Math.pow(1-t,1.4)*(.55+.45*Math.sin(t*Math.PI));left.push({x:p.x-dy/m*w,y:p.y+dx/m*w});right.push({x:p.x+dy/m*w,y:p.y-dx/m*w})});return curve(left)+'L'+xy(right[right.length-1])+curve(right.reverse()).replace(/^M[^QL]+/,'')+'Z'}
 function paint(now){
  raf=0;if(!visible)return;const dt=clamp(now-(frameTime||now-16),1,32);frameTime=now;
  const age=now-lastInput;speed=mix(speed,0,1-Math.exp(-dt/95));const delta=Math.atan2(Math.sin(goalHeading-heading),Math.cos(goalHeading-heading));heading+=delta*(1-Math.exp(-dt/52));
- const stretch=Math.min(1.1,speed*.48),pose='rotate('+f(heading*180/Math.PI)+'deg) scale('+ (1+stretch).toFixed(3)+','+(1-stretch*.35).toFixed(3)+')';
- if(pose!==bodyCache){bodyCache=pose;body.style.transform=pose;rest.style.rotate=f(heading*180/Math.PI)+'deg'}
- const alpha=clamp(1-Math.max(0,age-35)/(life-35),0,1),base=alpha>0?centerline(now):[];
- if(base.length){const amp=3.2+Math.min(6.2,speed*2.7),phase=now*.008;
- setPath(0,ribbon(base,amp*2.0,.5+phase));setPath(1,ribbon(base,amp*1.2,.15+phase));setPath(2,curve(strand(base,amp*1.55,-2.2,1.4+phase)));setPath(3,curve(strand(base,amp*1.85,3.1,2.1+phase)));setPath(4,curve(strand(base,amp*1.1,-5,3.1+phase)));setPath(5,curve(strand(base,amp*2.1,5.3,.4+phase*.7)));setPath(6,curve(strand(base,amp*1.55,-6.8,2.4+phase*.8)));setPath(7,ribbon(strand(base,amp*.9,-4,.7+phase),amp*.45,phase));
- flecks.forEach((el,i)=>{const p=base[2+i],j=Math.sin(i*2.4+phase)*(4+i*.9);el.setAttribute('cx',f(p.x+j));el.setAttribute('cy',f(p.y-j*.6));el.setAttribute('r',i%3===0?'1.55':'.9');el.setAttribute('opacity',(.85*(1-i/8)).toFixed(2))})}
- const particlesAlive=paintParticles(now),pigmentAlive=paintPigment(now);
- const op=base.length?alpha.toFixed(3):'0';if(op!==wakeCache){wakeCache=op;wakeSVG.style.opacity=op}
- const moving=alpha>.06&&base.length>0;if(cursor.hasAttribute('data-moving')!==moving)cursor.toggleAttribute('data-moving',moving);
- while(history.length&&now-history[0].t>life)history.shift();
- if(alpha>0||particlesAlive||pigmentAlive||speed>.012||Math.abs(delta)>.02)schedule();else{frameTime=0;speed=0;body.style.transform='rotate('+f(heading*180/Math.PI)+'deg)';bodyCache=body.style.transform}
+ const stretch=Math.min(.24,speed*.11),pose='rotate('+heading.toFixed(3)+'rad) scale('+(1+stretch).toFixed(3)+','+(1-stretch*.4).toFixed(3)+')';
+ if(pose!==bodyCache){bodyCache=pose;body.style.transform=pose}
+ const particlesAlive=paintParticles(now),pigmentAlive=paintPigment(now),moving=age<150&&speed>.025;
+ if(cursor.hasAttribute('data-moving')!==moving)cursor.toggleAttribute('data-moving',moving);
+ if(particlesAlive||pigmentAlive||speed>.012||Math.abs(delta)>.02)schedule();else{frameTime=0;speed=0;body.style.transform='';bodyCache=''}
 }
 function update(x,y){
  if(!inside||!enabled()||kind==='native')return hide();
  const now=performance.now();
- if(!visible){visible=true;cursor.dataset.visible='';root.classList.add('fn-cursor-active');lastX=x;lastY=y;lastInput=now;history.length=0;cursor.style.transform='translate3d('+x+'px,'+y+'px,0)'}
- if(x!==lastX||y!==lastY){const dx=x-lastX,dy=y-lastY,d=Math.hypot(dx,dy);const gap=now-lastInput;if(gap>life)history.length=0;if(d>0){history.push({x:lastX,y:lastY,t:gap>life?now-16:lastInput});if(history.length>64)history.shift();speed=mix(speed,Math.min(2.4,d/Math.max(5,Math.min(gap,32))),.65);goalHeading=Math.atan2(dy,dx);emitParticles(lastX,lastY,x,y,now);depositPigment(lastX,lastY,x,y,now)}lastInput=now;lastX=x;lastY=y;cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';schedule()}
+ if(!visible){visible=true;cursor.dataset.visible='';root.classList.add('fn-cursor-active');lastX=x;lastY=y;lastInput=now;cursor.style.transform='translate3d('+x+'px,'+y+'px,0)'}
+ if(x!==lastX||y!==lastY){const dx=x-lastX,dy=y-lastY,d=Math.hypot(dx,dy);const gap=now-lastInput;if(d>0){speed=mix(speed,Math.min(2.4,d/Math.max(5,Math.min(gap,32))),.65);goalHeading=Math.atan2(dy,dx);emitParticles(lastX,lastY,x,y,now);depositPigment(lastX,lastY,x,y,now)}lastInput=now;lastX=x;lastY=y;cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';schedule()}
  const edge=(x>innerWidth-165?'left':'right')+'-'+(y>innerHeight-68?'above':'below');if(edge!==edgeKey){edgeKey=edge;cursor.dataset.edge=edge}
 }
 function impact(x,y){const el=impacts[impactIndex++%impacts.length];el.getAnimations({subtree:true}).forEach(a=>a.cancel());el.style.transform='translate3d('+x+'px,'+y+'px,0)';el.setAttribute('data-fire','');const [arcs,ring,...dots]=el.children;const ease='cubic-bezier(.16,1,.3,1)';const animation=arcs.animate([{opacity:.95,transform:'rotate(-65deg) scale(.2)'},{opacity:.8,transform:'rotate(-12deg) scale(.72)',offset:.35},{opacity:0,transform:'rotate(38deg) scale(1.1)'}],{duration:820,easing:ease});ring.animate([{opacity:.9,transform:'scale(.2)'},{opacity:0,transform:'scale(1.6)'}],{duration:690,easing:ease});dots.forEach((d,i)=>d.animate([{opacity:.9,transform:'rotate('+i*15+'deg) translateX(3px) scale(1)'},{opacity:0,transform:'rotate('+i*15+'deg) translateX('+(24+i%6*5)+'px) scale(.2)'}],{duration:570+i%3*70,easing:ease}));animation.onfinish=()=>{el.removeAttribute('data-fire')}}
@@ -164,8 +131,9 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&visible&
 function release(){pressed=false;cursor.removeAttribute('data-pressed')}
 g.addEventListener('pointerup',release,{passive:true});g.addEventListener('pointercancel',release,{passive:true});g.addEventListener('blur',()=>{inside=false;hide()});document.addEventListener('visibilitychange',hide);document.addEventListener('fullscreenchange',hide);reduce.addEventListener('change',hide);fine.addEventListener('change',hide);
 let modeFrame=0;function refreshMode(){if(!visible||modeFrame)return;modeFrame=requestAnimationFrame(()=>{modeFrame=0;if(!enabled())hide();else if(inside&&lastX>=0){setMode(document.elementFromPoint(lastX,lastY));update(lastX,lastY)}})}
-g.addEventListener('scroll',refreshMode,{passive:true});
-new MutationObserver(()=>{if(!enabled())hide();else if(inside&&lastX>=0){setMode(document.elementFromPoint(lastX,lastY));update(lastX,lastY)}}).observe(root,{attributes:true,attributeFilter:['class','data-route','data-app-pending','data-intro-pending']});
+g.addEventListener('scroll',()=>{positionPigment();refreshMode()},{passive:true});
+let pigmentRoute=root.getAttribute('data-route');
+new MutationObserver(()=>{const current=root.getAttribute('data-route');if(current!==pigmentRoute){pigmentRoute=current;clearPigment()}if(!enabled())hide();else if(inside&&lastX>=0){setMode(document.elementFromPoint(lastX,lastY));update(lastX,lastY)}}).observe(root,{attributes:true,attributeFilter:['class','data-route','data-app-pending','data-intro-pending']});
 /* Animorio: layered button, reading line, mat card, ticker, weight-under-finger,
    visit-live-site, developing instant photo, cursor gallery and split proof.
    The motifs act on existing real links, never create false actions or metrics. */

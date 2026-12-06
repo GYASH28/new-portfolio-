@@ -21,6 +21,20 @@ rm -rf site
 mkdir -p site
 cp index.html styles.css immersive.css app.js data.js site/
 cp -R assets src site/
+# Publish the vendored CC0 interface samples as real local audio assets.
+node - <<'JS'
+const fs=require('node:fs');
+const pack=JSON.parse(fs.readFileSync('src/ui-sound-pack.json','utf8'));
+fs.mkdirSync('site/assets/audio',{recursive:true});
+for(const [role,item] of Object.entries(pack.sounds)){
+ if(!/^[a-zA-Z]+$/.test(role))throw Error('Invalid audio role');
+ const bytes=Buffer.from(item.base64,'base64');
+ if(bytes.toString('ascii',0,4)!=='OggS')throw Error('Invalid Ogg audio: '+role);
+ fs.writeFileSync('site/assets/audio/'+role+'.ogg',bytes);
+}
+fs.writeFileSync('site/assets/audio/CREDITS.txt',pack.source+' — '+pack.license+'\n'+pack.sourceUrl+'\n'+pack.mirror+'\n');
+fs.rmSync('site/src/ui-sound-pack.json',{force:true});
+JS
 # Decode the generated cloud cutouts into actual WebP files. Verify every byte.
 node - <<'JS'
 const fs=require('node:fs'),crypto=require('node:crypto');

@@ -322,3 +322,81 @@ html.paused .fn-ideas-hero *,html:not([data-hero-visible]) .fn-ideas-hero .ideas
  .fn-ideas-hero .ideas-systems{--y:72%}.fn-ideas-hero .ideas-assistant{--y:72%}
  .fn-ideas-hero .ideas-building{bottom:-1%}
 }
+
+/* Editorial motion pass — no changes to the approved composition or anchors. */
+.fn-ideas-hero .ideas-heading .ideas-word{pointer-events:auto;text-shadow:none;cursor:default;filter:drop-shadow(0 2px 0 #071c1980)}
+.fn-ideas-hero .ideas-word .ideas-glyph{display:inline-block;font:inherit;color:#f2e2c6;position:relative;transform-origin:50% 85%;transition:transform .52s cubic-bezier(.16,1,.3,1);font-style:normal;vertical-align:baseline}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ .fn-ideas-hero .ideas-word .ideas-glyph{
+  background-color:#efdfc3;
+  background-image:radial-gradient(circle,#6d59482f .65px,transparent 1.05px),url('/assets/img/grain.webp'),linear-gradient(115deg,#fcf0d8 8%,#e7d1aa 52%,#f3e4cb 83%);
+  background-size:4px 4px,118px 118px,100% 100%;background-position:0 0,calc(var(--glyph,0)*-21px) 0,0 0;background-blend-mode:multiply,soft-light,normal;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ }
+ .fn-ideas-hero .ideas-into{background-image:url('/assets/img/grain.webp'),linear-gradient(100deg,#f6e5c8,#e4cba2);background-blend-mode:soft-light,normal;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+}
+.fn-ideas-hero .ideas-note{box-shadow:none;transition:translate .45s cubic-bezier(.2,.8,.2,1)}
+.fn-ideas-hero .ideas-note::after{transform-origin:left center;transition:scale .55s cubic-bezier(.16,1,.3,1)}
+.fn-ideas-hero .ideas-cta-face{background:var(--gold) url('/assets/img/grain.webp');background-blend-mode:soft-light}
+.fn-ideas-hero .ideas-cta-text{transition:transform .42s cubic-bezier(.16,1,.3,1)}
+.fn-ideas-hero .ideas-cta:is(:hover,:focus-visible) .ideas-cta-text{transform:translateX(3px)}
+@media (prefers-reduced-motion:no-preference) and (pointer:fine){
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-word .ideas-glyph:hover{transform:translateY(-.075em) rotate(-3deg) scaleY(1.045)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-glyph:has(+.ideas-glyph:hover),html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-glyph:hover+.ideas-glyph{transform:translateY(-.025em) rotate(1deg)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-word.left{translate:calc(var(--mx,0)*8px) calc(var(--my,0)*5px)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-word.right{translate:calc(var(--mx,0)*-8px) calc(var(--my,0)*-5px)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-into{translate:calc(var(--mx,0)*4px) calc(var(--my,0)*3px)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-portrait{translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-disc{translate:calc(var(--mx,0)*-9px) calc(var(--my,0)*-6px)}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-note:hover{translate:0 -3px}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-note:hover::after{scale:1.25 1}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-art:is(:hover,:focus-visible) .ideas-float{animation-play-state:paused;transform:translate3d(calc(var(--mx,0)*12px),calc(var(--my,0)*9px - 5px),0) scale(1.035)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-float{animation:ideas-editorial-float var(--period,8s) ease-in-out var(--delay,0s) infinite;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-brain{--float-x:4px;--float-y:8px}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-systems{--float-x:-4px;--float-y:11px}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-learning{--float-x:5px;--float-y:8px}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-assistant{--float-x:-4px;--float-y:12px}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-disc{animation:ideas-halo-breathe 9s ease-in-out infinite}
+ html[data-hero-visible]:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-orbits{animation:ideas-orbit-breathe 8s ease-in-out infinite}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero.boot .ideas-heading{animation:none}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero.boot .ideas-glyph{animation:ideas-letter-arrive .72s cubic-bezier(.16,1,.3,1) calc(.06s + var(--glyph,0)*.045s + var(--word-lag,0s)) both}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero .ideas-word.right{--word-lag:.17s}
+ html:not(.paused):not(.hero-lite) .fn-ideas-hero.boot .ideas-into{animation:ideas-reveal .65s .23s cubic-bezier(.16,1,.3,1) both}
+}
+@keyframes ideas-editorial-float{0%,100%{translate:0 calc(var(--float-y,8px)*-.45);rotate:-.8deg}50%{translate:var(--float-x,3px) calc(var(--float-y,8px)*.55);rotate:.8deg}}
+@keyframes ideas-halo-breathe{0%,100%{scale:1}50%{scale:1.024}}
+@keyframes ideas-orbit-breathe{0%,100%{opacity:.74}50%{opacity:1}}
+@keyframes ideas-letter-arrive{from{opacity:0;transform:translateY(.23em) rotate(4deg) scaleY(.86)}to{opacity:1;transform:none}}
+html:is(.paused,.hero-lite) .fn-ideas-hero .ideas-glyph{transform:none;animation:none!important}
+@media(prefers-reduced-motion:reduce){.fn-ideas-hero .ideas-glyph{transform:none;animation:none!important;transition:none!important}}
+
+/* A temporary, non-interactive, viewport-space cloud bank, outside the elastic
+   main surface. Fixed-size soft gradients are moved and composited, not redrawn
+   via a per-frame filter. The first chapter's old paper wipe is suppressed. */
+html[data-route=home] .fn-scroll-leaf[data-seam-index="1"] .fn-chapter-curtain{display:none}
+.fn-hero-mist{position:fixed;inset:0;z-index:19;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;isolation:isolate;contain:strict}
+.fn-hero-mist[data-active]{visibility:visible;opacity:var(--mist-alpha,0)}
+.fn-hero-mist::before{content:"";position:absolute;inset:0;background:rgba(237,228,208,.16);opacity:var(--mist-core,0)}
+.fn-hero-mist .mist-bank{position:absolute;inset:-35% -35%;pointer-events:none;transform-origin:center;will-change:transform,opacity}
+.fn-hero-mist .mist-bank.far{
+ background:radial-gradient(ellipse at 20% 55%,#b0c1ba 0%,#cfd3c5b5 19%,transparent 36%),radial-gradient(ellipse at 65% 43%,#d7dace 0%,#bdccc4b0 23%,transparent 42%),radial-gradient(ellipse at 85% 65%,#e5dbbf 0%,#c0cbc5cc 18%,transparent 40%);
+ opacity:var(--mist-far,0);transform:translate3d(calc(var(--mist-p,0)*12vw - 7vw),calc(32vh - var(--mist-p,0)*57vh),0) scale(1.12);
+}
+.fn-hero-mist .mist-bank.near{
+ background:radial-gradient(ellipse at 18% 57%,#fff5df 0%,#efe5cfeb 15%,transparent 33%),radial-gradient(ellipse at 43% 63%,#fff8e8 0%,#f0e7d4fa 19%,transparent 36%),radial-gradient(ellipse at 64% 50%,#f9f3e4 0%,#f0e8d7e8 19%,transparent 35%),radial-gradient(ellipse at 88% 62%,#fff6de 0%,#e9e0cced 18%,transparent 38%);
+ opacity:var(--mist-near,0);transform:translate3d(calc(14vw - var(--mist-p,0)*27vw),calc(43vh - var(--mist-p,0)*79vh),0) scale(1.22);
+}
+.fn-hero-mist .mist-bank.wisp{
+ background:radial-gradient(ellipse at 23% 50%,#fff8ebbd 0%,transparent 26%),radial-gradient(ellipse at 54% 56%,#fffbf2df 0%,transparent 31%),radial-gradient(ellipse at 82% 46%,#fff4e2cc 0%,transparent 30%);
+ opacity:var(--mist-wisp,0);transform:translate3d(calc(var(--mist-p,0)*21vw - 10vw),calc(58vh - var(--mist-p,0)*116vh),0) scale(1.25);
+}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){
+ @supports (backdrop-filter:blur(7px)){
+  .fn-hero-mist[data-active]::before{backdrop-filter:blur(7px);mask-image:radial-gradient(ellipse at center,#000 22%,#000a 60%,transparent 100%)}
+ }
+}
+html:is(.paused,.hero-lite) .fn-hero-mist{display:none!important}
+@media(prefers-reduced-motion:reduce){.fn-hero-mist{display:none!important}}
+@media(max-width:900px){.fn-hero-mist .mist-bank{inset:-30% -65%}}

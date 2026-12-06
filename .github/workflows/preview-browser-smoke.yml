@@ -43,7 +43,7 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
-              // Ink-orb: exact core, no attached trail, document-bound watercolor.
+              // Ink-orb: exact core, no attached trail, scene-local background reaction.
               await page.mouse.move(180,125);
               await page.locator('.fn-ink-cursor[data-visible]').waitFor({state:'attached'});
               assert.equal(await page.locator('.fn-ink-seed').count(),1);
@@ -55,18 +55,18 @@ jobs:
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)>0);
               assert.ok(await page.locator('.fn-ink-particles').evaluate(c=>{const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height).data;return data.some((v,i)=>i%4===3&&v>0)}),'particle surface must actually contain visible pixels');
               await page.screenshot({path:'browser-artifacts/ink-wake-'+viewport.width+'.png'});
-              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-ink-pigment-tile')].some(c=>c.style.display==='block'&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>20)));
-              const oldTile=await page.locator('.fn-ink-pigment-tile').evaluateAll(els=>els.find(c=>c.style.display==='block')?.style.transform);
-              await page.mouse.move(Math.min(viewport.width-30,510),340,{steps:5});
-              assert.ok(await page.locator('.fn-ink-pigment-tile').evaluateAll((els,pose)=>els.some(c=>c.style.display==='block'&&c.style.transform===pose),oldTile),'pigment remains behind the moving cursor');
-              assert.ok(await page.locator('.fn-ink-pigment-tile').count()<=12,'bounded pigment tile pool');
-              await page.screenshot({path:'browser-artifacts/ink-pigment-'+viewport.width+'.png'});
-              const pageAnchor=await page.locator('.fn-ink-pigment-tile').evaluateAll(els=>{const e=els.find(c=>c.style.display==='block');return e?{index:els.indexOf(e),y:e.getBoundingClientRect().top+scrollY}:null});
-              assert.ok(pageAnchor);
-              await page.evaluate(()=>scrollTo(0,40));
-              await page.waitForFunction(({index,y})=>{const e=document.querySelectorAll('.fn-ink-pigment-tile')[index];return scrollY>=39&&e.style.display==='block'&&Math.abs(e.getBoundingClientRect().top+scrollY-y)<2},pageAnchor);
-              await page.evaluate(()=>scrollTo(0,0));
-              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-ink-pigment-tile')].every(c=>c.style.display==='none'));
+              // Color is a short-lived child of the real scene, below content.
+              await page.mouse.move(280,210,{steps:3});
+              await page.waitForFunction(()=>[...document.querySelectorAll('.fn-page-ink-mark')].some(e=>Number(e.style.opacity)>.08));
+              const ink=page.locator('.fn-page-ink');
+              assert.equal(await ink.count(),1);
+              assert.equal(await ink.evaluate(e=>e.parentElement.matches('.fn-ideas-hero,.sheet,.end-cover,.atlas-frame,.atlas-opening-stage,.fn-story-stage')),true);
+              assert.equal(await ink.evaluate(e=>getComputedStyle(e).zIndex),'-1');
+              assert.equal(await ink.locator('i').count(),5);
+              assert.equal(await page.locator('.fn-ink-pigment-layer,.fn-ink-pigment-tile').count(),0);
+              await page.screenshot({path:'browser-artifacts/ink-surface-'+viewport.width+'.png'});
+              await page.waitForTimeout(280);
+              assert.ok(await ink.locator('i').evaluateAll(els=>els.every(e=>Number(e.style.opacity)===0)),'background reaction clears within 280ms of stopping');
               await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-particles').style.opacity)===0);
               await page.mouse.move(180,125);
               await page.mouse.down();

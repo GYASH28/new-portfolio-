@@ -150,3 +150,30 @@ html:not(.paused) .motion-word{clip-path:none}
  @keyframes fn-ink-wisp{from{transform:rotate(-7deg) scale(.9);opacity:.55}to{transform:rotate(7deg) scale(1.06);opacity:.94}}
  @keyframes fn-ink-halo-pulse{from{scale:.92;opacity:.62}to{scale:1.09;opacity:1}}
 }
+
+/* Pigment memory: the deposited paint stays in its original screen-space
+   position, fades with age, and does not follow the pointer. The layer is
+   only a clipping container; individual raster tiles are allocated on demand. */
+.fn-ink-pigment-layer{position:fixed;inset:0;z-index:10048;pointer-events:none;overflow:hidden;contain:strict}
+.fn-ink-pigment-tile{position:absolute;left:0;top:0;width:256px;height:256px;display:none;pointer-events:none;opacity:.88}
+.fn-ink-wash{fill:#49a294;opacity:.38}
+.fn-ink-ribbon{fill:#153c32;stroke:#80b8a0;stroke-width:.7}
+.fn-ink-gold{stroke:#ffcf6a;stroke-width:1.85}
+.fn-ink-rust{stroke:#dd6847;stroke-width:1.4}
+.fn-ink-echo{fill:#378f81;opacity:.62;stroke:#e9c26f}
+.fn-ink-silk{stroke:#d1f1d8;opacity:.88}
+.fn-ink-fine{stroke:#ffe4a2}
+.fn-ink-seed{background:radial-gradient(ellipse at 26% 18%,#edf3d9 0%,#77a89a 9%,#376d5c 19%,#122c25 35%,#0b1a16 58%,#3d3823 76%,#bf8231 87%,#ffdd90 100%);box-shadow:0 0 0 1px #17342b,0 0 7px #f9c657d9,0 0 15px #eeb44c88,0 0 22px #389c7855}
+.fn-ink-seed::before{border-bottom:1px solid #6cbdac;border-left:1px solid #336d5f}
+.fn-ink-glint{background:radial-gradient(circle,#fff0b890 0%,#efb94f45 29%,#52ad8d30 45%,transparent 72%)}
+.fn-ink-rest path:nth-child(1){stroke:#247867;stroke-width:4.2}
+.fn-ink-rest path:nth-child(3){stroke:#ed7650;stroke-width:1}
+.fn-ink-satellites i:nth-child(2n){background:#85d8c0;box-shadow:0 0 0 .5px #15392c,0 0 5px #54c8ac}
+.fn-ink-impact i:nth-of-type(6n){background:#55b69c;border-color:#f3d091}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .fn-ink-cursor[data-visible] .fn-ink-seed::before{animation:fn-ink-liquid-rim 2.6s linear infinite}
+ .fn-ink-cursor[data-visible][data-moving] .fn-ink-glint{opacity:.95;scale:1.25}
+ @keyframes fn-ink-liquid-rim{from{transform:rotate(-28deg)}to{transform:rotate(332deg)}}
+}
+@media(prefers-reduced-motion:reduce),(hover:none){.fn-ink-pigment-layer{display:none!important}}
+html.paused .fn-ink-pigment-layer{display:none!important}

@@ -43,29 +43,34 @@ jobs:
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
               await page.waitForSelector('.fn-ideas-hero');
               assert.equal(await page.locator('.fn-prerender').count(),0);
-              // The cursor is a real exact-hotspot pointer, not a delayed overlay.
+              // Ink-orb: no arrow, exact core, real curved wake, independent click location.
               await page.mouse.move(180,125);
-              await page.locator('.fn-field-cursor[data-visible]').waitFor({state:'attached'});
-              assert.equal(await page.locator('.fn-arrow-pointer').count(),1);
-              assert.equal(await page.locator('.fn-cursor-ring').count(),0);
-              assert.equal(await page.locator('.fn-dart-main,.fn-dart-wing,.fn-dart-fold').count(),3);
-              await page.mouse.move(206,130,{steps:5});
-              await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('.fn-dart-motion').style.rotate)||0)>.1);
-              await page.waitForFunction(()=>parseFloat(document.querySelector('.fn-dart-motion').style.rotate)===0);
+              await page.locator('.fn-ink-cursor[data-visible]').waitFor({state:'attached'});
+              assert.equal(await page.locator('.fn-ink-seed').count(),1);
+              assert.equal(await page.locator('.fn-arrow-pointer,.fn-dart-motion').count(),0);
+              await page.mouse.move(230,140,{steps:6});
+              await page.mouse.move(258,180,{steps:5});
+              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-wake').style.opacity)>.1&&document.querySelector('.fn-ink-gold').getAttribute('d')?.includes('Q'));
+              assert.equal(await page.locator('.fn-ink-wake path').count(),5);
+              await page.screenshot({path:'browser-artifacts/ink-wake-'+viewport.width+'.png'});
+              await page.waitForFunction(()=>Number(document.querySelector('.fn-ink-wake').style.opacity)===0);
               await page.mouse.move(180,125);
               await page.mouse.down();
-              assert.ok(await page.locator('.fn-field-cursor[data-pressed]').count());
-              assert.ok(await page.locator('.fn-cursor-burst i').evaluateAll(els=>els.some(el=>el.getAnimations().length>0)));
+              assert.ok(await page.locator('.fn-ink-cursor[data-pressed]').count());
+              const hit=page.locator('.fn-ink-impact[data-fire]');
+              assert.equal(await hit.count(),1);
+              const hitPose=await hit.evaluate(e=>e.style.transform);
+              await page.mouse.move(210,145);
+              assert.equal(await hit.evaluate(e=>e.style.transform),hitPose,'click ripple stays at original location');
               await page.mouse.up();
-              assert.equal(await page.locator('.fn-field-cursor[data-pressed]').count(),0);
-
-              assert.equal(await page.locator('.fn-field-cursor').evaluate(e=>e.style.transform),'translate3d(180px, 125px, 0px)');
+              assert.equal(await page.locator('.fn-ink-cursor[data-pressed]').count(),0);
+              assert.equal(await page.locator('.fn-ink-cursor').evaluate(e=>e.style.transform),'translate3d(210px, 145px, 0px)');
+              await page.waitForFunction(()=>!document.querySelector('.fn-ink-impact[data-fire]'));
               await page.mouse.move(viewport.width-5,viewport.height-5);
-              assert.equal(await page.locator('.fn-field-cursor').getAttribute('data-edge'),'left-above');
+              assert.equal(await page.locator('.fn-ink-cursor').getAttribute('data-edge'),'left-above');
               await page.emulateMedia({reducedMotion:'reduce'});
               await page.waitForFunction(()=>!document.documentElement.classList.contains('fn-cursor-active'));
               await page.emulateMedia({reducedMotion:'no-preference'});
-
               await page.screenshot({path:'browser-artifacts/home-'+viewport.width+'.png'});
               await page.goto('http://127.0.0.1:4173/about/');
               await page.waitForSelector('html[data-app-ready]',{state:'attached'});
@@ -94,7 +99,7 @@ jobs:
 
               await page.locator('[data-ab-flip]').hover();
               await page.waitForFunction(()=>document.querySelector('.fn-field-cursor')?.dataset.mode==='turn');
-              assert.equal(await page.locator('.fn-arrow-label-text').textContent(),'TURN');
+              assert.equal(await page.locator('.fn-ink-label-text').textContent(),'TURN');
               await page.screenshot({path:'browser-artifacts/cursor-context-'+viewport.width+'.png'});
               await page.locator('[data-ab-flip]').click();
               assert.equal(await page.locator('[data-ab-flip]').getAttribute('aria-pressed'),'true');

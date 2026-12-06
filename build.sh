@@ -21,6 +21,21 @@ rm -rf site
 mkdir -p site
 cp index.html styles.css immersive.css app.js data.js site/
 cp -R assets src site/
+# Decode the generated cloud cutouts into actual WebP files. Verify every byte.
+node - <<'JS'
+const fs=require('node:fs'),crypto=require('node:crypto');
+for(const [name,hash] of Object.entries({
+ 'ribbon':'e6c02be77d99164d58c07fb2ecd21b2597381e4b31d35d996ae1e7743ebf37e1',
+ 'bank':'e7ff505da597c3e8908518a2fe762bc60e9d51dedaf2aec9033a295b7447bbe1'
+})){
+ const source='src/paper-cloud-'+name+'.webp.b64';
+ const bytes=Buffer.from(fs.readFileSync(source,'utf8').trim(),'base64');
+ if(crypto.createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('Cloud asset checksum mismatch: '+name);
+ fs.writeFileSync('site/src/paper-cloud-'+name+'.webp',bytes);
+ fs.rmSync('site/'+source,{force:true});
+}
+console.log('Generated paper cloud WebP cutouts verified and published');
+JS
 # The supplied expression pack is optional; publish it only when all source poses exist.
 node --input-type=module - <<'JS'
 import fs from 'node:fs';
@@ -44,7 +59,7 @@ const assets = ['cwit.webp','hero-paper-seam.webp','hero-paper-foreground.webp']
 if (assets.every(name => fs.existsSync('site/assets/img/' + name)) && fs.existsSync('site/src/hero-photo.css')) {
   const path = 'site/index.html';
   const html = fs.readFileSync(path, 'utf8');
-  fs.writeFileSync(path, html.replace('</head>', '<link rel="stylesheet" href="/src/hero-photo.css?v=5-cloud-passage"></head>'));
+  fs.writeFileSync(path, html.replace('</head>', '<link rel="stylesheet" href="/src/hero-photo.css?v=6-paper-cloud-native"></head>'));
   console.log('Hero artwork: photographic CWIT and torn-paper assets enabled');
 } else {
   console.log('Hero artwork: existing safe fallback (photographic assets not installed)');

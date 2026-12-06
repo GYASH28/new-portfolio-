@@ -38,6 +38,14 @@ for(const slug of slugs)assert.ok(fs.readFileSync(path.join(root,'sitemap.xml'),
 assert.deepEqual(errors,[],errors.join('\n'));
 if(process.env.PROTECTED_BASE){
  const diff=execFileSync('git',['diff','--name-only',process.env.PROTECTED_BASE,'HEAD','--','assets','data.js','src/avatar.mjs'],{encoding:'utf8'}).trim();
- assert.equal(diff,'','protected assets or project content changed:\n'+diff);
+ // The approved December hero redesign introduced exactly these ten assets.
+ // Pin their bytes to the pre-cursor revision; all other assets, avatar and
+ // project records still compare against the original protected baseline.
+ const approved='9416081912d9f4c500a3ac347e3d9b2ce4fa45fa';
+ const allowed=new Set(['cwit.webp','hero-assistant.png','hero-brain.png','hero-learning.png','hero-paper-foreground.webp','hero-paper-seam.webp','hero-systems.png','vox-brain.svg','vox-building.svg','vox-chip.svg'].map(name=>'assets/img/'+name));
+ const unexpected=diff.split('\n').filter(Boolean).filter(p=>!allowed.has(p));
+ assert.deepEqual(unexpected,[],'unexpected protected content changes');
+ const changedApproved=execFileSync('git',['diff','--name-only',approved,'HEAD','--',...allowed],{encoding:'utf8'}).trim();
+ assert.equal(changedApproved,'','approved hero artwork changed after baseline:\n'+changedApproved);
 }
 console.log('Repository integrity: '+routes.length+' generated routes, local HTML/CSS references, sitemap and protected files checked');

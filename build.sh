@@ -44,7 +44,7 @@ const assets = ['cwit.webp','hero-paper-seam.webp','hero-paper-foreground.webp']
 if (assets.every(name => fs.existsSync('site/assets/img/' + name)) && fs.existsSync('site/src/hero-photo.css')) {
   const path = 'site/index.html';
   const html = fs.readFileSync(path, 'utf8');
-  fs.writeFileSync(path, html.replace('</head>', '<link rel="stylesheet" href="/src/hero-photo.css?v=3-fullbleed"></head>'));
+  fs.writeFileSync(path, html.replace('</head>', '<link rel="stylesheet" href="/src/hero-photo.css?v=5-cloud-passage"></head>'));
   console.log('Hero artwork: photographic CWIT and torn-paper assets enabled');
 } else {
   console.log('Hero artwork: existing safe fallback (photographic assets not installed)');

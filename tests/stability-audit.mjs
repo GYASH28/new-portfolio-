@@ -41,8 +41,19 @@ async function open(page, route) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-function shot(page, name, animations = 'disabled') {
-  return page.screenshot({ path: directory('screenshots', name + '.png'), animations, scale: 'css', timeout: 10000 });
+async function shot(page, name, animations = 'disabled') {
+  const file = directory('screenshots', name + '.png');
+  const options = { animations, scale:'css', timeout:20000 };
+  if (process.env.QA_STABLE_SCREENSHOTS !== '1') return page.screenshot({ ...options,path:file });
+  let previous = await page.screenshot(options);
+  for (let attempt=0; attempt<4; attempt++) {
+    await page.waitForTimeout(300);
+    const current = await page.screenshot(options);
+    if (current.equals(previous)) break;
+    previous=current;
+  }
+  await fs.mkdir(path.dirname(file),{recursive:true});
+  await fs.writeFile(file,previous);
 }
 async function settle(page) {
   await page.evaluate(async () => {
@@ -92,7 +103,8 @@ async function visual(browser, engine) {
       const large = width === 1440 && dpr === 1;
       const small = width === 390 && dpr === 1;
       const routeSet = (large || small && engine === 'chromium') ? (large && !live && engine === 'chromium' ? [...routes,...aliases] : routes) : ['/', '/projects/', '/world/web/', '/project/brace/', '/about/', '/contact/'];
-      for (const route of (process.env.QA_HOME_ONLY === '1' ? ['/'] : routeSet)) {
+      const requestedRoutes = process.env.QA_ROUTES?.split(',') || (process.env.QA_HOME_ONLY === '1' ? ['/'] : null);
+      for (const route of requestedRoutes || routeSet) {
         const firstIssue = issues.length;
         const label = `${engine}-${width}x${height}-dpr${dpr}-${slug(route)}`;
         try {
@@ -211,6 +223,19 @@ async function journey(browser) {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Escape');
     await page.locator('#lightbox').waitFor({ state:'hidden' });
+  });
+  await step('world and case-study scroll states', async () => {
+    for (const key of ['web','education','engineering','ai']) {
+      await open(page,'/world/'+key+'/');
+      const travel = page.locator('.sp-travel');
+      await travel.evaluate(el => scrollTo({top:el.offsetTop + el.offsetHeight*.43,behavior:'instant'}));
+      await page.waitForTimeout(350);
+      await shot(page,'world-'+key+'-mid-scroll','allow');
+    }
+    await open(page,'/project/brace/');
+    await page.locator('.case-film-opening').evaluate(el => scrollTo({top:el.offsetTop + el.offsetHeight*.45,behavior:'instant'}));
+    await page.waitForTimeout(350);
+    await shot(page,'case-study-opening-scroll','allow');
   });
   await step('palette and guide', async () => {
     await open(page, '/about/');
@@ -483,6 +508,61 @@ async function inputs(browser, engine) {
   await mobile.close();
 }
 
+async function interaction(browser) {
+  const context = await browser.newContext({viewport:{width:1440,height:900}});
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.auditEvents = [];
+    try {
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (entry.interactionId) window.auditEvents.push({name:entry.name,id:entry.interactionId,duration:entry.duration});
+        }
+      }).observe({type:'event',durationThreshold:16,buffered:true});
+    } catch {}
+  });
+  await open(page,'/contact/');
+  const form = page.locator('[data-contact-form]');
+  assert.equal(await form.evaluate(element => element.checkValidity()),false);
+  await form.locator('[name=email]').fill('qa@example.invalid');
+  await form.locator('[name=subject]').fill('Local QA');
+  await form.locator('[name=message]').fill('Test data only');
+  assert.equal(await form.evaluate(element => element.checkValidity()),true);
+  const button = form.locator('[type=submit]');
+  const status = form.locator('[data-contact-status]');
+  await form.locator('[name=website]').evaluate(input => {input.value='synthetic';});
+  await button.click();
+  assert.match(await status.textContent(),/Could not prepare/);
+  await form.evaluate(element => {
+    element.querySelector('[name=website]').value='';
+    element.dataset.endpoint='/qa-local-contact';
+  });
+  await page.route('**/qa-local-contact',route => route.fulfill({status:503,body:'Unavailable'}));
+  await button.click();
+  await page.waitForFunction(() => document.querySelector('[data-contact-status]').textContent.includes('Could not send'));
+  await page.waitForFunction(() => !document.querySelector('[data-contact-form] [type=submit]').disabled);
+  await page.unroute('**/qa-local-contact');
+  await page.route('**/qa-local-contact',route => route.fulfill({json:{accepted:true}}));
+  await button.click();
+  await page.waitForFunction(() => document.querySelector('[data-contact-status]').textContent.includes('Message accepted'));
+  assert.equal(await form.locator('[name=message]').inputValue(),'');
+  await page.keyboard.press('Control+k');
+  await page.locator('#palette-input').fill('CircuitForge');
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/project/circuitforge/');
+  await page.locator('[data-image]').first().click();
+  await page.locator('#lightbox[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#lightbox').waitFor({state:'hidden'});
+  await page.waitForTimeout(150);
+  const events = await page.evaluate(() => window.auditEvents);
+  const durations = new Map();
+  for (const {id,duration} of events) durations.set(id,Math.max(durations.get(id) || 0,duration));
+  report.results.push({name:'contact validation, failure, retry, keyboard search and lightbox',
+    passed:true, capturedInteractions:durations.size,maxObservedMs:Math.max(0,...durations.values()),events});
+  await context.close();
+}
+
 async function trace(browser) {
   const context = await browser.newContext({ viewport:{ width:1440,height:900 } });
   const page = await context.newPage();
@@ -618,7 +698,7 @@ async function resilience(browser) {
 }
 
 await fs.mkdir(out, { recursive:true });
-const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs };
+const jobs = { visual, live:visual, journey, profile, memory, trace, resilience, history:historyDialogs, inputs, interaction };
 assert(jobs[mode], 'Unknown audit mode ' + mode);
 const selection = process.env.QA_ENGINES?.split(',') || (mode === 'visual' ? Object.keys(engines) : ['chromium']);
 for (const engine of selection) {

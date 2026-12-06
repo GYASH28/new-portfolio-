@@ -112,6 +112,7 @@ function primeExhibit(art, isMounted) {
 function mountAtlas() {
   const hub = document.querySelector('.atlas-hub');
   if (!hub) return;
+  unmount();
   const sections = [...hub.querySelectorAll('.atlas-chapter')];
   const links = [...hub.querySelectorAll('.atlas-index a:not(.atlas-all)')];
   const arts = sections.map(section => section.querySelector('.atlas-diorama'));
@@ -128,7 +129,7 @@ function mountAtlas() {
   const poses = arts.map(() => ({depth: 0, x: 0, y: 0}));
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const wake = () => {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    if (alive && !frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
   };
 
   function tick(now) {
@@ -277,7 +278,7 @@ function mountAtlas() {
   document.querySelector('#motion')?.addEventListener('click', () => queueMicrotask(preload), {signal});
   document.addEventListener('visibilitychange', wake, {signal});
   wake();
-  unmount = () => {
+  disposeWorld = () => {
     alive = false;
     ctl.abort();
     range.disconnect();
@@ -332,12 +333,17 @@ function world(key,worlds,projects){
   </section>
  </div>`
 }
-let unmount=()=>{};
+let disposeWorld=null;
+function unmount(){
+ const dispose=disposeWorld;
+ disposeWorld=null;
+ dispose?.();
+}
 function mount(k,projects){unmount();const travel=document.querySelector('.sp-travel');if(!travel)return;const stage=travel.querySelector('.sp-stage'),camera=travel.querySelector('.sp-camera'),view=travel.querySelector('.sp-viewport'),art=travel.querySelector('.atlas-diorama'),list=projects.filter(p=>p.archive?.group===k),buttons=[...travel.querySelectorAll('[data-sp-jump]')],objects=[...travel.querySelectorAll('[data-station]')],reduce=matchMedia('(prefers-reduced-motion: reduce)');const ctl=new AbortController(),signal=ctl.signal;let raf=0,active=-1,progress=0,mx=0,my=0,px=0,py=0,top=0,distance=1,visible=false,previous=0,jump=null;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 function measure(){const r=travel.getBoundingClientRect();top=r.top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);distance=Math.max(1,travel.offsetHeight-stage.offsetHeight)}
 function select(i){if(i===active)return;active=i;const p=list[i];stage.querySelector('.sp-station-name').textContent=p.name;stage.querySelector('.sp-station-tag').textContent=p.tagline||p.desc;stage.querySelector('.sp-station-evidence').textContent=p.evidence||p.archive?.meta||'Project record';stage.querySelector('.sp-case-link').href=path(p);for(const c of stage.querySelectorAll('.sp-position,.sp-station-count'))c.textContent=pad(i+1)+' / '+pad(list.length);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));objects.forEach((o,j)=>o.classList.toggle('is-active',j===i))}
-function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+function wake(){if(!signal.aborted&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
 function frame(t) {
   raf = 0;
   if (!travel.isConnected || document.hidden) return;
@@ -393,7 +399,12 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
  select(index);
  wake();
 }));
-measure();select(0);wake();unmount=()=>{ctl.abort();observer.disconnect();resize.disconnect();cancelAnimationFrame(raf);raf=0};
+measure();select(0);wake();
+disposeWorld=()=>{
+ ctl.abort();observer.disconnect();resize.disconnect();
+ cancelAnimationFrame(raf);cancelAnimationFrame(resizeFrame);
+ raf=resizeFrame=0;
+};
 }
-window.FieldWorlds={hub,world,mount,mountAtlas,unmount:()=>unmount()};
+window.FieldWorlds={hub,world,mount,mountAtlas,unmount};
 })();

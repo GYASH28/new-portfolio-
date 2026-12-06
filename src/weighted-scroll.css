@@ -1,10 +1,9 @@
-/* Page-wide elasticity. Clip only visual overflow; keep the native scroll
-   range, sticky scene layout, focus and fixed interface chrome unchanged. */
-.fn-page-scroll-frame{display:flow-root;overflow:clip;min-width:0}
-@media (prefers-reduced-motion:no-preference) and (any-pointer:fine){
- html:not(.paused) #main[data-page-stretch]{
-  scale:1 calc(1 + var(--fn-page-elastic,0)*.032);
-  transform-origin:50% var(--fn-page-pivot,50%);
+/* Weighted wheel response and local visual elasticity. No transform on main
+   or sticky scene wrappers; only existing artwork gets a tiny stretch. */
+@media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
+ html:not(.paused) [data-fn-elastic] :is(.ideas-portrait img,.ideas-paper,.ideas-art img,.exhibit-shot img,.capture img,.stage-node svg,.case-hero img,.gallery figure img,.about-photo img){
+  scale:1 calc(1 + var(--fn-local-stretch,0)*.028);
+  transform-origin:50% 50%;
  }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}

@@ -2,7 +2,7 @@
    Preserve existing assets, links, native scroll and the compact navigation. */
 html[data-route=home][data-hero-visible]{scrollbar-width:none}
 html[data-route=home][data-hero-visible]::-webkit-scrollbar{display:none}
-html[data-route=home][data-hero-visible] :is(#fn-assistant,.ruler,#probe,.dock-tools){visibility:hidden!important;pointer-events:none!important}
+html[data-route=home][data-hero-visible] :is(#fn-assistant,.ruler,#probe){visibility:hidden!important;pointer-events:none!important}
 html[data-route=home][data-hero-visible] #fn-assistant{display:none!important}
 html[data-route=home] .hero-pin>.hero[data-collage-art=transparent] .vox-building img{content:url('/assets/img/cwit.webp');clip-path:none;filter:grayscale(1) contrast(1.05);object-fit:contain}
 @media(min-width:901px){
@@ -708,3 +708,5 @@ html[data-route=home][data-hero-visible] .fn-editor-cursor[data-visible]{visibil
  html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{visibility:visible!important;pointer-events:auto!important;opacity:.88}
  html[data-route=home][data-hero-visible] header.dock.dock .dock-tools button{pointer-events:auto!important}
 }
+
+html[data-route=home][data-hero-visible] .dock-tools #fn-sound-toggle{display:inline-grid!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important}

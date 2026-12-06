@@ -183,3 +183,16 @@ html.paused .fn-ink-pigment-layer{display:none!important}
 .fn-ink-wake,.fn-ink-rest{display:none!important}
 .fn-ink-pigment-tile{opacity:.73}
 .fn-ink-cursor[data-moving] .fn-ink-seed{scale:1}
+
+/* Actual scene-background response. No body-level paint overlay, no tail.
+   A few small color patches sit inside the scene's isolated background
+   stacking context, underneath its artwork and interactive foreground. */
+.fn-page-ink{position:absolute!important;inset:0!important;z-index:-1!important;overflow:clip;pointer-events:none!important;contain:layout style;margin:0!important;padding:0!important;display:block!important}
+.fn-page-ink-mark{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:block;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(circle,#6ac4acb3 0%,#399d8b85 23%,#d4b56742 44%,transparent 70%);
+ transform:translate3d(0,0,0);margin:0;padding:0}
+.fn-page-ink-mark[data-ink-tone="1"]{background:radial-gradient(circle,#f1c66db3 0%,#e3ac4c85 24%,#c98c4540 44%,transparent 70%)}
+.fn-page-ink-mark[data-ink-tone="2"]{background:radial-gradient(circle,#e28a64aa 0%,#c45b4380 23%,#d7aa6540 45%,transparent 70%)}
+.fn-ink-particles{left:-90px;top:-90px;width:180px;height:180px}
+@media(prefers-reduced-motion:reduce),(hover:none){.fn-page-ink{display:none!important}}
+html.paused .fn-page-ink{display:none!important}

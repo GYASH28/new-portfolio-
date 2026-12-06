@@ -49,7 +49,7 @@ jobs:
               assert.equal(await page.locator('.fn-arrow-pointer').count(),1);
               assert.equal(await page.locator('.fn-cursor-ring').count(),0);
               assert.equal(await page.locator('.fn-dart-main,.fn-dart-wing,.fn-dart-fold').count(),3);
-              await page.mouse.move(206,130);
+              await page.mouse.move(206,130,{steps:5});
               await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('.fn-dart-motion').style.rotate)||0)>.1);
               await page.waitForFunction(()=>parseFloat(document.querySelector('.fn-dart-motion').style.rotate)===0);
               await page.mouse.move(180,125);

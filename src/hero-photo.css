@@ -559,3 +559,47 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
 .fn-hero-mist[data-active]::before{
  mask-image:linear-gradient(0deg,rgb(0 0 0 / calc(1 - var(--mist-lift,0))) 0%,#000 20%,#000 76%,rgb(0 0 0 / var(--mist-cover,0)) 100%);
 }
+
+/* Raster paper passage: two generated transparent cutouts, composited at
+   different depths. No SVG turbulence, live backdrop blur or animated masks. */
+.fn-hero-mist[data-active]::before{
+ background:#f0e5d0 url('/assets/img/grain.webp');opacity:var(--mist-core,0);
+ transform:translate3d(0,var(--mist-core-y,100%),0);
+ mask-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.fn-hero-mist .mist-bank{inset:auto;will-change:auto;background-repeat:no-repeat;background-size:100% 100%;background-position:center;filter:none!important}
+.fn-hero-mist[data-active] .mist-bank{will-change:transform,opacity}
+.fn-hero-mist .mist-bank.far{
+ left:-17%;top:-15%;width:134%;height:82%;
+ background-image:url('/src/paper-cloud-bank.webp');
+ opacity:var(--mist-far,0);
+ transform:translate3d(calc(var(--mist-lift,0)*12vw),calc((1 - var(--mist-cover,0))*123vh - var(--mist-lift,0)*140vh),0);
+}
+.fn-hero-mist .mist-bank.near{
+ left:-10%;top:38%;width:120%;height:65%;
+ background-image:url('/src/paper-cloud-ribbon.webp');
+ opacity:var(--mist-near,0);
+ transform:translate3d(calc(var(--mist-lift,0)*-8vw),calc((1 - var(--mist-cover,0))*79vh - var(--mist-lift,0)*155vh),0);
+}
+.fn-hero-mist .mist-bank.wisp{
+ left:-9%;top:10%;width:118%;height:48%;
+ background-image:url('/src/paper-cloud-ribbon.webp');
+ opacity:var(--mist-wisp,0);
+ transform:translate3d(calc(var(--mist-lift,0)*9vw),calc((1 - var(--mist-cover,0))*106vh - var(--mist-lift,0)*138vh),0) scaleX(-1);
+}
+.fn-hero-mist .mist-bank.linger{
+ left:0;top:0;width:100%;height:100%;
+ background-image:radial-gradient(ellipse at 15% 70%,#f7ead3aa,transparent 53%),radial-gradient(ellipse at 80% 90%,#f9f3e5c0,transparent 60%);
+ opacity:var(--mist-linger,0);transform:translate3d(0,calc(15vh - var(--mist-dissolve,0)*35vh),0);
+}
+/* Keep effects local; scrolling is compositor-native rather than a transformed
+   document. Suspend costly ambient paint while a transition is in flight. */
+html[data-scroll-moving] .fn-ideas-hero :is(.ideas-disc,.ideas-orbits,.ideas-float){animation-play-state:paused!important}
+html[data-scroll-moving] .fn-ideas-hero .ideas-word{filter:none!important}
+html:not([data-hero-visible]) .fn-ideas-hero :is(.ideas-disc,.ideas-orbits,.ideas-float){animation:none!important}
+html:not([data-hero-visible]) .fn-ideas-hero .ideas-glyph{animation:none!important}
+@media(max-width:900px){
+ .fn-hero-mist .mist-bank.far{left:-39%;width:178%;height:75%}
+ .fn-hero-mist .mist-bank.near{left:-40%;width:180%;height:58%}
+ .fn-hero-mist .mist-bank.wisp{left:-35%;width:170%;height:45%}
+}

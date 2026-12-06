@@ -37,12 +37,15 @@ for(const width of [360,390,430,768,1024,1280,1440,1920,2560]){
    if(path==='/'&&width>=1280&&await page.locator('.exhibit-pin').count()){
     const pin=await page.locator('.exhibit-pin').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,travel:el.offsetHeight-el.firstElementChild.offsetHeight}));
     assert(pin.travel>0,'exhibition has no scroll travel');
+    const poses=[];
     for(const q of [.05,.5,.95]){
      await page.evaluate(y=>scrollTo(0,y),pin.top+pin.travel*q);await page.waitForTimeout(600);
-     const state=await page.locator('#selected').evaluate(el=>({bounds:el.getBoundingClientRect().toJSON(),p:Number(el.parentElement.style.getPropertyValue('--p')),x:parseFloat(el.parentElement.style.getPropertyValue('--film-x')),width:innerWidth,height:innerHeight}));
+     const state=await page.locator('#selected').evaluate(el=>({bounds:el.getBoundingClientRect().toJSON(),p:Number(el.parentElement.style.getPropertyValue('--p')),slides:[...el.querySelectorAll('.exhibit-shot:not([data-exhibit-culled])')].map(s=>({index:Number(s.dataset.exhibitIndex),pose:s.style.transform})),width:innerWidth,height:innerHeight}));
      assert(Math.abs(state.bounds.top)<3&&Math.abs(state.bounds.height-state.height)<3,'exhibition not fullscreen '+JSON.stringify(state));
-     assert(Number.isFinite(state.x),'missing scroll transform');
+     assert(state.slides.length>=1&&state.slides.length<=3,'active exhibition slide culling');
+     assert(state.slides.every(s=>s.pose.startsWith('translate3d(')),'missing per-slide scroll transform');poses.push(state.p);
     }
+    assert(poses[0]<poses[1]&&poses[1]<poses[2],'exhibition scroll progress must advance');
     assert.equal(await page.locator('.exhibit-shot').count(),5);
    }
    if(path.startsWith('/world/')&&await page.locator('.sp-stage').count()){
@@ -67,7 +70,7 @@ const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'r
 try{await p.goto(base+'/world/web/');assert(await p.locator('.sp-object').count()===5);assert(await p.locator('.sp-stage').evaluate(el=>getComputedStyle(el).position!=='sticky'));}catch(e){failures.push('Reduced motion: '+e.message)}
 const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
  const errors=[];chat.on('pageerror',e=>errors.push(e.message));
- await chat.goto(base+'/');await chat.locator('#fn-launch').waitFor();
+ await chat.goto(base+'/');await chat.locator('.fn-intro').waitFor({state:'detached'});await chat.evaluate(()=>scrollTo(0,Math.ceil(document.querySelector('.hero-pin').offsetHeight+innerHeight*.25)));await chat.locator('#fn-launch').waitFor();
  assert.equal(await chat.locator('#fn-assistant').count(),1,'duplicate assistant');
  await chat.locator('#fn-launch').click();await chat.locator('#fn-panel').waitFor();
  await chat.waitForFunction(()=>{const c=document.querySelector('#fn-panel canvas'),a=document.querySelector('#fn-panel [data-guide-avatar] img');return (c&&!c.hidden)||(a?.complete&&a.naturalWidth>0)});
@@ -82,7 +85,7 @@ const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
  assert.equal(errors.length,0,errors.join('; '));
 }catch(e){failures.push('Chatbot: '+e.message)}await chat.close();
 const mobileChat=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});try{
- await mobileChat.goto(base+'/');await mobileChat.locator('#fn-launch').click();const rect=await mobileChat.locator('#fn-panel').boundingBox();assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=391&&rect.y+rect.height<=844,'chat overflow');
+ await mobileChat.goto(base+'/');await mobileChat.locator('.fn-intro').waitFor({state:'detached'});await mobileChat.evaluate(()=>scrollTo(0,Math.ceil(document.querySelector('.hero-pin').offsetHeight+innerHeight*.25)));await mobileChat.locator('#fn-launch').click();const rect=await mobileChat.locator('#fn-panel').boundingBox();assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=391&&rect.y+rect.height<=844,'chat overflow');
  assert(await mobileChat.locator('#fn-panel canvas').isHidden(),'reduced motion avatar not static');
  await mobileChat.screenshot({path:'docs/verification-artifacts/chatbot-390.png'});
 }catch(e){failures.push('Mobile chat: '+e.message)}await mobileChat.close();
@@ -96,17 +99,18 @@ for(const width of [390,1440]){
  try{
   await page.goto(base+'/?intro=1',{waitUntil:'domcontentloaded'});
   const intro=page.locator('[data-test-intro]');await intro.waitFor({state:'attached'});
-  assert.equal(await page.locator('.fn-contact-sheet .fn-specimen').count(),3,'editorial montage absent');
-  assert.equal(await page.locator('.fn-contact-sheet').count(),1,'continuous paper scene missing');
-  assert.equal(await page.locator('.fn-tear-curtain').count(),0,'disconnected overlay strips reintroduced');
+  assert.equal(await page.locator('.fn-v2-pieces path').count(),3,'three logo construction pieces');
+  assert.equal(await page.locator('.fn-v2-ground').count(),1,'intro ground missing');
+  assert.equal(await page.locator('.fn-v2-title').count(),2,'editorial typography missing');
+  assert.equal(await page.locator('.fn-v2-shutters i').count(),9,'cinematic handoff missing');
   await page.waitForFunction(()=>document.querySelector('[data-test-intro]')?.hasAttribute('data-running'));
   const total=await intro.evaluate(el=>parseFloat(el.style.getPropertyValue('--intro-time')));
   assert(total<=(width===390?3000:4500),'intro duration exceeds budget');
   const start=Date.now();
-  for(const [label,fraction] of [['ignition',.30],['contact-sheet',.60],['paper-tear',.76],['hero',.93]]){
+  for(const [label,fraction] of [['construction',.30],['type-specimen',.60],['handoff',.76],['hero',.93]]){
    const remaining=start+total*fraction-Date.now();if(remaining>0)await page.waitForTimeout(remaining);
-   if(label==='contact-sheet'){const scene=await page.locator('.fn-contact-sheet').evaluate(el=>({opacity:Number(getComputedStyle(el).opacity),clip:getComputedStyle(el).clipPath}));assert(scene.opacity>.98&&scene.clip.startsWith('polygon('),'sheet lost coverage')}
-   if(label==='hero'){assert.equal(await page.locator('.fn-contact-sheet').evaluate(el=>Number(getComputedStyle(el).opacity)),0,'sheet remained over hero')}
+   if(label==='construction')assert.ok(await page.locator('.fn-v2-logo').isVisible(),'construction mark not rendered');
+   if(label==='type-specimen')assert.ok(await page.locator('.fn-v2-title').first().isVisible(),'title not rendered');
    await page.screenshot({path:'docs/verification-artifacts/intro-'+width+'-'+label+'.png'});
   }
   await intro.waitFor({state:'detached',timeout:5500});assert.equal(await page.locator('html.fn-intro-playing').count(),0,'intro state retained');
@@ -118,7 +122,7 @@ for(const width of [390,1440]){
  }catch(e){failures.push('Intro '+width+': '+e.message)}finally{await context.close()}
 }
 const reducedIntro=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
-try{await reducedIntro.goto(base+'/?intro=1',{waitUntil:'domcontentloaded'});await reducedIntro.waitForTimeout(450);assert.equal(await reducedIntro.locator('[data-test-intro]').count(),0,'reduced intro persists');assert.equal(await reducedIntro.locator('.fn-contact-sheet').count(),0,'reduced motion showed moving montage')}catch(e){failures.push('Reduced intro: '+e.message)}finally{await reducedIntro.close()}
+try{await reducedIntro.goto(base+'/?intro=1',{waitUntil:'domcontentloaded'});await reducedIntro.waitForTimeout(450);assert.equal(await reducedIntro.locator('[data-test-intro]').count(),0,'reduced intro persists');assert.equal(await reducedIntro.locator('.fn-intro-v2').count(),0,'reduced motion showed moving intro')}catch(e){failures.push('Reduced intro: '+e.message)}finally{await reducedIntro.close()}
 
 await browser.close();
 fs.writeFileSync('docs/verification-artifacts/results.json',JSON.stringify({failures},null,2));

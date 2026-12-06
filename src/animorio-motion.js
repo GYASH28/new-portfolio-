@@ -12,7 +12,7 @@ const f=n=>Number(n.toFixed(3));
 g.FieldAnimorioModel=Object.freeze({phase});
 if(!g.document)return;
 let details=[],fieldSections=[],root=document.documentElement,main=null,lastY=-1,lastOff=null;
-function off(){return root.classList.contains('paused')||matchMedia('(prefers-reduced-motion: reduce)').matches}
+function off(){return root.classList.contains('paused')||reducedMotion.matches}
 function clean(){for(const d of details){d.el.classList.remove('fn-animo-detail');d.el.removeAttribute('data-animo-detail');for(const p of ['--animo-p','--animo-side','--animo-delay'])d.el.style.removeProperty(p)}details=[];fieldSections=[];main=null;lastY=-1;lastOff=null;release()}
 function mount(node,route){
  clean();main=node;if(!main)return;
@@ -36,9 +36,11 @@ function update(y,h,disabled,force=false,rawY=y){
 }
  // Magnetic button, adapted from the supplied demos, on actual controls only.
 const eligible='main .btn,main .textlink,main .atlas-enter,main .sp-case-link';
-let active=null;
-function release(){if(!active)return;active.style.removeProperty('--animo-mx');active.style.removeProperty('--animo-my');active.classList.remove('fn-animo-hover');active=null}
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||off())return release();const el=e.target.closest(eligible);if(!el||el.closest('.hero'))return release();if(active!==el){release();active=el;el.classList.add('fn-animo-hover');const r=el.getBoundingClientRect();el.dataset.animoDir=e.clientX<r.left+r.width/2?'left':'right'}const r=el.getBoundingClientRect();el.style.setProperty('--animo-mx',f(clamp((e.clientX-r.left-r.width/2)*.12,-5,5))+'px');el.style.setProperty('--animo-my',f(clamp((e.clientY-r.top-r.height/2)*.18,-4,4))+'px')},{passive:true});
+let active=null,hoverFrame=0,hoverEvent=null;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function release(){if(hoverFrame){cancelAnimationFrame(hoverFrame);hoverFrame=0}hoverEvent=null;if(!active)return;active.style.removeProperty('--animo-mx');active.style.removeProperty('--animo-my');active.classList.remove('fn-animo-hover');active=null}
+function paintMagnet(){hoverFrame=0;const e=hoverEvent;if(!e||!active||off()||!active.isConnected){release();return}const r=active.getBoundingClientRect();const x=f(clamp((e.x-r.left-r.width/2)*.12,-5,5))+'px',y=f(clamp((e.y-r.top-r.height/2)*.18,-4,4))+'px';if(active.style.getPropertyValue('--animo-mx')!==x)active.style.setProperty('--animo-mx',x);if(active.style.getPropertyValue('--animo-my')!==y)active.style.setProperty('--animo-my',y)}
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||off())return release();const el=e.target.closest(eligible);if(!el||el.closest('.hero'))return release();if(active!==el){release();const r=el.getBoundingClientRect();active=el;el.dataset.animoDir=e.clientX<r.left+r.width/2?'left':'right';el.classList.add('fn-animo-hover')}hoverEvent={x:e.clientX,y:e.clientY};if(!hoverFrame)hoverFrame=requestAnimationFrame(paintMagnet)},{passive:true});
 document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))release()});document.addEventListener('visibilitychange',release);
 // Animorio "Project list with a hugging brace": one moving indicator for the real ledger.
 let brace=null,braceHost=null;

@@ -13,6 +13,18 @@ vm.runInContext(block('routeHref','normalizeRouteLinks')+'\n'+line('navActive')+
 vm.runInContext("navActive(); updateHomeNav(0,900)",ctx);
 assert.equal(links[0].attrs.get('aria-current'),'page');
 assert.equal(props.get('--nav-active-w'),'90px');
+assert.equal(props.get('--nav-morph'),'0.0000');
+vm.runInContext("updateHomeNav(600,900)",ctx);
+const partial=Number(props.get('--nav-morph'));assert.ok(partial>0&&partial<.5,'scroll morph must begin gradually');
+vm.runInContext("updateHomeNav(750,900)",ctx);
+assert.ok(Number(props.get('--nav-morph'))>partial,'forward scroll advances morph');
+vm.runInContext("updateHomeNav(600,900)",ctx);
+assert.equal(Number(props.get('--nav-morph')),partial,'reverse scroll restores identical state');
+vm.runInContext("updateHomeNav(600,900,true)",ctx);assert.equal(props.get('--nav-morph'),'0.0000');
+vm.runInContext("updateHomeNav(850,900,true)",ctx);assert.equal(props.get('--nav-morph'),'1.0000');
+vm.runInContext("updateHomeNav(936,900)",ctx);assert.equal(props.get('--nav-morph'),'1.0000');
+vm.runInContext("updateHomeNav(0,900)",ctx);assert.equal(props.get('--nav-morph'),'0.0000');
+
 vm.runInContext("updateHomeNav(850,900)",ctx);
 assert.equal(nav.dataset.active,'projects');assert.ok(attrs.has('data-nav-compact'));assert.equal(links[1].attrs.get('aria-current'),'location');
 vm.runInContext("updateHomeNav(3400,900)",ctx);

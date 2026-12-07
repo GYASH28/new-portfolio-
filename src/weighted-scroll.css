@@ -1,3 +1,10 @@
+/* The stretch is set directly on the moving artwork. It does not inherit
+   through the surrounding scene's text, controls and SVG paths. */
+@property --fn-local-stretch {
+ syntax:"<number>";
+ inherits:false;
+ initial-value:0;
+}
 /* Weighted wheel response and local visual elasticity. No transform on main
    or sticky scene wrappers; only existing artwork gets a tiny stretch. */
 @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){

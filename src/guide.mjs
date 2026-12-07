@@ -64,8 +64,22 @@ async function initialize(){
  const art=$('.fn-character-art'),status=$('#fn-state'),caption=$('#fn-spoken-copy');
  const avatar=new NotebookAvatar({canvas:art.querySelector('canvas'),status,widget:art});
  const mini=new NotebookAvatar({canvas:$('.fn-launch-art canvas'),status:$('#fn-mini-state'),widget:launch});
- function miniRest(){clearTimeout(miniTimer);mini.close()}
- function miniReact(){if(panel.open||document.hidden||!motionAllowed())return;clearTimeout(miniTimer);mini.open();miniTimer=setTimeout(miniRest,1900)}
+ const root=document.documentElement;
+ const launcherHidden=()=>root.hasAttribute('data-footer-visible')&&!host.matches(':focus-within')||
+  root.dataset.route==='home'&&root.hasAttribute('data-hero-visible');
+ function miniRest(){
+  clearTimeout(miniTimer);
+  if(mini.state!=='closed')mini.close();
+ }
+ function miniReact(){
+  if(panel.open||launcherHidden()||!motionAllowed())return;
+  clearTimeout(miniTimer);mini.open();miniTimer=setTimeout(miniRest,1900);
+ }
+ const stopHiddenPreview=()=>{if(launcherHidden())miniRest()};
+ new MutationObserver(stopHiddenPreview).observe(root,{
+  attributes:true,attributeFilter:['data-hero-visible','data-footer-visible','data-route']
+ });
+ host.addEventListener('focusout',()=>queueMicrotask(stopHiddenPreview));
  launch.addEventListener('pointerenter',()=>{miniReact();gesture('curious')});launch.addEventListener('pointerleave',()=>gesture('idle'));document.addEventListener('visibilitychange',()=>{if(document.hidden)miniRest()});
  function syncViewport(){
   const viewport=window.visualViewport;
@@ -90,7 +104,12 @@ async function initialize(){
  if(route==='projects')return {title:'Project worlds',hint:'Choose a world together',copy:'Not sure where to start? Tell me what interests you.',question:'Explore all projects'};
  if(route==='about')return {title:'About',hint:'Get to know the builder',copy:'Ask about the background, skills or projects.',question:'About Yash'};
  if(route==='contact')return {title:'Contact',hint:'Start a conversation',copy:'Looking to collaborate? I can point you to the right contact.',question:'Contact Yash'};
- const pin=document.querySelector('.exhibit-pin'),rect=pin?.getBoundingClientRect();if(rect&&rect.top<=innerHeight*.15&&rect.bottom>=innerHeight*.8){let active=pin.querySelector('[data-exhibit-jump][aria-pressed=true]');let i=Number(active?.dataset.exhibitJump||0),name=pin.querySelector('[data-exhibit-index="'+i+'"] h3')?.textContent,p=catalog.find(x=>x.name===name);if(p)return {title:p.name,hint:'Get the story behind it',copy:'Curious about '+p.name+'? I can walk you through the record.',question:'Tell me about '+p.name,slug:p.slug};}
+ const pin=document.querySelector('.exhibit-pin');
+ const measured=Number.isFinite(pin?._top)&&Number.isFinite(pin?._height);
+ const rect=measured?null:pin?.getBoundingClientRect();
+ const top=measured?pin._top-scrollY:rect?.top;
+ const height=measured?pin._height:rect?.height;
+ if(pin&&top<=innerHeight*.15&&top+height>=innerHeight*.8){let active=pin.querySelector('[data-exhibit-jump][aria-pressed=true]');let i=Number(active?.dataset.exhibitJump||0),name=pin.querySelector('[data-exhibit-index="'+i+'"] h3')?.textContent,p=catalog.find(x=>x.name===name);if(p)return {title:p.name,hint:'Get the story behind it',copy:'Curious about '+p.name+'? I can walk you through the record.',question:'Tell me about '+p.name,slug:p.slug};}
  return {title:'Field Notes',hint:'Explore the work together',copy:'Find a project, compare ideas, or discover a world.',question:'Explore all projects'};
  }
  function refreshContext(){const c=getContext();if(currentContext?.title===c.title&&currentContext?.hint===c.hint)return;const hadContext=currentContext!==null;currentContext=c;scheduleRoam(true);gesture('discover');$('#fn-context-title').textContent=c.title;$('#fn-context-action').textContent=c.slug?'Ask about '+c.title:'Explore this page';$('#fn-companion-label').textContent='Explore with me';$('#fn-companion-hint').textContent=c.hint;if(!panel.open&&hadContext)miniReact()}

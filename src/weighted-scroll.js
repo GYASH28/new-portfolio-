@@ -42,20 +42,60 @@ for(const ev of ['pointerdown','touchstart','keydown','popstate','pagehide','res
 document.addEventListener('visibilitychange',cancel);reduce.addEventListener('change',cancel);
 // Scene-local elasticity: only the visible artwork layer stretches. The page,
 // sticky containers and their scroll geometry are never transformed.
+const elasticArtwork='.ideas-portrait img,.ideas-paper,.ideas-art img,.ideas-disc,.ideas-building,.exhibit-shot img,.capture img,.stage-node svg,.case-hero img,.gallery figure img,.about-photo img';
 let surface=null,elastic=0,lastValue='',localLayers=[],previous=null;
-function resetStretch(){elastic=0;if(previous){previous.style.removeProperty('--fn-local-stretch');previous.removeAttribute('data-fn-elastic');previous=null}lastValue=''}
-function measure(){nestedCache=new WeakMap();max=Math.max(0,document.documentElement.scrollHeight-g.innerHeight);if(surface){localLayers=[...surface.querySelectorAll('.hero-pin,.exhibit-pin,.sheet,.end-cover')].filter(el=>!el.parentElement.closest('.sheet,.exhibit-pin,.hero-pin')).map(el=>{const r=el.getBoundingClientRect();return {el,top:r.top+g.scrollY,end:r.bottom+g.scrollY}})}}
+function releaseLayer(){
+ if(!previous)return;
+ previous.el.removeAttribute('data-fn-elastic');
+ for(const el of previous.artwork)el.style.removeProperty('--fn-local-stretch');
+ previous=null;
+ lastValue='';
+}
+function resetStretch(){elastic=0;releaseLayer()}
+function measure(){
+ nestedCache=new WeakMap();
+ max=Math.max(0,document.documentElement.scrollHeight-g.innerHeight);
+ if(!surface)return;
+ const y=g.scrollY;
+ const known=new Map(localLayers.map(layer=>[layer.el,layer]));
+ localLayers=[...surface.querySelectorAll('.hero-pin,.exhibit-pin,.sheet,.end-cover')]
+  .filter(el=>!el.parentElement.closest('.sheet,.exhibit-pin,.hero-pin'))
+  .map(el=>{
+   const r=el.getBoundingClientRect();
+   const layer=known.get(el)||{el,artwork:null};
+   layer.top=r.top+y;layer.end=r.bottom+y;
+   return layer;
+  });
+ if(previous){
+  if(!localLayers.includes(previous))releaseLayer();
+  else{
+   for(const el of previous.artwork)el.style.removeProperty('--fn-local-stretch');
+   previous.artwork=[...previous.el.querySelectorAll(elasticArtwork)];
+   for(const el of previous.artwork)el.style.setProperty('--fn-local-stretch',lastValue);
+  }
+ }
+}
 function mount(main){resetStretch();surface=main;localLayers=[];if(main)measure()}
 function stretch(dt,velocity,off){
  if(!surface||off||!fine.matches||reduce.matches){resetStretch();return false}
  const target=active?stretchTarget(velocity):0;
  elastic=advanceStretch(elastic,target,dt);
- if(elastic===0&&target===0){if(previous)resetStretch();return false}
+ if(elastic===0&&target===0){releaseLayer();return false}
  const center=g.scrollY+g.innerHeight*.5;
- const node=localLayers.find(x=>center>=x.top&&center<x.end)?.el;
- if(node!==previous){if(previous){previous.removeAttribute('data-fn-elastic');previous.style.removeProperty('--fn-local-stretch')}previous=node;lastValue='';if(node)node.setAttribute('data-fn-elastic','')}
+ const layer=localLayers.find(x=>center>=x.top&&center<x.end)||null;
+ if(layer!==previous){
+  releaseLayer();
+  previous=layer;
+  if(layer){
+   layer.artwork=[...layer.el.querySelectorAll(elasticArtwork)];
+   layer.el.setAttribute('data-fn-elastic','');
+  }
+ }
  const value=elastic.toFixed(3);
- if(node&&value!==lastValue){node.style.setProperty('--fn-local-stretch',value);lastValue=value}
+ if(layer&&value!==lastValue){
+  for(const el of layer.artwork)el.style.setProperty('--fn-local-stretch',value);
+  lastValue=value;
+ }
  return true;
 }
 g.FieldWeightedScroll=Object.freeze({connect,step,cancel,mount,measure,stretch});

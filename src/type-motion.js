@@ -93,17 +93,20 @@ function measure(){
  for(const t of targets){t.el.style.removeProperty('--type-p');t.el.removeAttribute('data-type-active');t.el.removeAttribute('data-type-distorting')}
  for(const t of targets){const r=t.el.getBoundingClientRect();t.top=r.top+g.scrollY;t.height=r.height;t.last=-1}
 }
+const wideGallery=g.matchMedia('(min-width:1051px) and (min-height:701px)');
 function update(y,h,off){
  for(const t of targets){
   const gallery=t.driver==='gallery'||t.driver==='arrival';
-  if(gallery&&matchMedia('(min-width:1051px) and (min-height:701px)').matches&&!off)continue;
+  if(gallery&&wideGallery.matches&&!off)continue;
   const p=off?1:progress(y,h,t.top);
   const q=Math.round(p*1000)/1000;
   if(q===t.last)continue;
   t.last=q;t.el.style.setProperty(gallery?'--type-fallback-p':'--type-p',String(q));
-  t.el.toggleAttribute('data-type-active',!off&&q<1);
+  const active=!off&&q<1;
+  if(t.el.hasAttribute('data-type-active')!==active)t.el.toggleAttribute('data-type-active',active);
   if(t.effect==='distort'&&displacement){
-   t.el.toggleAttribute('data-type-distorting',!off&&q>0&&q<1);
+   const distorting=active&&q>0;
+   if(t.el.hasAttribute('data-type-distorting')!==distorting)t.el.toggleAttribute('data-type-distorting',distorting);
    const scale=q<=0||q>=1||off?0:Math.round(Math.sin(q*Math.PI)*8*10)/10;
    if(scale!==lastScale){lastScale=scale;displacement.setAttribute('scale',String(scale))}
   }

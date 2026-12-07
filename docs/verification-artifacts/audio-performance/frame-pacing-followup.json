@@ -1,0 +1,242 @@
+{
+  "gpu": "ANGLE (Intel, Mesa Intel(R) HD Graphics 530 (SKL GT2), OpenGL ES 3.2 Mesa 26.2.4-1ubuntu1~26.04.1)",
+  "captures": [
+    {
+      "name": "pointer",
+      "ed": "before",
+      "frames": 35,
+      "medianMs": 66.59999999999945,
+      "p95Ms": 83.40000000000055,
+      "maxMs": 133.4000000000001,
+      "forced": {
+        "": 187.9,
+        "flush": 40.599999999999994
+      },
+      "styleMs": 451.2,
+      "taskMs": 894.179
+    },
+    {
+      "name": "pointer",
+      "ed": "after",
+      "frames": 29,
+      "medianMs": 66.70000000000027,
+      "p95Ms": 116.60000000000036,
+      "maxMs": 150,
+      "forced": {
+        "": 217.59999999999997,
+        "flush": 27.900000000000002
+      },
+      "styleMs": 423.98600000000005,
+      "taskMs": 974.014
+    },
+    {
+      "name": "pointer",
+      "ed": "after",
+      "frames": 33,
+      "medianMs": 66.69999999999982,
+      "p95Ms": 100,
+      "maxMs": 150,
+      "forced": {
+        "": 218,
+        "flush": 21.5
+      },
+      "styleMs": 474.002,
+      "taskMs": 922.5100000000001
+    },
+    {
+      "name": "pointer",
+      "ed": "before",
+      "frames": 52,
+      "medianMs": 33.30000000000018,
+      "p95Ms": 83.39999999999964,
+      "maxMs": 133.30200000000013,
+      "forced": {
+        "flush": 69,
+        "": 55.50000000000001
+      },
+      "styleMs": 482.64700000000005,
+      "taskMs": 987.4240000000001
+    },
+    {
+      "name": "cloud",
+      "ed": "before",
+      "frames": 53,
+      "medianMs": 33.30000000000018,
+      "p95Ms": 116.69999999999982,
+      "maxMs": 149.89999999999964,
+      "forced": {
+        "flush": 15.700000000000001
+      },
+      "styleMs": 869.6850000000001,
+      "taskMs": 1361.429
+    },
+    {
+      "name": "cloud",
+      "ed": "after",
+      "frames": 64,
+      "medianMs": 33.30000000000018,
+      "p95Ms": 66.59999999999991,
+      "maxMs": 100,
+      "forced": {},
+      "styleMs": 1121.563,
+      "taskMs": 1706.104
+    },
+    {
+      "name": "cloud",
+      "ed": "after",
+      "frames": 35,
+      "medianMs": 50.09999999999991,
+      "p95Ms": 116.69999999999982,
+      "maxMs": 133.30000000000018,
+      "forced": {
+        "": 6.7,
+        "app.js": 32.9,
+        "savePosition": 0,
+        "flush": 13
+      },
+      "styleMs": 921.7570000000001,
+      "taskMs": 1334.963
+    },
+    {
+      "name": "cloud",
+      "ed": "before",
+      "frames": 37,
+      "medianMs": 50,
+      "p95Ms": 116.59999999999991,
+      "maxMs": 166.69999999999982,
+      "forced": {
+        "app.js": 66.2,
+        "flush": 0,
+        "savePosition": 0,
+        "guide.mjs": 0,
+        "loop": 20.2
+      },
+      "styleMs": 915.8980000000001,
+      "taskMs": 1485.651
+    },
+    {
+      "name": "exhibition",
+      "ed": "before",
+      "frames": 38,
+      "medianMs": 50,
+      "p95Ms": 100.10000000000036,
+      "maxMs": 133.30000000000018,
+      "forced": {
+        "loop": 27.5,
+        "flush": 0.9,
+        "guide.mjs": 30.4,
+        "": 442.40000000000003,
+        "app.js": 7.5
+      },
+      "styleMs": 1145.872,
+      "taskMs": 1601.109
+    },
+    {
+      "name": "exhibition",
+      "ed": "after",
+      "frames": 31,
+      "medianMs": 66.59999999999991,
+      "p95Ms": 150,
+      "maxMs": 183.20000000000027,
+      "forced": {
+        "app.js": 19.9,
+        "flush": 17.2,
+        "loop": 35.2,
+        "guide.mjs": 3.2,
+        "": 614.8000000000001
+      },
+      "styleMs": 1108.057,
+      "taskMs": 1634.089
+    },
+    {
+      "name": "exhibition",
+      "ed": "after",
+      "frames": 42,
+      "medianMs": 49.90000000000009,
+      "p95Ms": 100,
+      "maxMs": 100,
+      "forced": {
+        "loop": 28.6,
+        "": 360.80000000000007
+      },
+      "styleMs": 1079.218,
+      "taskMs": 1538.608
+    },
+    {
+      "name": "exhibition",
+      "ed": "before",
+      "frames": 42,
+      "medianMs": 49.899999999999636,
+      "p95Ms": 83.30000000000018,
+      "maxMs": 100,
+      "forced": {
+        "guide.mjs": 14.3,
+        "": 433.5,
+        "loop": 0
+      },
+      "styleMs": 1260.491,
+      "taskMs": 1786.9440000000002
+    },
+    {
+      "name": "projects",
+      "ed": "before",
+      "frames": 27,
+      "medianMs": 66.70000000000027,
+      "p95Ms": 116.70000000000005,
+      "maxMs": 166.60000000000014,
+      "forced": {
+        "guide.mjs": 2
+      },
+      "styleMs": 151.264,
+      "taskMs": 520.8040000000001
+    },
+    {
+      "name": "projects",
+      "ed": "after",
+      "frames": 34,
+      "medianMs": 66.69999999999982,
+      "p95Ms": 99.89999999999964,
+      "maxMs": 100,
+      "forced": {
+        "guide.mjs": 4
+      },
+      "styleMs": 178.74900000000002,
+      "taskMs": 566.7099999999999
+    },
+    {
+      "name": "projects",
+      "ed": "after",
+      "frames": 30,
+      "medianMs": 66.69999999999982,
+      "p95Ms": 116.69999999999982,
+      "maxMs": 116.70000000000005,
+      "forced": {
+        "app.js": 1.4
+      },
+      "styleMs": 159.763,
+      "taskMs": 600.567
+    },
+    {
+      "name": "projects",
+      "ed": "before",
+      "frames": 26,
+      "medianMs": 83.29999999999973,
+      "p95Ms": 166.70000000000027,
+      "maxMs": 183.29999999999973,
+      "forced": {
+        "app.js": 5.7,
+        "savePosition": 0,
+        "flush": 0
+      },
+      "styleMs": 221.80999999999997,
+      "taskMs": 748.064
+    }
+  ],
+  "viewport": [
+    1440,
+    900
+  ],
+  "baselineCommit": "2fcf1f4f9926cb7bd6c3a2d7f98f038e197c4486",
+  "method": "GPU-enabled headless Chrome on Intel HD Graphics 530. Two runs per build with identical wall-clock motion poses. requestAnimationFrame intervals are not physical presentation.",
+  "candidateNote": "The subsequent candidate also avoids an exhibition geometry read in the companion and preserves the visible footer focus case. Final build and motion smoke passed independently."
+}

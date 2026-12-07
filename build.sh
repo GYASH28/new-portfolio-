@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+node --check src/frame-clock.js
+node tests/frame-clock.mjs
 node --check app.js
 node tests/runtime-regression.mjs
 node --check data.js

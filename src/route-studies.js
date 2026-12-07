@@ -59,7 +59,7 @@
   vt.ready.catch(()=>{});
   vt.updateCallbackDone.catch(()=>{});
   const finished=vt.finished.catch(()=>{}).finally(clean);
-  return {finished,cancel:()=>{vt.skipTransition();clean()},complete:()=>{try{apply()}finally{vt.skipTransition();clean()}}};
+  return {ready:vt.ready,finished,cancel:()=>{vt.skipTransition();clean()},complete:()=>{try{apply()}finally{vt.skipTransition();clean()}}};
  }
  function prepare(kind){if(kind==='reconstruct'&&g.document&&!maskStyle?.isConnected)fragmentFrames()}
  g.FieldRouteStudies=Object.freeze({choose,transition,prepare});

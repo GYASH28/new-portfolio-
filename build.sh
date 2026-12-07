@@ -14,6 +14,7 @@ node --check src/type-motion.js
 node --check src/source-showcase.js
 node --check src/case-film.js
 node --check src/interaction-craft.js
+node --check src/field-audio.js
 node --check src/hero-particles.js
 node --check src/scroll-seams.js
 node --check src/animorio-motion.js
@@ -23,52 +24,10 @@ rm -rf site
 mkdir -p site
 cp index.html styles.css immersive.css app.js data.js site/
 cp -R assets src site/
-# Download the complete CC0 DAEDAL UI library, published by its creator.
-# Preserve original WAV files; select a coherent subset for playback.
-python3 - <<'PY'
-import io, json, pathlib, re, urllib.request, zipfile
-out=pathlib.Path('site/assets/audio')
-out.mkdir(parents=True,exist_ok=True)
-url='https://github.com/luciansofronie/daedal-downloads/releases/download/packs-v1/DAEDAL_UI_Sounds.zip'
-fallback={'click':'ready-click-05','switchOn':'ready-toggle-05','switchOff':'ready-toggle-05','select':'short-ui-menu-05','open':'short-ui-modal-05','close':'short-ui-swipe-05','confirm':'short-ui-confirm-05','success':'ready-success-05','error':'short-ui-error-05'}
-mapping={k:'https://sfxmint.com/dl/'+v+'.mp3' for k,v in fallback.items()}
-source='SFXMint Crisp UI (CC0), hosted fallback'
-try:
- req=urllib.request.Request(url,headers={'User-Agent':'FieldNotes-build/1.0'})
- with urllib.request.urlopen(req,timeout=15) as response: data=response.read(20_000_001)
- if len(data)>20_000_000: raise ValueError('Archive exceeds size budget')
- with zipfile.ZipFile(io.BytesIO(data)) as z:
-  wavs=[]
-  for f in z.infolist():
-   if f.is_dir() or not f.filename.lower().endswith('.wav') or f.file_size>4_000_000: continue
-   buf=z.read(f)
-   if buf[:4]!=b'RIFF' or buf[8:12]!=b'WAVE': continue
-   name=pathlib.PurePosixPath(f.filename).name
-   safe=re.sub(r'[^A-Za-z0-9_.-]','_',name)
-   if not safe: continue
-   wavs.append((name.lower(),safe,buf))
-  if len(wavs)<30: raise ValueError('Incomplete library: '+str(len(wavs)))
-  lib=out/'daedal'; lib.mkdir(exist_ok=True)
-  for _,name,buf in wavs: (lib/name).write_bytes(buf)
-  choices={'click':['click'],'switchOn':['toggle_on','switch_on','toggle','switch'],'switchOff':['toggle_off','switch_off','toggle','switch'],'select':['click','pop'],'open':['swipe_up','swipe','whoosh'],'close':['swipe_down','swipe','whoosh'],'confirm':['notification','notify','notif','pop'],'success':['notification','notify','notif','pop'],'error':['click','pop']}
-  used=set()
-  for role,terms in choices.items():
-   hits=[]
-   for term in terms:
-    hits=[v for v in wavs if term in v[0] and v[1] not in used]
-    if hits: break
-   if not hits: hits=wavs
-   hits.sort(key=lambda v:(v[1] in used, 'long' in v[0],len(v[2])))
-   chosen=hits[0];used.add(chosen[1]);mapping[role]='/assets/audio/daedal/'+chosen[1]
-  source='DAEDAL UI Sounds v1, CC0 1.0; '+str(len(wavs))+' original WAV files'
-  print('Downloaded complete UI library:',len(wavs),'files',json.dumps(mapping))
-except Exception as exc:
- print('DAEDAL archive unavailable at build time; use documented CC0 Crisp UI remote links:',repr(exc))
-(out/'sound-map.json').write_text(json.dumps({'source':source,'sounds':mapping}))
-(out/'CREDITS.txt').write_text(source+'\nhttps://daedal.art/resources/ui-sounds/\n'+url+'\nhttps://sfxmint.com/sets/ui-crisp\n')
-for name in ['ui-mechanical-pack.json','ui-sound-pack.json']:
- (pathlib.Path('site/src')/name).unlink(missing_ok=True)
-PY
+# Publish a small cue index derived from the pinned local files.
+node scripts/build-audio.cjs
+# The two superseded palettes remain in source history and are excluded from playback.
+rm -f site/src/ui-mechanical-pack.json site/src/ui-sound-pack.json
 # Decode the generated cloud cutouts into actual WebP files. Verify every byte.
 node - <<'JS'
 const fs=require('node:fs'),crypto=require('node:crypto');

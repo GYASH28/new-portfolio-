@@ -46,7 +46,7 @@ function roll({focus=false}={}){
  if(!still){root.classList.add('fn-intro-playing');root.style.setProperty('--intro-time',total+'ms')}
  document.body.append(curtain);releaseCover();observer.observe(root,{attributes:true,attributeFilter:['class','data-route']});
  const skip=curtain.querySelector('button');if(focus&&skip)skip.focus({preventScroll:true});
- skip?.addEventListener('click',done,opt);
+ skip?.addEventListener('click',event=>{window.FieldAudio?.play('activate',event);done()},opt);
  document.addEventListener('keydown',done,{...opt,capture:true});
  document.addEventListener('pointerdown',e=>{if(!skip?.contains(e.target))done()},{...opt,capture:true,passive:true});
  document.addEventListener('wheel',done,{...opt,capture:true,passive:true});
@@ -56,5 +56,5 @@ function roll({focus=false}={}){
  for(const im of curtain.querySelectorAll('.fn-specimen img')){const ready=()=>{if(!finished&&(!started||performance.now()-started<total*.32)&&im.naturalWidth>0)im.dataset.ready=''};if(im.complete)ready();else im.decode().then(ready,()=>{});}
  frame=requestAnimationFrame(()=>{if(finished)return;started=performance.now();curtain.dataset.running='';const counter=curtain.querySelector('.fn-v2-number');const count=t=>{if(finished)return;const p=Math.min(1,(t-started)/(total*.32));if(counter)counter.textContent=String(Math.round(100*(1-Math.pow(1-p,2)))).padStart(2,'0');if(p<1)frame=requestAnimationFrame(count)};frame=requestAnimationFrame(count);timer=setTimeout(done,total)});
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-intro-replay]')){window.scrollTo({top:0,behavior:'instant'});roll({focus:true})}});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-intro-replay]')){window.FieldAudio?.resetCloud();window.FieldAudio?.play('activate',e);window.scrollTo({top:0,behavior:'instant'});roll({focus:true})}});
 if(root.dataset.route==='home'&&(force||!hasRun())&&!document.hidden){try{roll()}catch(err){releaseCover();console.warn('Opening film unavailable',err)}}else releaseCover();

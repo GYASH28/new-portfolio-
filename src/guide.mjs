@@ -55,8 +55,8 @@ async function initialize(){
   host.style.setProperty('--roam-x',(x-(innerWidth-edge-w))+'px');host.style.setProperty('--roam-y',(y-(innerHeight-bottom-h))+'px');gesture('travel');
  }
  function scheduleRoam(force=false){clearTimeout(moveTimer);moveTimer=setTimeout(()=>{if(!roamFrame)roamFrame=requestAnimationFrame(()=>{roamFrame=0;place(force)})},force?80:300)}
- roamToggle.addEventListener('click',()=>{roaming=!roaming;host.dataset.roam=String(roaming);roamToggle.textContent=roaming?'Roam on':'Roam off';roamToggle.setAttribute('aria-pressed',String(roaming));if(!roaming)homePosition();else scheduleRoam(true)});
- expand.addEventListener('click',()=>{const on=host.classList.toggle('fn-expanded');expand.setAttribute('aria-pressed',String(on));expand.textContent=on?'Stage':'Focus';expand.setAttribute('aria-label',on?'Stage view':'Focus interview on transcript');gesture('proud')});
+ roamToggle.addEventListener('click',event=>{roaming=!roaming;window.FieldAudio?.toggle(roaming,event);host.dataset.roam=String(roaming);roamToggle.textContent=roaming?'Roam on':'Roam off';roamToggle.setAttribute('aria-pressed',String(roaming));if(!roaming)homePosition();else scheduleRoam(true)});
+ expand.addEventListener('click',event=>{const on=host.classList.toggle('fn-expanded');window.FieldAudio?.toggle(on,event);expand.setAttribute('aria-pressed',String(on));expand.textContent=on?'Stage':'Focus';expand.setAttribute('aria-label',on?'Stage view':'Focus interview on transcript');gesture('proud')});
  addEventListener('resize',()=>scheduleRoam(true),{passive:true});addEventListener('scroll',()=>scheduleRoam(),{passive:true});reduced.addEventListener('change',()=>{homePosition();scheduleRoam(true)});
  
  const $=s=>host.querySelector(s),panel=$('#fn-panel'),launch=$('#fn-launch'),input=$('#fn-input'),log=$('#fn-log'),chips=$('.fn-suggestions'),form=$('#fn-form');
@@ -79,8 +79,8 @@ async function initialize(){
  try{let saved=JSON.parse(sessionStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.history)){history=saved.history.slice(-24);state={last:typeof saved.last==='string'?saved.last:null}}}catch{}
  function save(){try{sessionStorage.setItem(key,JSON.stringify({history:history.slice(-24),last:state.last}))}catch{}}
  function safeUrl(h){try{let u=new URL(h,location.origin);return (u.protocol==='http:'||u.protocol==='https:')&&(u.origin===location.origin||u.protocol==='https:')?u.href:null}catch{return null}}
- function renderMessage(item){if(!item.user)caption.textContent=item.compare?item.links.map(l=>l.label).join(' versus '):String(item.text).split(/\n+/,1)[0].slice(0,210);const row=document.createElement('article');row.className='fn-message '+(item.user?'fn-user':'fn-guide');const label=document.createElement('span');label.className='fn-message-label';label.textContent=item.user?'YOU':'FIELD NOTES';row.append(label);const text=document.createElement('p');text.textContent=item.text;row.append(text);if(Array.isArray(item.links)&&item.links.length){const list=document.createElement('div');list.className='fn-links'+(item.compare?' fn-compare-links':'');for(const l of item.links){const url=safeUrl(l.href);if(!url)continue;const a=document.createElement('a');a.href=url;a.className='fn-result';if(new URL(url).origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer'}const p=catalog.find(p=>p.slug===l.project);if(p?.images?.[0]?.src){const im=document.createElement('img');im.src='/'+p.images[0].src.replace(/^\//,'');im.alt='';im.loading='lazy';a.append(im)}const copy=document.createElement('span');const title=document.createElement('strong');title.textContent=l.label;copy.append(title);if(p){let note=document.createElement('small');note.textContent=p.category;copy.append(note);if(item.compare){const desc=document.createElement('small');desc.textContent=p.desc||p.tagline||'';copy.append(desc)}}a.append(copy);const arrow=document.createElement('i');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';a.append(arrow);list.append(a)}row.append(list)}if(!item.user){const copy=document.createElement('button');copy.type='button';copy.className='fn-copy';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(item.text);copy.textContent='Copied';gesture('delight')}catch{copy.textContent='Copy unavailable'}});row.append(copy)}log.append(row);while(log.children.length>26)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
- function suggestions(list){chips.replaceChildren();for(const s of list.slice(0,3)){const b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',()=>submit(s));chips.append(b)}}
+ function renderMessage(item){if(!item.user)caption.textContent=item.compare?item.links.map(l=>l.label).join(' versus '):String(item.text).split(/\n+/,1)[0].slice(0,210);const row=document.createElement('article');row.className='fn-message '+(item.user?'fn-user':'fn-guide');const label=document.createElement('span');label.className='fn-message-label';label.textContent=item.user?'YOU':'FIELD NOTES';row.append(label);const text=document.createElement('p');text.textContent=item.text;row.append(text);if(Array.isArray(item.links)&&item.links.length){const list=document.createElement('div');list.className='fn-links'+(item.compare?' fn-compare-links':'');for(const l of item.links){const url=safeUrl(l.href);if(!url)continue;const a=document.createElement('a');a.href=url;a.className='fn-result';if(new URL(url).origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer'}const p=catalog.find(p=>p.slug===l.project);if(p?.images?.[0]?.src){const im=document.createElement('img');im.src='/'+p.images[0].src.replace(/^\//,'');im.alt='';im.loading='lazy';a.append(im)}const copy=document.createElement('span');const title=document.createElement('strong');title.textContent=l.label;copy.append(title);if(p){let note=document.createElement('small');note.textContent=p.category;copy.append(note);if(item.compare){const desc=document.createElement('small');desc.textContent=p.desc||p.tagline||'';copy.append(desc)}}a.append(copy);const arrow=document.createElement('i');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';a.append(arrow);list.append(a)}row.append(list)}if(!item.user){const copy=document.createElement('button');copy.type='button';copy.className='fn-copy';copy.textContent='Copy';copy.addEventListener('click',async event=>{const audio=window.FieldAudio,version=audio?.actionVersion();audio?.warm('success','error');try{await navigator.clipboard.writeText(item.text);copy.textContent='Copied';gesture('delight');if(event.isTrusted&&panel.open&&!closing)audio?.afterAction('success',version,copy)}catch{copy.textContent='Copy unavailable';if(event.isTrusted&&panel.open&&!closing)audio?.afterAction('error',version,copy)}});row.append(copy)}log.append(row);while(log.children.length>26)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
+ function suggestions(list){chips.replaceChildren();for(const s of list.slice(0,3)){const b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',event=>submit(s,event));chips.append(b)}}
  function getContext(){
  const path=location.pathname.replace(/^\/|\/$/g,'');
  const route=['projects','about','contact'].includes(path)?path:path.startsWith('world/')?'world':(document.documentElement.dataset.route||'home');
@@ -97,19 +97,20 @@ async function initialize(){
  function syncHints(){host.classList.toggle('fn-tips-off',!hints);$('#fn-hints').textContent=hints?'Tips on':'Tips off';$('#fn-hints').setAttribute('aria-pressed',String(hints));try{sessionStorage.setItem('fn-companion-tips',hints?'on':'off')}catch{}}
  let queued=false,contextTimer=0;function scheduleContext(){if(queued)return;queued=true;contextTimer=setTimeout(()=>{queued=false;refreshContext()},140)}
  addEventListener('scroll',scheduleContext,{passive:true});addEventListener('pageshow',scheduleContext);addEventListener('popstate',scheduleContext);const routeObserver=new MutationObserver(scheduleContext);routeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-route']});const mainNode=document.querySelector('main');if(mainNode)routeObserver.observe(mainNode,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
- $('#fn-hints').addEventListener('click',()=>{hints=!hints;syncHints()});
- $('#fn-context-action').addEventListener('click',()=>{refreshContext();if(currentContext?.slug)state.last=currentContext.slug;submit(currentContext?.question||'Explore all projects')});
+ $('#fn-hints').addEventListener('click',event=>{hints=!hints;syncHints();window.FieldAudio?.toggle(hints,event)});
+ $('#fn-context-action').addEventListener('click',event=>{refreshContext();if(currentContext?.slug)state.last=currentContext.slug;submit(currentContext?.question||'Explore all projects',event)});
  refreshContext();syncHints();
  function welcome(){let project=catalog.find(p=>location.pathname.replace(/^\/|\/$/g,'')==='project/'+p.slug);return {text:project?'You’re viewing '+project.name+'. Want to know how it works, what was built, or what the record says about its status?':'Hey! I’m your guide to Field Notes. Ask me about Yash’s projects, compare two ideas, or find something relevant to what you’re looking for.',links:[],suggestions:project?['Tell me about this project','How was it built?','What is its status?']:['Explore all projects','Find work for a recruiter','Show AI projects']}}
  function reset(){cancelReply();request++;history=[];state={};log.replaceChildren();let item=welcome();history.push(item);renderMessage(item);suggestions(item.suggestions);save()}
  function stopTransition(){transition.forEach(a=>a.cancel());transition=[]}
  function origin(rect){const d=panel.getBoundingClientRect();return [rect.left+rect.width/2-d.left,rect.top+rect.height/2-d.top]}
  function toggle(open,options={}){
+  const audio=window.FieldAudio;
   if(open){
    if(panel.open)return true;
    const trigger=$('.fn-launch-art').getBoundingClientRect();stopTransition();closing=false;homePosition();gesture('stage');panel.hidden=false;
    if(typeof panel.showModal!=='function'){panel.hidden=true;return false}
-   panel.showModal();document.documentElement.classList.add('fn-interview-open');launch.setAttribute('aria-expanded','true');host.classList.add('fn-open');
+   panel.showModal();if(options.event){audio?.play('open',options.event);audio?.warm('close','success','error')}document.documentElement.classList.add('fn-interview-open');launch.setAttribute('aria-expanded','true');host.classList.add('fn-open');
    syncViewport();miniRest();refreshContext();exchange('idle');avatar.open();log.scrollTop=log.scrollHeight;
    (matchMedia('(pointer:fine)').matches?input:$('#fn-close')).focus({preventScroll:true});
    if(motionAllowed()&&typeof panel.animate==='function'){
@@ -120,7 +121,7 @@ async function initialize(){
    return true;
   }
   if(!panel.open||closing&&!options.immediate)return;
-  closing=true;stopTransition();cancelReply();request++;
+  closing=true;if(options.event)audio?.play('close',options.event);stopTransition();cancelReply();request++;
   const finish=()=>{if(!closing)return;closing=false;stopTransition();avatar.close();panel.close();panel.hidden=true;launch.setAttribute('aria-expanded','false');host.classList.remove('fn-open','fn-expanded');document.documentElement.classList.remove('fn-interview-open');expand.setAttribute('aria-pressed','false');expand.textContent='Focus';expand.setAttribute('aria-label','Focus interview on transcript');if(options.restore!==false){const target=launch.getClientRects().length&&getComputedStyle(host).visibility!=='hidden'?launch:document.querySelector('main');target?.focus({preventScroll:true})}scheduleRoam(true)};
   if(motionAllowed()&&!options.immediate&&typeof panel.animate==='function'){
    const [x,y]=origin($('.fn-launch-art').getBoundingClientRect());
@@ -140,8 +141,11 @@ async function initialize(){
   const a=[...log.lastElementChild?.querySelectorAll('a.fn-result')||[]].find(el=>el.href===safeUrl(l.href));
   if(a)actionTimer=setTimeout(()=>{if(panel.open&&!closing)a.click()},motionAllowed()?740:0);
  }
- function submit(q){
+ function submit(q,event){
   clearTimeout(actionTimer);q=String(q||'').trim().slice(0,500);if(!q||replyTimer)return;
+  const audio=window.FieldAudio, version=audio?.actionVersion();
+  const resultCue=id=>{if(event?.isTrusted&&panel.open&&!closing)audio?.afterAction(id,version,panel)};
+  audio?.play('activate',event);
   const user={text:q,user:true};history.push(user);renderMessage(user);input.value='';input.style.height='';recallIndex=-1;const id=++request;avatar.submitted(id);gesture('thinking');exchange('thinking');save();
   form.querySelector('button[type=submit]').disabled=true;
   const thinking=document.createElement('div');thinking.className='fn-animo-typing';thinking.setAttribute('role','status');thinking.setAttribute('aria-label','Reading portfolio records');thinking.innerHTML='<i></i><i></i><i></i>';log.append(thinking);log.scrollTop=log.scrollHeight;
@@ -150,14 +154,14 @@ async function initialize(){
    const result=/^(thanks|thank you|thx)[!. ]*$/i.test(q)?{text:'You’re welcome! I’m here whenever you want to explore more.',links:[],suggestions:['Explore all projects','Contact Yash'],last:state.last}:answer(q,catalog,state,location.pathname);
    result.compare=/\b(compare|versus|vs|difference)\b/i.test(q)&&result.links?.length===2&&result.links.every(l=>l.project);
    if(/^\s*(?:open|take me to|go to)\b/i.test(q)&&result.links?.[0]?.project){const p=catalog.find(p=>p.slug===result.links[0].project);if(p)result.text=p.name+' — '+(p.tagline||p.desc||'Project record');}
-   state.last=result.last;history.push(result);exchange('reply');renderMessage(result);suggestions(result.suggestions||[]);save();avatar.received(id);gesture(/^(thanks|thank you|thx)/i.test(q)?'delight':'reply');seeRecord(q,result);
-  }catch{const result={text:'I couldn’t read that project record. You can still browse the complete archive.',links:[{label:'All projects',href:'/projects/'}]};history.push(result);renderMessage(result);save();avatar.failed(id);exchange('error');gesture('puzzled')}
+   state.last=result.last;history.push(result);exchange('reply');renderMessage(result);suggestions(result.suggestions||[]);save();avatar.received(id);resultCue('success');gesture(/^(thanks|thank you|thx)/i.test(q)?'delight':'reply');seeRecord(q,result);
+  }catch{const result={text:'I couldn’t read that project record. You can still browse the complete archive.',links:[{label:'All projects',href:'/projects/'}]};history.push(result);renderMessage(result);save();avatar.failed(id);resultCue('error');exchange('error');gesture('puzzled')}
   }; if(motionAllowed())replyTimer=setTimeout(respond,320);else respond();
  }
  if(history.length){for(const item of history)if(typeof item.text==='string')renderMessage(item);suggestions(history.at(-1)?.suggestions||welcome().suggestions)}else reset();
- launch.addEventListener('click',()=>toggle(true));$('#fn-close').addEventListener('click',()=>{clearTimeout(actionTimer);toggle(false)});
- $('#fn-reset').addEventListener('click',()=>{clearTimeout(actionTimer);reset();input.focus({preventScroll:true})});
- form.addEventListener('submit',e=>{e.preventDefault();submit(input.value)});
+ launch.addEventListener('click',event=>toggle(true,{event}));$('#fn-close').addEventListener('click',event=>{clearTimeout(actionTimer);toggle(false,{event})});
+ $('#fn-reset').addEventListener('click',event=>{clearTimeout(actionTimer);if(history.length>1)window.FieldAudio?.play('activate',event);reset();input.focus({preventScroll:true})});
+ form.addEventListener('submit',e=>{e.preventDefault();submit(input.value,e)});
  input.addEventListener('input',()=>{clearTimeout(actionTimer);recallIndex=-1;input.style.height='auto';input.style.height=Math.min(90,input.scrollHeight)+'px'});
  input.addEventListener('keydown',e=>{
   if(e.isComposing)return;
@@ -167,9 +171,9 @@ async function initialize(){
   if(recallIndex<0){if(e.key==='ArrowDown')return;recallIndex=questions.length;recallDraft=input.value}
   e.preventDefault();recallIndex=Math.min(questions.length,Math.max(0,recallIndex+(e.key==='ArrowUp'?-1:1)));input.value=questions[recallIndex]??recallDraft;
  });
- panel.addEventListener('cancel',e=>{e.preventDefault();clearTimeout(actionTimer);toggle(false)});
+ panel.addEventListener('cancel',e=>{e.preventDefault();clearTimeout(actionTimer);toggle(false,{event:e})});
  panel.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(actionTimer);toggle(false);return}
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(actionTimer);toggle(false,{event:e});return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();input.focus({preventScroll:true});return}
   if(e.key!=='Tab')return;
   const controls=[...panel.querySelectorAll('a[href],button:not([disabled]),textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible');

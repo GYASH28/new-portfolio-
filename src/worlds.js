@@ -1,6 +1,20 @@
 /* Projects exhibition and world scenes. The app owns native scroll and navigation. */
 (function(){
 'use strict';
+const styleCache=new WeakMap();
+function setVar(element, name, value) {
+  let previous = styleCache.get(element);
+  if (!previous) {
+    previous = Object.create(null);
+    styleCache.set(element, previous);
+  }
+  if (previous[name] === value) return;
+  previous[name] = value;
+  element.style.setProperty(name, value);
+}
+function flag(element, name, on) {
+  if (element.hasAttribute(name) !== on) element.toggleAttribute(name, on);
+}
 const layouts = {
   web: {title: 'The design studio'},
   education: {title: 'The learning lab'},
@@ -125,9 +139,6 @@ function mountAtlas() {
   let frame = 0, previous = 0, active = -1, alive = true;
   let pointer = null, visible = true, geometryDirty = true;
   let metrics=[],openingMetrics=null,railLine=0;
-  const styleCache=new WeakMap();
-  function setVar(el,k,v){let c=styleCache.get(el);if(!c){c=Object.create(null);styleCache.set(el,c)}if(c[k]!==v){c[k]=v;el.style.setProperty(k,v)}}
-  function flag(el,k,on){if(el.hasAttribute(k)!==on)el.toggleAttribute(k,on)}
   function measureAtlas(){const y=scrollY;railLine=(parseFloat(getComputedStyle(rail).top)||0)+rail.offsetHeight;metrics=sections.map((section,i)=>{const r=section.getBoundingClientRect(),frame=frames[i];return {top:r.top+y,height:r.height,frameHeight:frame.offsetHeight,travel:Math.max(1,section.offsetHeight-frame.offsetHeight),sticky:getComputedStyle(frame).position==='sticky'}});if(opening&&openingStage){const r=opening.getBoundingClientRect();openingMetrics={top:r.top+y,travel:Math.max(1,opening.offsetHeight-openingStage.offsetHeight)}}geometryDirty=false}
   const invalidate=()=>{geometryDirty=true;wake()};
   const motionOff = () => reduced.matches || document.documentElement.classList.contains('paused');
@@ -251,6 +262,7 @@ function mountAtlas() {
     event.preventDefault();
     destination.scrollIntoView({ behavior: motionOff() ? 'instant' : 'smooth', block: 'start' });
     destination.querySelector('h2')?.focus({preventScroll:true});
+    globalThis.FieldAudio?.play('navigate',event);
   }, {signal});
 
   const inRange = new Set();
@@ -363,16 +375,16 @@ function frame(t) {
 
   const approach = clamp(progress / .19);
   const typeFocus=off?1:Math.min(1,Math.max(0,(1-Math.abs(station-Math.round(station))-.4)/.6));
-  stage.style.setProperty('--station-type-p',typeFocus.toFixed(3));
-  stage.style.setProperty('--station-entry-p',off?'1':Math.min(1,.35+approach*.65).toFixed(3));
+  setVar(stage,'--station-type-p',typeFocus.toFixed(3));
+  setVar(stage,'--station-entry-p',off?'1':Math.min(1,.35+approach*.65).toFixed(3));
   const focus = off ? 0 : approach * approach * (3 - 2 * approach);
   mx += (px - mx) * ease;
   my += (py - my) * ease;
-  camera.style.setProperty('--mx', off ? '0' : mx.toFixed(3));
-  camera.style.setProperty('--my', off ? '0' : my.toFixed(3));
-  stage.style.setProperty('--sp', cameraProgress.toFixed(4));
-  stage.style.setProperty('--focus', focus.toFixed(3));
-  stage.toggleAttribute('data-inspecting', focus > .13);
+  setVar(camera,'--mx', off ? '0' : mx.toFixed(3));
+  setVar(camera,'--my', off ? '0' : my.toFixed(3));
+  setVar(stage,'--sp', cameraProgress.toFixed(4));
+  setVar(stage,'--focus', focus.toFixed(3));
+  flag(stage,'data-inspecting',focus>.13);
   if (!off && art && !navigator.connection?.saveData) primeExhibit(art, () => !signal.aborted);
   if (visible && !off && (Math.abs(progress - p) > .001 || Math.abs(mx - px) > .002 || Math.abs(my - py) > .002)) wake();
 }
@@ -391,7 +403,7 @@ addEventListener('keydown',event=>{
 addEventListener('pointerdown',event=>{
  if(event.clientX>=document.documentElement.clientWidth)releaseStation()
 },{passive:true,signal});
-buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+buttons.forEach((button,index)=>button.addEventListener('click',event=>{
  measure();
  const target=list.length===1?.5:.08+.84*index/(list.length-1);
  jump=index;
@@ -399,7 +411,9 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
   top:top+distance*target,
   behavior:reduce.matches||document.documentElement.classList.contains('paused')?'instant':'smooth'
  });
+ const changed=index!==active;
  select(index);
+ if(changed)globalThis.FieldAudio?.play('detent',event);
  wake();
 }));
 measure();select(0);wake();unmount=()=>{ctl.abort();observer.disconnect();resize.disconnect();FieldFrame.cancel(raf);raf=0};

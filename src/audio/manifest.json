@@ -1,0 +1,531 @@
+{
+  "sampleRateHz": 32000,
+  "format": "WAV PCM signed 16-bit mono",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-07",
+  "sourceEdition": "Creator-published Freesound high-quality previews",
+  "processing": "Mono, remove DC, band-limit and soften 4.6 kHz by 2 dB, fade 1.5 ms in and up to 15 ms out, normalize to -5.04 dBFS sample peak. Timing and pitch preserved.",
+  "warm": [
+    "press-1",
+    "press-2",
+    "press-3",
+    "engage",
+    "release",
+    "select",
+    "detent",
+    "route-cover",
+    "aperture-open"
+  ],
+  "cues": {
+    "activate": {
+      "gain": 0.38,
+      "takes": [
+        "press-1",
+        "press-2",
+        "press-3"
+      ]
+    },
+    "toggleOn": {
+      "gain": 0.36,
+      "takes": [
+        "engage"
+      ]
+    },
+    "toggleOff": {
+      "gain": 0.34,
+      "takes": [
+        "release"
+      ]
+    },
+    "navigate": {
+      "gain": 0.34,
+      "takes": [
+        "select"
+      ]
+    },
+    "detent": {
+      "gain": 0.29,
+      "takes": [
+        "detent"
+      ]
+    },
+    "open": {
+      "gain": 0.39,
+      "takes": [
+        "aperture-open"
+      ]
+    },
+    "close": {
+      "gain": 0.36,
+      "takes": [
+        "aperture-close"
+      ]
+    },
+    "paper": {
+      "gain": 0.3,
+      "takes": [
+        "paper-turn"
+      ]
+    },
+    "route": {
+      "gain": 0.45,
+      "takes": [
+        "route-cover"
+      ]
+    },
+    "worldRoute": {
+      "gain": 0.48,
+      "takes": [
+        "world-cover"
+      ]
+    },
+    "cloudForward": {
+      "gain": 0.27,
+      "takes": [
+        "cloud-forward"
+      ]
+    },
+    "cloudReverse": {
+      "gain": 0.25,
+      "takes": [
+        "cloud-reverse"
+      ]
+    },
+    "success": {
+      "gain": 0.38,
+      "takes": [
+        "accepted"
+      ]
+    },
+    "error": {
+      "gain": 0.37,
+      "takes": [
+        "declined"
+      ]
+    }
+  },
+  "samples": {
+    "press-1": {
+      "file": "press-1-e6563c8a.wav",
+      "sha256": "e6563c8afc4c61f15674959d48c03217c7b31ebc0fc5b53a82e49300fc370dcb",
+      "bytes": 5740,
+      "durationMs": 89.0,
+      "sources": [
+        {
+          "title": "Push button",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613919/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613919_13504080-hq.mp3",
+          "sourceSha256": "7d4a5039ccad6183661a59962bd0b5a6555aac3f1fc6191771625c94ff982241",
+          "startSeconds": 0.182,
+          "lengthSeconds": 0.089,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 135,
+          "lowPassHz": 9600
+        }
+      ]
+    },
+    "press-2": {
+      "file": "press-2-c8ca1771.wav",
+      "sha256": "c8ca17717921c6ba55243fa8ac7cbdb5538966f0eea5c75be8a45c317cf30a85",
+      "bytes": 5868,
+      "durationMs": 91.0,
+      "sources": [
+        {
+          "title": "Push button",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613919/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613919_13504080-hq.mp3",
+          "sourceSha256": "7d4a5039ccad6183661a59962bd0b5a6555aac3f1fc6191771625c94ff982241",
+          "startSeconds": 2.471,
+          "lengthSeconds": 0.091,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 135,
+          "lowPassHz": 9600
+        }
+      ]
+    },
+    "press-3": {
+      "file": "press-3-49ca00f2.wav",
+      "sha256": "49ca00f2b8d754b17973e24bb94eada3e7bf72e3e6f342a84a1766f414673949",
+      "bytes": 5484,
+      "durationMs": 85.0,
+      "sources": [
+        {
+          "title": "Push button",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613919/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613919_13504080-hq.mp3",
+          "sourceSha256": "7d4a5039ccad6183661a59962bd0b5a6555aac3f1fc6191771625c94ff982241",
+          "startSeconds": 5.406,
+          "lengthSeconds": 0.085,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 135,
+          "lowPassHz": 9600
+        }
+      ]
+    },
+    "engage": {
+      "file": "engage-e80e0ae1.wav",
+      "sha256": "e80e0ae16a1db910e00c1394c4f6502265517f1bd9e8e23f8f27430f25ea6821",
+      "bytes": 7788,
+      "durationMs": 121.0,
+      "sources": [
+        {
+          "title": "Switch of my kettle",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613917/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613917_13504080-hq.mp3",
+          "sourceSha256": "34fac88ac76729e17c38498bdbc5b6f89ba465fd630030292a737993111e82df",
+          "startSeconds": 1.541,
+          "lengthSeconds": 0.121,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 110,
+          "lowPassHz": 8700
+        }
+      ]
+    },
+    "release": {
+      "file": "release-d4cd9218.wav",
+      "sha256": "d4cd9218863147d417508af76465550bed3fab734811d151611fea6d6356c9ad",
+      "bytes": 5612,
+      "durationMs": 87.0,
+      "sources": [
+        {
+          "title": "Switch of my kettle",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613917/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613917_13504080-hq.mp3",
+          "sourceSha256": "34fac88ac76729e17c38498bdbc5b6f89ba465fd630030292a737993111e82df",
+          "startSeconds": 3.476,
+          "lengthSeconds": 0.087,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 110,
+          "lowPassHz": 8700
+        }
+      ]
+    },
+    "select": {
+      "file": "select-e2178077.wav",
+      "sha256": "e21780778d34cf6fccaace3bf795b2fcb60f9bf754a8912fef358501d9893f2a",
+      "bytes": 6700,
+      "durationMs": 104.0,
+      "sources": [
+        {
+          "title": "Nice switch",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/612570/",
+          "sourceFile": "https://cdn.freesound.org/previews/612/612570_13504080-hq.mp3",
+          "sourceSha256": "ebe7fecd7e34564594a1c90a4fba0dcd6339237b239722a6ecaa547cb4547b94",
+          "startSeconds": 2.075,
+          "lengthSeconds": 0.104,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 150,
+          "lowPassHz": 8500
+        }
+      ]
+    },
+    "detent": {
+      "file": "detent-6e3b772c.wav",
+      "sha256": "6e3b772c50b616f8986a4cc2eb992e422852b7d37944fcd1d2c66f9384ab9ddf",
+      "bytes": 5036,
+      "durationMs": 78.0,
+      "sources": [
+        {
+          "title": "Switch metal mechanical",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613918/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613918_13504080-hq.mp3",
+          "sourceSha256": "2e1bd8e7a3cd8495c626127ff54289b76ddbfe54e5641efda43ef89f3707ce0f",
+          "startSeconds": 3.682,
+          "lengthSeconds": 0.078,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 160,
+          "lowPassHz": 8900
+        }
+      ]
+    },
+    "aperture-open": {
+      "file": "aperture-open-9beb72fa.wav",
+      "sha256": "9beb72fabeb7932baaf86a69aa33a427ea52a93d47e461b7f73649481a7f2100",
+      "bytes": 15660,
+      "durationMs": 244.0,
+      "sources": [
+        {
+          "title": "Mechanical switch (latch) 02",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/815493/",
+          "sourceFile": "https://cdn.freesound.org/previews/815/815493_13504080-hq.mp3",
+          "sourceSha256": "0756cb657f8b0ee34a26ce477bfce36b33bf0c685a937b64f3146603adc6822e",
+          "startSeconds": 0.062,
+          "lengthSeconds": 0.22,
+          "mixOffsetSeconds": 0.024,
+          "relativePeak": 0.56,
+          "highPassHz": 160,
+          "lowPassHz": 8500
+        },
+        {
+          "title": "paper - folding 01.wav",
+          "creator": "Anthousai",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Anthousai/sounds/398896/",
+          "sourceFile": "https://cdn.freesound.org/previews/398/398896_5923045-hq.mp3",
+          "sourceSha256": "575d11a423ad1d2319d8484db982288fb7635c1eb6c55ad21a6af0dfd7c81ea2",
+          "startSeconds": 0.123,
+          "lengthSeconds": 0.16,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 0.44,
+          "highPassHz": 220,
+          "lowPassHz": 8300
+        }
+      ]
+    },
+    "aperture-close": {
+      "file": "aperture-close-df70e043.wav",
+      "sha256": "df70e043014b59969b01227bde8556e7e8282ce1d011f23e84f7534d1219fe19",
+      "bytes": 15020,
+      "durationMs": 234.0,
+      "sources": [
+        {
+          "title": "paper - folding 01.wav",
+          "creator": "Anthousai",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Anthousai/sounds/398896/",
+          "sourceFile": "https://cdn.freesound.org/previews/398/398896_5923045-hq.mp3",
+          "sourceSha256": "575d11a423ad1d2319d8484db982288fb7635c1eb6c55ad21a6af0dfd7c81ea2",
+          "startSeconds": 4.11,
+          "lengthSeconds": 0.12,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 0.3,
+          "highPassHz": 160,
+          "lowPassHz": 8300
+        },
+        {
+          "title": "Mechanical switch (latch) 01",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/815492/",
+          "sourceFile": "https://cdn.freesound.org/previews/815/815492_13504080-hq.mp3",
+          "sourceSha256": "879abc8f6ca31065204c4a2e9af213feac32764db6178cf8cd8d2f4116ba6b21",
+          "startSeconds": 0.185,
+          "lengthSeconds": 0.189,
+          "mixOffsetSeconds": 0.045,
+          "relativePeak": 0.7,
+          "highPassHz": 130,
+          "lowPassHz": 7600
+        }
+      ]
+    },
+    "paper-turn": {
+      "file": "paper-turn-f907d5e3.wav",
+      "sha256": "f907d5e357824f8ea8cba3405d569e71dfcb6e3d5d19af674ad2e28b90cc6181",
+      "bytes": 19884,
+      "durationMs": 310.0,
+      "sources": [
+        {
+          "title": "Turning a Page",
+          "creator": "Sheyvan",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Sheyvan/sounds/476756/",
+          "sourceFile": "https://cdn.freesound.org/previews/476/476756_3248005-hq.mp3",
+          "sourceSha256": "3f53f2acd580c8ae1f402008c35a2057bd0b3942b3217acf1edc6050d01742db",
+          "startSeconds": 112.605,
+          "lengthSeconds": 0.31,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 190,
+          "lowPassHz": 8800
+        }
+      ]
+    },
+    "route-cover": {
+      "file": "route-cover-ff62357d.wav",
+      "sha256": "ff62357d33c3b418d23a233cc7564baf25a22b4f42962974ec63d52cab75510a",
+      "bytes": 24172,
+      "durationMs": 377.0,
+      "sources": [
+        {
+          "title": "Nice switch",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/612570/",
+          "sourceFile": "https://cdn.freesound.org/previews/612/612570_13504080-hq.mp3",
+          "sourceSha256": "ebe7fecd7e34564594a1c90a4fba0dcd6339237b239722a6ecaa547cb4547b94",
+          "startSeconds": 2.075,
+          "lengthSeconds": 0.104,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 0.44,
+          "highPassHz": 170,
+          "lowPassHz": 7300
+        },
+        {
+          "title": "paper - folding 01.wav",
+          "creator": "Anthousai",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Anthousai/sounds/398896/",
+          "sourceFile": "https://cdn.freesound.org/previews/398/398896_5923045-hq.mp3",
+          "sourceSha256": "575d11a423ad1d2319d8484db982288fb7635c1eb6c55ad21a6af0dfd7c81ea2",
+          "startSeconds": 5.193,
+          "lengthSeconds": 0.355,
+          "mixOffsetSeconds": 0.022,
+          "relativePeak": 0.56,
+          "highPassHz": 160,
+          "lowPassHz": 7600
+        }
+      ]
+    },
+    "world-cover": {
+      "file": "world-cover-cfca2cf4.wav",
+      "sha256": "cfca2cf49933f7fab19c4934b2fedd342012162208fba23aaaceb5a3bda7b193",
+      "bytes": 26156,
+      "durationMs": 408.0,
+      "sources": [
+        {
+          "title": "Mechanical switch (latch) 02",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/815493/",
+          "sourceFile": "https://cdn.freesound.org/previews/815/815493_13504080-hq.mp3",
+          "sourceSha256": "0756cb657f8b0ee34a26ce477bfce36b33bf0c685a937b64f3146603adc6822e",
+          "startSeconds": 0.061,
+          "lengthSeconds": 0.207,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 0.53,
+          "highPassHz": 125,
+          "lowPassHz": 7600
+        },
+        {
+          "title": "paper - folding 01.wav",
+          "creator": "Anthousai",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Anthousai/sounds/398896/",
+          "sourceFile": "https://cdn.freesound.org/previews/398/398896_5923045-hq.mp3",
+          "sourceSha256": "575d11a423ad1d2319d8484db982288fb7635c1eb6c55ad21a6af0dfd7c81ea2",
+          "startSeconds": 6.581,
+          "lengthSeconds": 0.36,
+          "mixOffsetSeconds": 0.048,
+          "relativePeak": 0.47,
+          "highPassHz": 175,
+          "lowPassHz": 7400
+        }
+      ]
+    },
+    "cloud-forward": {
+      "file": "cloud-forward-535da64c.wav",
+      "sha256": "535da64c660032120d7cace0868f6d4e6ee1998a8dd41b84870fb01a0f809ac4",
+      "bytes": 23724,
+      "durationMs": 370.0,
+      "sources": [
+        {
+          "title": "paper - crumple 02.wav",
+          "creator": "Anthousai",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Anthousai/sounds/398897/",
+          "sourceFile": "https://cdn.freesound.org/previews/398/398897_5923045-hq.mp3",
+          "sourceSha256": "c6c35e5a6e46def5fa37fa597577f1149e019cc9efc08b36c47c8c5d4294dd34",
+          "startSeconds": 0.391,
+          "lengthSeconds": 0.37,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 220,
+          "lowPassHz": 7200
+        }
+      ]
+    },
+    "cloud-reverse": {
+      "file": "cloud-reverse-c1781d25.wav",
+      "sha256": "c1781d25a06dac2ac62eaf20e17b52784699bef777f77d7c0456f5fc7d3b4815",
+      "bytes": 16364,
+      "durationMs": 255.0,
+      "sources": [
+        {
+          "title": "Paper Rustling 3",
+          "creator": "Sheyvan",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Sheyvan/sounds/523257/",
+          "sourceFile": "https://cdn.freesound.org/previews/523/523257_3248005-hq.mp3",
+          "sourceSha256": "e8308e3b10fea8e03623beee0b299702504ec95ea35e9f1a0fe5798f36077f2d",
+          "startSeconds": 0.427,
+          "lengthSeconds": 0.255,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 210,
+          "lowPassHz": 7400
+        }
+      ]
+    },
+    "accepted": {
+      "file": "accepted-c98b154d.wav",
+      "sha256": "c98b154da730e8ef300357cefb95e182fcfdd7d5b7e5186126ed996e3191f524",
+      "bytes": 9580,
+      "durationMs": 149.0,
+      "sources": [
+        {
+          "title": "Switch mechanical bright",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613920/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613920_13504080-hq.mp3",
+          "sourceSha256": "806efc3b0c55074145c3694e2b241cb3584f84987900186fc07c768d59d091fc",
+          "startSeconds": 1.412,
+          "lengthSeconds": 0.084,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 0.56,
+          "highPassHz": 185,
+          "lowPassHz": 8600
+        },
+        {
+          "title": "Push button",
+          "creator": "xkeril",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/xkeril/sounds/613919/",
+          "sourceFile": "https://cdn.freesound.org/previews/613/613919_13504080-hq.mp3",
+          "sourceSha256": "7d4a5039ccad6183661a59962bd0b5a6555aac3f1fc6191771625c94ff982241",
+          "startSeconds": 2.471,
+          "lengthSeconds": 0.075,
+          "mixOffsetSeconds": 0.074,
+          "relativePeak": 0.44,
+          "highPassHz": 170,
+          "lowPassHz": 8400
+        }
+      ]
+    },
+    "declined": {
+      "file": "declined-d90ce5d7.wav",
+      "sha256": "d90ce5d765487e003117806de50b1cb9894ce675d6c26c24bd49a811af8e1288",
+      "bytes": 10604,
+      "durationMs": 165.0,
+      "sources": [
+        {
+          "title": "Dropping Paperstack",
+          "creator": "Sheyvan",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Sheyvan/sounds/524752/",
+          "sourceFile": "https://cdn.freesound.org/previews/524/524752_3248005-hq.mp3",
+          "sourceSha256": "8124caf18c49fe07e6f051e76f178915f16e61c0cfe288035da326c51fddbcd5",
+          "startSeconds": 12.555,
+          "lengthSeconds": 0.165,
+          "mixOffsetSeconds": 0,
+          "relativePeak": 1.0,
+          "highPassHz": 160,
+          "lowPassHz": 5900
+        }
+      ]
+    }
+  }
+}

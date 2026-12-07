@@ -12,10 +12,10 @@ const word=cursor.querySelector('.fn-editor-word'),nib=cursor.querySelector('.fn
 const annotation=document.createElementNS(NS,'svg');annotation.setAttribute('class','fn-editor-annotation');annotation.setAttribute('aria-hidden','true');annotation.setAttribute('viewBox','0 0 100 100');annotation.setAttribute('preserveAspectRatio','none');annotation.innerHTML='<path class="fn-editor-annotation-main" pathLength="100" vector-effect="non-scaling-stroke"/><path class="fn-editor-annotation-echo" pathLength="100" vector-effect="non-scaling-stroke"/>';document.body.append(annotation);
 const stamp=document.createElementNS(NS,'svg');stamp.setAttribute('class','fn-editor-stamp');stamp.setAttribute('viewBox','-28 -28 56 56');stamp.setAttribute('aria-hidden','true');stamp.innerHTML='<path d="M-19 2C-22-12-6-22 9-17S24 2 12 16-14 19-19 2M-6 1l4 5 10-12" pathLength="100"/>';document.body.append(stamp);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let visible=false,inside=false,pressed=false,kind='',target=null,marked=null,edgeKey='',x=-1,y=-1,lastInput=0,raf=0,frameTime=0,speed=0,angle=0,goalAngle=0,annotationKey='',markPose='';
+let visible=false,inside=false,pressed=false,kind='',target=null,marked=null,edgeKey='',x=-1,y=-1,lastInput=0,raf=0,frameTime=0,speed=0,angle=0,goalAngle=0,annotationKey='',annotationLayout='',markPose='';
 let surfaceTarget=null,selectedSurface=null,surface=null,host=null,tear=null,tearPaths=null,decor=null,decorOriginal='',decorX=0,decorY=0,localRect=null,localDirty=true;
 const points=[],MAX=18,LIFE=380,REACH=112;
-let pendingDeposit=null,lastTearPaint=-Infinity,lastDecorPose='',lastSurfaceCheck=-Infinity;
+let pendingDeposit=null,lastTearPaint=-Infinity,lastDecorPose='';
 const surfaces='.fn-ideas-hero,.ab-theatre,.sheet,.end-cover,.atlas-opening-stage,.atlas-frame,.fn-story-stage';
 function enabled(){return fine.matches&&!reduce.matches&&!root.classList.contains('paused')&&!root.hasAttribute('data-app-pending')&&!root.hasAttribute('data-intro-pending')&&!document.hidden&&!document.fullscreenElement&&!document.querySelector('dialog[open],.fn-intro')}
 function clearField(){pendingDeposit=null;lastTearPaint=-Infinity;lastDecorPose='';if(tear)tear.remove();if(decor){decor.style.translate=decorOriginal;decor.removeAttribute('data-editor-displaced')}surface=host=tear=tearPaths=decor=localRect=null;decorOriginal='';decorX=decorY=0;points.length=0;localDirty=true}
@@ -29,7 +29,7 @@ function attachField(s){clearField();if(!s)return;surface=s;host=s.matches('.fn-
  localDirty=true;
 }
 function locate(){if(!host?.isConnected)return null;if(localDirty||!localRect){const r=host.getBoundingClientRect();localRect={left:r.left,top:r.top,sx:host.offsetWidth/Math.max(1,r.width),sy:host.offsetHeight/Math.max(1,r.height)};localDirty=false}return localRect}
-function deposit(now,oldX,oldY){if(surfaceTarget!==target||selectedSurface&&!selectedSurface.isConnected){surfaceTarget=target;selectedSurface=chooseSurface(target)}const s=selectedSurface;if(s!==surface){attachField(s);lastSurfaceCheck=now}const r=locate();if(!r)return;const p={x:(x-r.left)*r.sx,y:(y-r.top)*r.sy,t:now};if(!points.length){const distance=Math.hypot(x-oldX,y-oldY);if(distance<REACH*1.5)points.push({x:(oldX-r.left)*r.sx,y:(oldY-r.top)*r.sy,t:now-8})}points.push(p);if(points.length>MAX)points.shift()}
+function deposit(now,oldX,oldY){if(surfaceTarget!==target||selectedSurface&&!selectedSurface.isConnected){surfaceTarget=target;selectedSurface=chooseSurface(target)}const s=selectedSurface;if(s!==surface)attachField(s);const r=locate();if(!r)return;const p={x:(x-r.left)*r.sx,y:(y-r.top)*r.sy,t:now};if(!points.length){const distance=Math.hypot(x-oldX,y-oldY);if(distance<REACH*1.5)points.push({x:(oldX-r.left)*r.sx,y:(oldY-r.top)*r.sy,t:now-8})}points.push(p);if(points.length>MAX)points.shift()}
 const xy=p=>p.x.toFixed(1)+' '+p.y.toFixed(1);
 function line(pts){return 'M'+pts.map(xy).join('L')}
 function closed(a,b){return line(a)+'L'+b.slice().reverse().map(xy).join('L')+'Z'}
@@ -49,10 +49,16 @@ function paintField(now,dt){if(pendingDeposit){const p=pendingDeposit;pendingDep
  return live}
 function mode(el){if(!el?.closest)return ['idle','',null];if(el.closest('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]:not([contenteditable=false])'))return ['native','',null];const p=el.closest('[data-ab-flip]');if(p)return ['inspect','TURN',p];const media=el.closest('[data-image],[data-lightbox],.gallery img,.dossier-photo img,.portrait-frame');if(media)return ['inspect','VIEW',media];const drag=el.closest('.panorama-stage');if(drag&&!el.closest('a,button'))return ['drag','DRAG',drag];const item=el.closest('a,button,[role=button],[role=tab],summary,input[type=checkbox],input[type=radio]');if(!item)return ['idle','',null];let label='';if(item.matches('#fn-sound-toggle'))label='SOUND';else if(item.matches('[data-copy]'))label='COPY';else if(item.matches('#search-open'))label='FIND';else if(item.matches('[data-ab-type]'))label='PLAY';else if(item.matches('[data-exhibit-next],[data-lightbox-step]'))label='NEXT';else if(item.matches('a[target=_blank]'))label='VISIT';else if(item.matches('.atlas-enter,.exhibit-object,[data-ab-tab]'))label='EXPLORE';return [item.matches('a,.dock-tab')?'line':'action',label,item]}
 function drawAnnotation(){if(!marked?.isConnected||!visible){annotation.removeAttribute('data-active');annotationKey='';return}const r=marked.getBoundingClientRect();if(r.width<4||r.height<4||r.width>460||r.height>240||r.bottom<0||r.top>innerHeight){annotation.removeAttribute('data-active');annotationKey='';return}const pad=kind==='line'?5:8,w=r.width+pad*2,h=kind==='line'?11:r.height+pad*2,left=r.left-pad,top=kind==='line'?r.bottom-4:r.top-pad;
- annotation.style.width=w+'px';annotation.style.height=h+'px';annotation.style.transform='translate3d('+left.toFixed(1)+'px,'+top.toFixed(1)+'px,0)';annotation.dataset.kind=kind;
+ const pose='translate3d('+left.toFixed(1)+'px,'+top.toFixed(1)+'px,0)';
+ const layout=[w,h,pose,kind].join('|');
+ if(layout!==annotationLayout){
+  annotationLayout=layout;
+  annotation.style.width=w+'px';annotation.style.height=h+'px';
+  annotation.style.transform=pose;annotation.dataset.kind=kind;
+ }
  const key=kind+':'+Math.round(w)+':'+Math.round(h);if(key!==annotationKey){annotationKey=key;const paths=annotation.querySelectorAll('path');if(kind==='line'){paths[0].setAttribute('d','M1 43Q22 18 49 48T99 35');paths[1].setAttribute('d','M16 70Q48 57 81 62')}else if(kind==='inspect'||kind==='drag'){paths[0].setAttribute('d','M25 8Q4 11 4 35M4 65Q3 91 25 93M75 7Q96 5 96 31M96 65Q98 91 75 93');paths[1].setAttribute('d','M12 15L18 6M87 93L93 85')}else{paths[0].setAttribute('d','M15 13C40-4 88 3 96 36S80 96 46 97 2 78 3 46 9 22 15 13');paths[1].setAttribute('d','M70 94Q91 89 97 68')}}
  if(!annotation.hasAttribute('data-active')){annotation.dataset.active='';annotation.querySelectorAll('path').forEach((p,i)=>{p.getAnimations().forEach(a=>a.cancel());p.animate([{strokeDashoffset:100,opacity:0},{strokeDashoffset:0,opacity:i?.52:.95}],{duration:330+i*80,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'})})}}
-function setMode(el){target=el;const [k,label,m]=mode(el);if(k===kind&&m===marked&&word.textContent===label)return;kind=k;marked=m;cursor.dataset.mode=k;word.textContent=label;cursor.toggleAttribute('data-label',!!label);annotation.removeAttribute('data-active');annotationKey='';if(k==='native'){hide();return}if(label&&visible){word.getAnimations().forEach(a=>a.cancel());word.animate([{transform:'translateY(110%)',opacity:0},{transform:'none',opacity:1}],{duration:230,easing:'cubic-bezier(.16,1,.3,1)'})}drawAnnotation()}
+function setMode(el){target=el;const [k,label,m]=mode(el);if(k===kind&&m===marked&&word.textContent===label)return false;kind=k;marked=m;cursor.dataset.mode=k;word.textContent=label;cursor.toggleAttribute('data-label',!!label);annotation.removeAttribute('data-active');annotationKey='';if(k==='native'){hide();return true}if(label&&visible){word.getAnimations().forEach(a=>a.cancel());word.animate([{transform:'translateY(110%)',opacity:0},{transform:'none',opacity:1}],{duration:230,easing:'cubic-bezier(.16,1,.3,1)'})}drawAnnotation();return true}
 function schedule(){if(!raf&&visible)raf=FieldFrame.update(paint)}
 function paint(now){raf=0;if(!visible)return;const dt=clamp((now-(frameTime||now-16))/1000,.001,.032);frameTime=now;speed*=Math.exp(-dt*10);const d=Math.atan2(Math.sin(goalAngle-angle),Math.cos(goalAngle-angle));angle+=d*(1-Math.exp(-dt*17));const pose='rotate('+angle.toFixed(3)+'rad) scale('+(1+Math.min(.24,speed*.08)).toFixed(3)+')';if(pose!==markPose){markPose=pose;nib.style.transform=pose}const active=paintField(now,dt);if(active||speed>.02||Math.abs(d)>.015)schedule();else{frameTime=0;nib.style.transform='';markPose=''}}
 function hide(){if(!visible&&!pressed)return;visible=pressed=false;if(raf)FieldFrame.cancel(raf);raf=0;frameTime=0;speed=0;surfaceTarget=selectedSurface=null;clearField();cursor.removeAttribute('data-visible');cursor.removeAttribute('data-pressed');annotation.removeAttribute('data-active');annotationKey='';stamp.getAnimations().forEach(a=>a.cancel());stamp.removeAttribute('data-fire');root.classList.remove('fn-cursor-active')}
@@ -64,44 +70,8 @@ document.addEventListener('pointerout',e=>{if(!e.relatedTarget){inside=false;hid
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&visible&&enabled()&&e.button===0){pressed=true;cursor.dataset.pressed='';clickStamp(e.clientX,e.clientY)}},{passive:true});
 function release(){pressed=false;cursor.removeAttribute('data-pressed')}
 g.addEventListener('pointerup',release,{passive:true});g.addEventListener('pointercancel',release,{passive:true});g.addEventListener('blur',()=>{inside=false;hide()});document.addEventListener('visibilitychange',hide);document.addEventListener('fullscreenchange',hide);reduce.addEventListener('change',hide);fine.addEventListener('change',hide);
-let modeFrame=0;function refreshMode(){localDirty=true;if(!visible||modeFrame)return;modeFrame=FieldFrame.update(()=>{modeFrame=0;if(!enabled())hide();else if(inside&&x>=0){setMode(document.elementFromPoint(x,y));update(x,y);drawAnnotation()}})}
+let modeFrame=0;function refreshMode(){localDirty=true;if(!visible||modeFrame)return;modeFrame=FieldFrame.update(()=>{modeFrame=0;if(!enabled())hide();else if(inside&&x>=0){const changed=setMode(document.elementFromPoint(x,y));update(x,y);if(!changed)drawAnnotation()}})}
 g.addEventListener('scroll',refreshMode,{passive:true});g.addEventListener('resize',refreshMode,{passive:true});let route=root.getAttribute('data-route');new MutationObserver(()=>{const next=root.getAttribute('data-route');if(next!==route){route=next;surfaceTarget=selectedSurface=null;clearField();marked=null;annotation.removeAttribute('data-active')}if(!enabled())hide();else refreshMode()}).observe(root,{attributes:true,attributeFilter:['class','data-route','data-app-pending','data-intro-pending']});
-// Dedicated free website UI sound library, selected by build manifest.
-const roles={click:['click'],switchOn:['switchOn'],switchOff:['switchOff'],select:['select'],open:['open'],close:['close'],confirm:['confirm'],success:['success'],error:['error']};
-const volumes={click:.34,switchOn:.36,switchOff:.31,select:.32,open:.29,close:.27,confirm:.40,success:.35,error:.32};
-let soundOn=true,lastSound=-Infinity,clickIndex=0,audioContext=null,master=null;const buffers=new Map(),loads=new Map(),active=new Set(),fallback=new Map();let audioUnlocked=false;
-let soundMap={};const mapReady=fetch('/assets/audio/sound-map.json').then(r=>r.ok?r.json():Promise.reject(Error('sound map'))).then(m=>{soundMap=m.sounds||{};return soundMap}).catch(()=>({}));
-try{soundOn=localStorage.getItem('field-notes-sound')!=='off'}catch{}
-const soundButton=document.createElement('button');soundButton.id='fn-sound-toggle';soundButton.type='button';
-soundButton.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l5-4v12l-5-4H3Z"/><path class="fn-sound-wave" d="M14 7q4 3 0 6m2-8q6 5 0 10"/><path class="fn-sound-mute" d="m14 7 5 6m0-6-5 6"/></svg>';
-document.querySelector('.dock-tools')?.append(soundButton);
-function syncSound(){soundButton.setAttribute('aria-pressed',String(soundOn));soundButton.setAttribute('aria-label',soundOn?'Mute interface sounds':'Enable interface sounds');soundButton.title=soundOn?'Sound on · click to mute':'Sound off · click to enable'}
-syncSound();
-function ensureAudio(){if(!audioUnlocked)return null;if(!audioContext){const AC=g.AudioContext||g.webkitAudioContext;if(!AC)return null;try{audioContext=new AC();master=audioContext.createGain();master.gain.value=soundOn?1:0;const comp=audioContext.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=8;comp.ratio.value=3;comp.attack.value=.002;comp.release.value=.075;master.connect(comp);comp.connect(audioContext.destination)}catch{return null}}return audioContext}
-const sampleBytes=new Map();
-function fetchSample(name){if(sampleBytes.has(name))return sampleBytes.get(name);const p=mapReady.then(()=>{if(!soundMap[name])throw Error('unavailable audio');return fetch(soundMap[name])}).then(r=>{if(!r.ok)throw Error('audio asset '+name);return r.arrayBuffer()}).catch(e=>{sampleBytes.delete(name);throw e});sampleBytes.set(name,p);return p}
-function loadSample(name){if(buffers.has(name))return Promise.resolve(buffers.get(name));if(loads.has(name))return loads.get(name);const ctx=ensureAudio();if(!ctx)return Promise.resolve(null);const p=fetchSample(name).then(data=>ctx.decodeAudioData(data.slice(0))).then(buffer=>{buffers.set(name,buffer);sampleBytes.delete(name);return buffer}).catch(()=>null).finally(()=>loads.delete(name));loads.set(name,p);return p}
-function warmSounds(){if(!soundOn)return;for(const name of ['click','select','switchOn','switchOff']){if(audioUnlocked)loadSample(name);else fetchSample(name).catch(()=>{})}}
-function unlockAudio(e){if(!e.isTrusted||!soundOn||audioUnlocked)return;audioUnlocked=true;const ctx=ensureAudio();if(ctx?.state==='suspended')ctx.resume().catch(()=>{});warmSounds()}
-document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});
-document.addEventListener('keydown',unlockAudio,{capture:true});
-if('requestIdleCallback'in g)g.requestIdleCallback(warmSounds,{timeout:1800});else setTimeout(warmSounds,900);
-function playBuffer(ctx,buffer,role){if(!soundOn||document.hidden||!buffer)return;if(active.size>=3){const oldest=active.values().next().value;try{oldest.stop()}catch{}active.delete(oldest)}const node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=buffer;gain.gain.value=volumes[role];node.connect(gain);gain.connect(master);active.add(node);node.onended=()=>{active.delete(node);node.disconnect();gain.disconnect()};try{node.start()}catch{active.delete(node);node.disconnect();gain.disconnect()}}
-function playSound(role){if(!soundOn||document.hidden||!roles[role])return;const now=performance.now();if(now-lastSound<65)return;lastSound=now;const name=role==='click'?roles.click[clickIndex++%roles.click.length]:roles[role][0],ctx=ensureAudio();
- if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});const buffer=buffers.get(name);if(buffer)playBuffer(ctx,buffer,role);else loadSample(name).then(buf=>{if(performance.now()-now<250&&now===lastSound)playBuffer(ctx,buf,role)});return}
- let voice=fallback.get(name);if(!voice){if(!soundMap[name])return;voice=new Audio(soundMap[name]);fallback.set(name,voice)}voice.volume=volumes[role];try{voice.currentTime=0;voice.play()?.catch(()=>{})}catch{}
-}
-function muteAll(){if(master)master.gain.value=0;for(const node of active)try{node.stop()}catch{}active.clear();for(const voice of fallback.values())voice.pause()}
-soundButton.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('field-notes-sound',soundOn?'on':'off')}catch{}syncSound();if(soundOn){audioUnlocked=true;if(master)master.gain.value=1;lastSound=-Infinity;playSound('switchOn');warmSounds()}else muteAll()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)muteAll();else if(master)master.gain.value=soundOn?1:0});
-document.addEventListener('click',e=>{if(!e.isTrusted||e.button!==0)return;const el=e.target?.closest?.('button,a,summary,[role=button],[role=switch],[role=tab],input[type=checkbox],input[type=radio],select');if(!el||el===soundButton||el.matches(':disabled,[aria-disabled=true]'))return;
- if(el.matches('[data-close]'))return playSound('close');
- if(el.matches('[data-ab-tab],[data-exhibit-next],[data-lightbox-step],a,[role=tab]'))return playSound('select');
- if(el.matches('[data-image],[data-lightbox],#search-open,[data-ab-flip]'))return playSound('open');
- if(el.matches('[aria-pressed],[aria-checked],[role=switch],input[type=checkbox],#theme,#motion'))return playSound(el.getAttribute('aria-pressed')==='true'||el.getAttribute('aria-checked')==='true'||(el.matches('input[type=checkbox]')&&!el.checked)?'switchOff':'switchOn');
- if(el.matches('[type=submit]'))return playSound('confirm');
- playSound('click')
-},{capture:true});
 /* Animorio: layered button, reading line, mat card, ticker, weight-under-finger,
    visit-live-site, developing instant photo, cursor gallery and split proof.
    The motifs act on existing real links, never create false actions or metrics. */
@@ -114,7 +84,14 @@ const viewer=document.querySelector('#lightbox'),full=viewer?.querySelector('[da
 if(full){
  full.hidden=!document.fullscreenEnabled||!viewer.requestFullscreen;
  function refresh(){const active=document.fullscreenElement===viewer;full.setAttribute('aria-pressed',String(active));full.querySelector('span').textContent=active?'Exit fullscreen':'Fullscreen'}
- full.addEventListener('click',async()=>{try{if(document.fullscreenElement===viewer)await document.exitFullscreen();else await viewer.requestFullscreen()}catch{full.querySelector('span').textContent='Fullscreen unavailable'}});
+ full.addEventListener('click',async event=>{
+  const audio=g.FieldAudio, version=audio?.actionVersion(), entering=document.fullscreenElement!==viewer;
+  audio?.warm('error');
+  try{
+   if(entering)await viewer.requestFullscreen();else await document.exitFullscreen();
+   if(event.isTrusted)audio?.afterAction(entering?'toggleOn':'toggleOff',version,full);
+  }catch{full.querySelector('span').textContent='Fullscreen unavailable';if(event.isTrusted)audio?.afterAction('error',version,full)}
+ });
  document.addEventListener('fullscreenchange',refresh);viewer.addEventListener('close',()=>{if(document.fullscreenElement===viewer)document.exitFullscreen().catch(()=>{})});
 }
 g.FieldCursor=Object.freeze({update,hide});

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Field Notes sound review</title>
+<style>
+  :root { color-scheme: light; background: #f4ede0; color: #162e2c; font: 1rem/1.5 system-ui, sans-serif; }
+  body { margin: 3rem auto; padding: 0 1.25rem; max-width: 46rem; }
+  h1 { font-family: Georgia, serif; font-size: clamp(2rem, 7vw, 4rem); margin: 0; }
+  p { margin: 0 0 1.25rem; }
+  button { color: inherit; font: inherit; background: #fbf7ef; border: 1px solid; padding: .4rem .75rem; cursor: pointer; }
+  li { border-top: 1px solid #162e2c40; padding: .7rem 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  li strong { margin-right: auto; }
+  ul { padding: 0; }
+  :focus-visible { outline: 2px solid #a5431c; outline-offset: .25rem; }
+</style>
+</head>
+<body>
+<h1>Field Notes sound review</h1>
+<p>Preview each take at its nominal mix level. The portfolio’s sound preference is independent of this page.</p>
+<button id="stop" type="button">Stop</button>
+<p id="status" role="status"></p>
+<ul id="cues" aria-label="Interface audio cues"></ul>
+<p><a href="manifest.json">Recording sources and cue settings</a></p>
+<script type="module">
+const labels = {
+  activate: 'Tactile press', toggleOn: 'Switch engage', toggleOff: 'Switch release', navigate: 'Navigation selection',
+  detent: 'Station or gallery step', open: 'Paper aperture open', close: 'Paper aperture close', paper: 'About paper turn',
+  route: 'Route cover', worldRoute: 'World cover', cloudForward: 'Cloud crossing forward', cloudReverse: 'Cloud crossing reverse',
+  success: 'Confirmed result', error: 'Failed result',
+};
+const player = new Audio();
+const status = document.querySelector('#status');
+document.querySelector('#stop').addEventListener('click', () => { player.pause(); status.textContent = ''; });
+try {
+  const { cues, samples } = await fetch('manifest.json').then(response => response.json());
+  for (const [id, cue] of Object.entries(cues)) {
+    const row = document.createElement('li'), label = document.createElement('strong');
+    label.textContent = labels[id];
+    row.append(label);
+    cue.takes.forEach((name, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Play' + (cue.takes.length > 1 ? ' take ' + (index + 1) : '') + ' · ' + Math.round(samples[name].durationMs) + ' ms';
+      button.setAttribute('aria-label', labels[id] + ', ' + button.textContent);
+      button.addEventListener('click', () => {
+        player.pause();
+        player.src = samples[name].file;
+        player.volume = .74 * cue.gain;
+        status.textContent = 'Playing ' + labels[id];
+        player.play().catch(() => { status.textContent = 'Playback unavailable'; });
+      });
+      row.append(button);
+    });
+    document.querySelector('#cues').append(row);
+  }
+} catch { status.textContent = 'Cue manifest unavailable'; }
+</script>
+</body>
+</html>

@@ -1,0 +1,650 @@
+{
+  "chromium": {
+    "version": "159.0.8154.6",
+    "visits": [
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "home",
+        "heading": "IDEAS\nINTO\nSYSTEMS",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "projects",
+        "heading": "Projects.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "about",
+        "heading": "W\nH\nA\nT\nI\nF\n?",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "contact",
+        "heading": "Let’s build something.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "world",
+        "heading": "The design studio",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "world",
+        "heading": "The learning lab",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "world",
+        "heading": "The workshop",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "world",
+        "heading": "The machine room",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "MERIT OS",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "Lernio AI",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "BrayroAI",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "CircuitForge",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "B.R.A.C.E.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "CampusMate",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "Fakhri Mart",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "Interactive Quiz",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "ExamVerse",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "BRACE Brain",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "ABTalks Redesign",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "Yash Ganesh Portfolio",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "case",
+        "heading": "College Web Design Assignment",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "route": "/404.html",
+        "errors": [
+          "page.evaluate: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at eval (eval at evaluate (:370:30), <anonymous>:5:62)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ]
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "home",
+        "heading": "IDEAS\nINTO\nSYSTEMS",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "projects",
+        "heading": "Projects.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "about",
+        "heading": "W\nH\nA\nT\nI\nF\n?",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "contact",
+        "heading": "Let’s build something.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "world",
+        "heading": "The design studio",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "world",
+        "heading": "The learning lab",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "world",
+        "heading": "The workshop",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "world",
+        "heading": "The machine room",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "case",
+        "heading": "B.R.A.C.E.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "route": "/404.html",
+        "errors": [
+          "page.evaluate: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at eval (eval at evaluate (:370:30), <anonymous>:5:62)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "home",
+        "heading": "IDEAS\nINTO\nSYSTEMS",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "projects",
+        "heading": "Projects.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "about",
+        "heading": "W\nH\nA\nT\nI\nF\n?",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "contact",
+        "heading": "Let’s build something.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "world",
+        "heading": "The design studio",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "world",
+        "heading": "The learning lab",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "world",
+        "heading": "The workshop",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "world",
+        "heading": "The machine room",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "case",
+        "heading": "B.R.A.C.E.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "route": "/404.html",
+        "errors": [
+          "page.evaluate: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at eval (eval at evaluate (:370:30), <anonymous>:5:62)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ]
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "home",
+        "heading": "IDEAS\nINTO\nSYSTEMS",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "projects",
+        "heading": "Projects.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "about",
+        "heading": "W\nH\nA\nT\nI\nF\n?",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "contact",
+        "heading": "Let’s build something.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "world",
+        "heading": "The design studio",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "world",
+        "heading": "The learning lab",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "world",
+        "heading": "The workshop",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "world",
+        "heading": "The machine room",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "case",
+        "heading": "B.R.A.C.E.",
+        "overflow": 0,
+        "muted": true,
+        "http": 200,
+        "errors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "route": "/404.html",
+        "errors": [
+          "page.evaluate: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at eval (eval at evaluate (:370:30), <anonymous>:5:62)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ]
+      }
+    ],
+    "axe": [
+      {
+        "route": "/",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              [
+                ".ideas-cta"
+              ],
+              [
+                "a[aria-label=\"Explore B.R.A.C.E.\"]"
+              ],
+              [
+                "a[aria-label=\"Explore Lernio AI\"]"
+              ],
+              [
+                "a[aria-label=\"Explore CircuitForge\"]"
+              ],
+              [
+                "a[aria-label=\"Explore BrayroAI\"]"
+              ],
+              [
+                "a[aria-label=\"Explore MERIT OS\"]"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/projects/",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              [
+                "a[aria-label=\"View ExamVerse\"]"
+              ],
+              [
+                "a[aria-label=\"View BRACE Brain\"]"
+              ],
+              [
+                "a[aria-label=\"View ABTalks Redesign\"]"
+              ],
+              [
+                "a[aria-label=\"View Yash Ganesh Portfolio\"]"
+              ],
+              [
+                ".source-wall-cell[data-wall-column=\"1\"]:nth-child(13) > .source-wall-item"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/project/brace/",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": [
+              [
+                "#context > .chapter-heading > .chapter-ordinal[aria-hidden=\"true\"]"
+              ],
+              [
+                "#decisions > .chapter-heading > .chapter-ordinal[aria-hidden=\"true\"]"
+              ],
+              [
+                "#implementation > .chapter-heading > .chapter-ordinal[aria-hidden=\"true\"]"
+              ],
+              [
+                "#experience > .chapter-heading > .chapter-ordinal[aria-hidden=\"true\"]"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/about/",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              [
+                "button[data-ab-flip=\"\"]"
+              ],
+              [
+                ".ab-type-play"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "route": "/contact/",
+        "violations": []
+      }
+    ],
+    "session": [
+      {
+        "cycle": 0,
+        "documents": 1,
+        "nodes": 950,
+        "jsEventListeners": 139,
+        "usedBytes": 2663116
+      },
+      {
+        "cycle": 1,
+        "documents": 1,
+        "nodes": 958,
+        "jsEventListeners": 139,
+        "usedBytes": 2880408
+      },
+      {
+        "cycle": 2,
+        "documents": 1,
+        "nodes": 958,
+        "jsEventListeners": 139,
+        "usedBytes": 3083032
+      },
+      {
+        "cycle": 3,
+        "documents": 1,
+        "nodes": 958,
+        "jsEventListeners": 139,
+        "usedBytes": 3119456
+      }
+    ]
+  }
+}

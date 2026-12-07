@@ -1,0 +1,261 @@
+{
+  "method": "FFmpeg EBU R128 true-peak oversampling and decoded mono samples",
+  "baselineMap": {
+    "source": "DAEDAL UI Sounds v1, CC0 1.0; 40 original WAV files",
+    "sounds": {
+      "click": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_009_Click.wav",
+        "durationMs": 19.58,
+        "bytes": 5684
+      },
+      "switchOn": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_039_Toggle_On.wav",
+        "durationMs": 89.81,
+        "bytes": 25910
+      },
+      "switchOff": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_040_Toggle_Off.wav",
+        "durationMs": 87.79,
+        "bytes": 25328
+      },
+      "select": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_012_Click.wav",
+        "durationMs": 19.73,
+        "bytes": 5726
+      },
+      "open": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_017_Swipe_Up.wav",
+        "durationMs": 621.06,
+        "bytes": 178910
+      },
+      "close": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_020_Swipe_Down.wav",
+        "durationMs": 628.67,
+        "bytes": 181100
+      },
+      "confirm": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_032_Notification.wav",
+        "durationMs": 757.23,
+        "bytes": 218126
+      },
+      "success": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_027_Notification.wav",
+        "durationMs": 760.19,
+        "bytes": 218978
+      },
+      "error": {
+        "path": "/assets/audio/daedal/DAEDAL_UI_010_Click.wav",
+        "durationMs": 19.92,
+        "bytes": 5780
+      }
+    }
+  },
+  "comparisonPacks": [
+    {
+      "pack": "xkeril Switch Collection",
+      "files": 10,
+      "ids": [
+        "612569",
+        "612570",
+        "613150",
+        "613917",
+        "613918",
+        "613919",
+        "613920",
+        "815491",
+        "815492",
+        "815493"
+      ],
+      "bytes": 1967568
+    },
+    {
+      "pack": "Anthousai Rustling",
+      "files": 3,
+      "ids": [
+        "398896",
+        "398897",
+        "398898"
+      ],
+      "bytes": 524880
+    },
+    {
+      "pack": "Sheyvan Paper",
+      "files": 12,
+      "ids": [
+        "395017",
+        "471903",
+        "476756",
+        "496076",
+        "523244",
+        "523257",
+        "524752",
+        "524840",
+        "524841",
+        "524842",
+        "540224",
+        "540229"
+      ],
+      "bytes": 12526351
+    }
+  ],
+  "candidate": {
+    "press-1": {
+      "durationMs": 89.0,
+      "onsetAt10PctOfPeakMs": 7.88,
+      "truePeakDbTP": -4.8,
+      "dcMean": -4.2e-06,
+      "nominalPeakDbTP": -15.82
+    },
+    "press-2": {
+      "durationMs": 91.0,
+      "onsetAt10PctOfPeakMs": 4.41,
+      "truePeakDbTP": -4.9,
+      "dcMean": 1.28e-05,
+      "nominalPeakDbTP": -15.92
+    },
+    "press-3": {
+      "durationMs": 85.0,
+      "onsetAt10PctOfPeakMs": 6.53,
+      "truePeakDbTP": -5.0,
+      "dcMean": 3.7e-06,
+      "nominalPeakDbTP": -16.02
+    },
+    "engage": {
+      "durationMs": 121.0,
+      "onsetAt10PctOfPeakMs": 8.69,
+      "truePeakDbTP": -5.0,
+      "dcMean": 1.42e-05,
+      "nominalPeakDbTP": -16.49
+    },
+    "release": {
+      "durationMs": 87.0,
+      "onsetAt10PctOfPeakMs": 6.41,
+      "truePeakDbTP": -4.6,
+      "dcMean": 6.1e-06,
+      "nominalPeakDbTP": -16.59
+    },
+    "select": {
+      "durationMs": 104.0,
+      "onsetAt10PctOfPeakMs": 7.81,
+      "truePeakDbTP": -4.4,
+      "dcMean": 4.7e-06,
+      "nominalPeakDbTP": -16.39
+    },
+    "detent": {
+      "durationMs": 78.0,
+      "onsetAt10PctOfPeakMs": 19.97,
+      "truePeakDbTP": -3.6,
+      "dcMean": -3.73e-05,
+      "nominalPeakDbTP": -16.97
+    },
+    "aperture-open": {
+      "durationMs": 244.0,
+      "onsetAt10PctOfPeakMs": 16.09,
+      "truePeakDbTP": -5.0,
+      "dcMean": 5.83e-05,
+      "nominalPeakDbTP": -15.79
+    },
+    "aperture-close": {
+      "durationMs": 234.0,
+      "onsetAt10PctOfPeakMs": 24.81,
+      "truePeakDbTP": -5.0,
+      "dcMean": 1.52e-05,
+      "nominalPeakDbTP": -16.49
+    },
+    "paper-turn": {
+      "durationMs": 310.0,
+      "onsetAt10PctOfPeakMs": 33.47,
+      "truePeakDbTP": -4.9,
+      "dcMean": -7.2e-06,
+      "nominalPeakDbTP": -17.97
+    },
+    "route-cover": {
+      "durationMs": 377.0,
+      "onsetAt10PctOfPeakMs": 7.81,
+      "truePeakDbTP": -3.8,
+      "dcMean": -6.13e-05,
+      "nominalPeakDbTP": -13.35
+    },
+    "world-cover": {
+      "durationMs": 408.0,
+      "onsetAt10PctOfPeakMs": 31.78,
+      "truePeakDbTP": -4.7,
+      "dcMean": -3.47e-05,
+      "nominalPeakDbTP": -13.69
+    },
+    "cloud-forward": {
+      "durationMs": 370.0,
+      "onsetAt10PctOfPeakMs": 1.47,
+      "truePeakDbTP": -5.0,
+      "dcMean": 5.5e-06,
+      "nominalPeakDbTP": -18.99
+    },
+    "cloud-reverse": {
+      "durationMs": 255.0,
+      "onsetAt10PctOfPeakMs": 31.06,
+      "truePeakDbTP": -4.7,
+      "dcMean": 1.74e-05,
+      "nominalPeakDbTP": -19.36
+    },
+    "accepted": {
+      "durationMs": 149.0,
+      "onsetAt10PctOfPeakMs": 5.72,
+      "truePeakDbTP": -3.2,
+      "dcMean": -3.9e-06,
+      "nominalPeakDbTP": -14.22
+    },
+    "declined": {
+      "durationMs": 165.0,
+      "onsetAt10PctOfPeakMs": 9.28,
+      "truePeakDbTP": -5.0,
+      "dcMean": -3.34e-05,
+      "nominalPeakDbTP": -16.25
+    }
+  },
+  "heroImageEquality": {
+    "hero-assistant": {
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "pngBytes": 2284822,
+      "webpBytes": 1425190,
+      "sameRgba": true,
+      "pngSha256": "cde5f377dbf56f9b9746cd7a19a6ae0e3b88195f5ef400831cf44a344e5563c1",
+      "webpSha256": "a598c156e618b650aed5ae55201e78e9eb534b4ef4b44e1c15266fd30583eb25"
+    },
+    "hero-brain": {
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "pngBytes": 2574471,
+      "webpBytes": 1536892,
+      "sameRgba": true,
+      "pngSha256": "233f6c212571dc42c236dd8ed2ddf24f39181ca2990723567d7d0f6ff0857ea1",
+      "webpSha256": "c23dd9a57c4a1aca7b903b528de985416d277d90be6e714166d473209d31269b"
+    },
+    "hero-learning": {
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "pngBytes": 2512504,
+      "webpBytes": 1507232,
+      "sameRgba": true,
+      "pngSha256": "eb59649ddc1c26fa37a54d22808ca92e49da480d4f1a9dffff2db40394a41e79",
+      "webpSha256": "4eaa40cefb9bc7e0e3521b912546145ba897aea0a7e724a076df653a1693120f"
+    },
+    "hero-systems": {
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "pngBytes": 2108561,
+      "webpBytes": 1314248,
+      "sameRgba": true,
+      "pngSha256": "53f625395e234b73060123f69dd922d06f43c004a9e0eb23227749a75d42e7aa",
+      "webpSha256": "2a117fc19e90649eb19740aca900ec587a72ee454dbdf02955856c570d6618ff"
+    }
+  }
+}

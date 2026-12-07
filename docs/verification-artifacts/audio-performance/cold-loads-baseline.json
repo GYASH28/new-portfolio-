@@ -1,0 +1,104 @@
+[
+  {
+    "run": 0,
+    "mobile": false,
+    "domContentLoadedMs": 3110.5,
+    "loadMs": 3151.100000000093,
+    "lcp": {
+      "ms": 4716,
+      "url": "http://127.0.0.1:4181/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 11296797,
+    "heroAssets": [
+      "/assets/img/hero-brain.png",
+      "/assets/img/hero-systems.png",
+      "/assets/img/hero-learning.png",
+      "/assets/img/hero-assistant.png"
+    ]
+  },
+  {
+    "run": 0,
+    "mobile": true,
+    "domContentLoadedMs": 9413.799999999814,
+    "loadMs": 16084.299999999814,
+    "lcp": {
+      "ms": 9296,
+      "url": "http://127.0.0.1:4181/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 11278789,
+    "heroAssets": [
+      "/assets/img/hero-brain.png",
+      "/assets/img/hero-systems.png",
+      "/assets/img/hero-learning.png",
+      "/assets/img/hero-assistant.png"
+    ]
+  },
+  {
+    "run": 1,
+    "mobile": false,
+    "domContentLoadedMs": 3228.5,
+    "loadMs": 3251.899999999907,
+    "lcp": {
+      "ms": 3788,
+      "url": "http://127.0.0.1:4181/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 11296797,
+    "heroAssets": [
+      "/assets/img/hero-brain.png",
+      "/assets/img/hero-systems.png",
+      "/assets/img/hero-learning.png",
+      "/assets/img/hero-assistant.png"
+    ]
+  },
+  {
+    "run": 1,
+    "mobile": true,
+    "domContentLoadedMs": 10402.80000000028,
+    "loadMs": 17135.600000000093,
+    "lcp": {
+      "ms": 10820,
+      "url": "http://127.0.0.1:4181/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 11278789,
+    "heroAssets": [
+      "/assets/img/hero-brain.png",
+      "/assets/img/hero-systems.png",
+      "/assets/img/hero-learning.png",
+      "/assets/img/hero-assistant.png"
+    ]
+  },
+  {
+    "run": 2,
+    "mobile": false,
+    "domContentLoadedMs": 2087.5,
+    "loadMs": 2930.2000000001863,
+    "lcp": {
+      "ms": 3840,
+      "url": "http://127.0.0.1:4181/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 11296797,
+    "heroAssets": [
+      "/assets/img/hero-brain.png",
+      "/assets/img/hero-systems.png",
+      "/assets/img/hero-learning.png",
+      "/assets/img/hero-assistant.png"
+    ]
+  },
+  {
+    "run": 2,
+    "mobile": true,
+    "domContentLoadedMs": 7248.5,
+    "loadMs": 14252.200000000186,
+    "lcp": {
+      "ms": 7536,
+      "url": "http://127.0.0.1:4181/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 11278789,
+    "heroAssets": [
+      "/assets/img/hero-brain.png",
+      "/assets/img/hero-systems.png",
+      "/assets/img/hero-learning.png",
+      "/assets/img/hero-assistant.png"
+    ]
+  }
+]

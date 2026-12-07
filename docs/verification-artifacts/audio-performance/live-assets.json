@@ -1,0 +1,109 @@
+{
+  "preview": "https://field-notes-independent-preview.onrender.com/",
+  "commit": "2fcf1f4f9926cb7bd6c3a2d7f98f038e197c4486",
+  "renderDeploy": "dep-dcbdqc4ipgvc73bh5cog",
+  "samples": [
+    {
+      "sample": "press-1",
+      "contentType": "audio/x-wav",
+      "bytes": 5740
+    },
+    {
+      "sample": "press-2",
+      "contentType": "audio/x-wav",
+      "bytes": 5868
+    },
+    {
+      "sample": "press-3",
+      "contentType": "audio/x-wav",
+      "bytes": 5484
+    },
+    {
+      "sample": "engage",
+      "contentType": "audio/x-wav",
+      "bytes": 7788
+    },
+    {
+      "sample": "release",
+      "contentType": "audio/x-wav",
+      "bytes": 5612
+    },
+    {
+      "sample": "select",
+      "contentType": "audio/x-wav",
+      "bytes": 6700
+    },
+    {
+      "sample": "detent",
+      "contentType": "audio/x-wav",
+      "bytes": 5036
+    },
+    {
+      "sample": "aperture-open",
+      "contentType": "audio/x-wav",
+      "bytes": 15660
+    },
+    {
+      "sample": "aperture-close",
+      "contentType": "audio/x-wav",
+      "bytes": 15020
+    },
+    {
+      "sample": "paper-turn",
+      "contentType": "audio/x-wav",
+      "bytes": 19884
+    },
+    {
+      "sample": "route-cover",
+      "contentType": "audio/x-wav",
+      "bytes": 24172
+    },
+    {
+      "sample": "world-cover",
+      "contentType": "audio/x-wav",
+      "bytes": 26156
+    },
+    {
+      "sample": "cloud-forward",
+      "contentType": "audio/x-wav",
+      "bytes": 23724
+    },
+    {
+      "sample": "cloud-reverse",
+      "contentType": "audio/x-wav",
+      "bytes": 16364
+    },
+    {
+      "sample": "accepted",
+      "contentType": "audio/x-wav",
+      "bytes": 9580
+    },
+    {
+      "sample": "declined",
+      "contentType": "audio/x-wav",
+      "bytes": 10604
+    }
+  ],
+  "hero": [
+    {
+      "path": "src/hero-media/hero-assistant.webp",
+      "contentType": "image/webp",
+      "bytes": 1425190
+    },
+    {
+      "path": "src/hero-media/hero-brain.webp",
+      "contentType": "image/webp",
+      "bytes": 1536892
+    },
+    {
+      "path": "src/hero-media/hero-learning.webp",
+      "contentType": "image/webp",
+      "bytes": 1507232
+    },
+    {
+      "path": "src/hero-media/hero-systems.webp",
+      "contentType": "image/webp",
+      "bytes": 1314248
+    }
+  ]
+}

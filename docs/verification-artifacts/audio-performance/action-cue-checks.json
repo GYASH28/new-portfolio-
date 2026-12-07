@@ -1,0 +1,21 @@
+{
+  "copySuccess": [
+    149
+  ],
+  "copyError": [
+    165
+  ],
+  "guideOpen": [
+    244
+  ],
+  "guideSendAndReply": [
+    89,
+    149
+  ],
+  "guideClose": [
+    234
+  ],
+  "worldStation": [
+    78
+  ]
+}

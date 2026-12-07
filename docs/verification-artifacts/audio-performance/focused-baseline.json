@@ -1,0 +1,173 @@
+{
+  "browser": "159.0.8154.6",
+  "headed": false,
+  "scenarios": {
+    "1x-pointer": {
+      "frames": 62,
+      "intervalMs": {
+        "median": 366.6,
+        "p95": 916.7,
+        "p99": 1000.1
+      },
+      "missed60HzSlots": 1503,
+      "longTasks": [
+        153,
+        119,
+        232,
+        108,
+        100,
+        109,
+        126,
+        106,
+        188,
+        55,
+        373,
+        232,
+        682,
+        163,
+        121,
+        395,
+        547,
+        215,
+        235,
+        236,
+        244,
+        231,
+        74,
+        358,
+        177,
+        101,
+        239,
+        108,
+        271,
+        68,
+        123,
+        319,
+        105,
+        53,
+        93,
+        102,
+        158,
+        257,
+        206,
+        87,
+        100,
+        112,
+        138,
+        65,
+        398,
+        253,
+        266,
+        122,
+        220,
+        147,
+        74,
+        535,
+        213,
+        234,
+        58,
+        92,
+        169,
+        84,
+        105,
+        97
+      ],
+      "trace": {
+        "DroppedFrame": {
+          "count": 1546,
+          "durationMs": 0
+        },
+        "UpdateLayoutTree": {
+          "count": 214,
+          "durationMs": 3734.86
+        },
+        "DrawFrame": {
+          "count": 88,
+          "durationMs": 0
+        },
+        "Layout": {
+          "count": 54,
+          "durationMs": 68.13
+        },
+        "Paint": {
+          "count": 1110,
+          "durationMs": 945.39
+        },
+        "RasterTask": {
+          "count": 1084,
+          "durationMs": 13825.86
+        }
+      },
+      "cdpMs": {
+        "ScriptDuration": 846.31,
+        "LayoutDuration": 114.34,
+        "RecalcStyleDuration": 4480.01,
+        "TaskDuration": 13700.29
+      },
+      "heapUsedBytes": 2597836,
+      "nodes": 1278,
+      "load": {
+        "domContentLoadedMs": 4174.600000000093,
+        "loadMs": 4292,
+        "resourceTransferBytes": 11356725,
+        "zeroTransferResources": 0
+      }
+    },
+    "1x-cloud": {
+      "frames": 6,
+      "intervalMs": {
+        "median": 366.7,
+        "p95": 600,
+        "p99": 600
+      },
+      "missed60HzSlots": 140,
+      "longTasks": [
+        144,
+        165,
+        343,
+        310,
+        173
+      ],
+      "trace": {
+        "DroppedFrame": {
+          "count": 193,
+          "durationMs": 0
+        },
+        "UpdateLayoutTree": {
+          "count": 35,
+          "durationMs": 1045.19
+        },
+        "DrawFrame": {
+          "count": 11,
+          "durationMs": 0
+        },
+        "Layout": {
+          "count": 10,
+          "durationMs": 18.4
+        },
+        "Paint": {
+          "count": 83,
+          "durationMs": 59.89
+        },
+        "RasterTask": {
+          "count": 391,
+          "durationMs": 2196.65
+        }
+      },
+      "cdpMs": {
+        "ScriptDuration": 249.3,
+        "LayoutDuration": 27.41,
+        "RecalcStyleDuration": 1882.06,
+        "TaskDuration": 2793.63
+      },
+      "heapUsedBytes": 3021640,
+      "nodes": 1902,
+      "load": {
+        "domContentLoadedMs": 4363,
+        "loadMs": 4655.399999999907,
+        "resourceTransferBytes": 390796,
+        "zeroTransferResources": 42
+      }
+    }
+  }
+}

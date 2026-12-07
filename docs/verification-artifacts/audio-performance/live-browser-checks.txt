@@ -1,0 +1,8 @@
+chromium {
+  engine: '159.0.8154.6',
+  playback: 'pass',
+  requests: 32,
+  touch: 'pass',
+  mediaFallback: 'pass',
+  routeCovers: 'native and fallback passed'
+}

@@ -1,0 +1,104 @@
+[
+  {
+    "run": 0,
+    "mobile": false,
+    "domContentLoadedMs": 3536.9000000003725,
+    "loadMs": 5078.600000000093,
+    "lcp": {
+      "ms": 5160,
+      "url": "http://127.0.0.1:4182/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 7611611,
+    "heroAssets": [
+      "/src/hero-media/hero-brain.webp",
+      "/src/hero-media/hero-systems.webp",
+      "/src/hero-media/hero-learning.webp",
+      "/src/hero-media/hero-assistant.webp"
+    ]
+  },
+  {
+    "run": 0,
+    "mobile": true,
+    "domContentLoadedMs": 8365.100000000093,
+    "loadMs": 11351.200000000186,
+    "lcp": {
+      "ms": 8668,
+      "url": "http://127.0.0.1:4182/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 7593603,
+    "heroAssets": [
+      "/src/hero-media/hero-brain.webp",
+      "/src/hero-media/hero-systems.webp",
+      "/src/hero-media/hero-learning.webp",
+      "/src/hero-media/hero-assistant.webp"
+    ]
+  },
+  {
+    "run": 1,
+    "mobile": false,
+    "domContentLoadedMs": 2680.5,
+    "loadMs": 2778.2000000001863,
+    "lcp": {
+      "ms": 2804,
+      "url": "http://127.0.0.1:4182/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 7611611,
+    "heroAssets": [
+      "/src/hero-media/hero-brain.webp",
+      "/src/hero-media/hero-systems.webp",
+      "/src/hero-media/hero-learning.webp",
+      "/src/hero-media/hero-assistant.webp"
+    ]
+  },
+  {
+    "run": 1,
+    "mobile": true,
+    "domContentLoadedMs": 5777.399999999907,
+    "loadMs": 10321.600000000093,
+    "lcp": {
+      "ms": 6112,
+      "url": "http://127.0.0.1:4182/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 7593603,
+    "heroAssets": [
+      "/src/hero-media/hero-brain.webp",
+      "/src/hero-media/hero-systems.webp",
+      "/src/hero-media/hero-learning.webp",
+      "/src/hero-media/hero-assistant.webp"
+    ]
+  },
+  {
+    "run": 2,
+    "mobile": false,
+    "domContentLoadedMs": 2178.2999999998137,
+    "loadMs": 2505,
+    "lcp": {
+      "ms": 3648,
+      "url": "http://127.0.0.1:4182/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 7611611,
+    "heroAssets": [
+      "/src/hero-media/hero-brain.webp",
+      "/src/hero-media/hero-systems.webp",
+      "/src/hero-media/hero-learning.webp",
+      "/src/hero-media/hero-assistant.webp"
+    ]
+  },
+  {
+    "run": 2,
+    "mobile": true,
+    "domContentLoadedMs": 7617.700000000186,
+    "loadMs": 11282.400000000373,
+    "lcp": {
+      "ms": 8896,
+      "url": "http://127.0.0.1:4182/assets/img/portrait-lens.webp"
+    },
+    "transferBytes": 7593603,
+    "heroAssets": [
+      "/src/hero-media/hero-brain.webp",
+      "/src/hero-media/hero-systems.webp",
+      "/src/hero-media/hero-learning.webp",
+      "/src/hero-media/hero-assistant.webp"
+    ]
+  }
+]

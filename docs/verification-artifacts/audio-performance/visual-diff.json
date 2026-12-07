@@ -1,0 +1,177 @@
+[
+  {
+    "file": "1440-404.html.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-about.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-contact.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-home.png",
+    "pixelsWithAnyChannelDifference": 69264,
+    "maximumRgbDifference": 1,
+    "meanAbsoluteChannelDifference": 0.03642,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-project-brace.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-projects.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-world-ai.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-world-education.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-world-engineering.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1440-world-web.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1672-home.png",
+    "pixelsWithAnyChannelDifference": 92466,
+    "maximumRgbDifference": 1,
+    "meanAbsoluteChannelDifference": 0.04007,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "1920-home.png",
+    "pixelsWithAnyChannelDifference": 121440,
+    "maximumRgbDifference": 2,
+    "meanAbsoluteChannelDifference": 0.03993,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "2560-home.png",
+    "pixelsWithAnyChannelDifference": 179141,
+    "maximumRgbDifference": 1,
+    "meanAbsoluteChannelDifference": 0.03699,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-404.html.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-about.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-contact.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-home.png",
+    "pixelsWithAnyChannelDifference": 49431,
+    "maximumRgbDifference": 1,
+    "meanAbsoluteChannelDifference": 0.02593,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-project-brace.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-projects.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-world-ai.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-world-education.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-world-engineering.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "390-world-web.png",
+    "pixelsWithAnyChannelDifference": 0,
+    "maximumRgbDifference": 0,
+    "meanAbsoluteChannelDifference": 0.0,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "820-home.png",
+    "pixelsWithAnyChannelDifference": 213693,
+    "maximumRgbDifference": 1,
+    "meanAbsoluteChannelDifference": 0.0389,
+    "differentPixelsOver2Levels": 0
+  },
+  {
+    "file": "844-home.png",
+    "pixelsWithAnyChannelDifference": 32794,
+    "maximumRgbDifference": 1,
+    "meanAbsoluteChannelDifference": 0.06276,
+    "differentPixelsOver2Levels": 0
+  }
+]

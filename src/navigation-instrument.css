@@ -36,3 +36,11 @@ html.paused .dock nav::before,html.paused .dock nav .nav-line{transition:none}
 /* The active page is a station on the same thin signal track used in the portfolio. */
 .dock nav .nav-line{pointer-events:none}.dock nav .nav-line b{transform:rotate(45deg);box-shadow:0 0 0 3px #eeb44c24}
 .dock nav .dock-tab:focus-visible{outline:2px solid #f7ead1;outline-offset:-2px}
+
+/* Browser-native reading progress, with the existing JS fallback. */
+@supports(animation-timeline:scroll(root block)){
+ html[data-native-progress] #dock-progress{animation:fn-native-progress-x linear both;animation-timeline:scroll(root block)}
+ html[data-native-progress] #ruler-fill{animation:fn-native-progress-y linear both;animation-timeline:scroll(root block)}
+ @keyframes fn-native-progress-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ @keyframes fn-native-progress-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+}

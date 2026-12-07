@@ -134,7 +134,7 @@ function mountAtlas() {
   const poses = arts.map(() => ({depth: 0, x: 0, y: 0}));
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const wake = () => {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && visible && !document.hidden) frame = FieldFrame.update(tick);
   };
 
   function tick(now) {
@@ -273,7 +273,7 @@ function mountAtlas() {
     visible = entry.isIntersecting;
     if (visible) wake();
     else {
-      cancelAnimationFrame(frame);
+      FieldFrame.cancel(frame);
       frame = previous = 0;
     }
   });
@@ -291,7 +291,7 @@ function mountAtlas() {
     ctl.abort();
     range.disconnect();
     visibility.disconnect();atlasResize.disconnect();
-    cancelAnimationFrame(frame);
+    FieldFrame.cancel(frame);
   };
 }
 function object(project, key, index) {
@@ -346,7 +346,7 @@ function mount(k,projects){unmount();const travel=document.querySelector('.sp-tr
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 function measure(){const r=travel.getBoundingClientRect();top=r.top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);distance=Math.max(1,travel.offsetHeight-stage.offsetHeight)}
 function select(i){if(i===active)return;active=i;const p=list[i];stage.querySelector('.sp-station-name').textContent=p.name;stage.querySelector('.sp-station-tag').textContent=p.tagline||p.desc;stage.querySelector('.sp-station-evidence').textContent=p.evidence||p.archive?.meta||'Project record';stage.querySelector('.sp-case-link').href=path(p);for(const c of stage.querySelectorAll('.sp-position,.sp-station-count'))c.textContent=pad(i+1)+' / '+pad(list.length);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));objects.forEach((o,j)=>o.classList.toggle('is-active',j===i))}
-function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+function wake(){if(!raf&&!document.hidden)raf=FieldFrame.update(frame)}
 function frame(t) {
   raf = 0;
   if (!travel.isConnected || document.hidden) return;
@@ -402,7 +402,7 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
  select(index);
  wake();
 }));
-measure();select(0);wake();unmount=()=>{ctl.abort();observer.disconnect();resize.disconnect();cancelAnimationFrame(raf);raf=0};
+measure();select(0);wake();unmount=()=>{ctl.abort();observer.disconnect();resize.disconnect();FieldFrame.cancel(raf);raf=0};
 }
 window.FieldWorlds={hub,world,mount,mountAtlas,unmount:()=>unmount()};
 })();

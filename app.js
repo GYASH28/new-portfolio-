@@ -409,42 +409,31 @@ function mountHeroMist(){
  clearHeroMist();
  if(!main.querySelector('.fn-ideas-hero'))return;
  const layer=document.createElement('div');layer.className='fn-hero-mist';layer.setAttribute('aria-hidden','true');
- for(const name of ['bank','ribbon']){const img=new Image();img.decoding='async';img.src='/src/paper-cloud-'+name+'.webp';img.decode?.().catch(()=>{});}
- mistLayers={};const core=document.createElement('i');core.className='mist-core';layer.append(core);mistLayers.core=core;for(const depth of ['far','mid','near','wisp','trail','linger']){const bank=document.createElement('i');bank.className='mist-bank '+depth;layer.append(bank);mistLayers[depth]=bank}
+ // Two CSS-only atmospheric planes; no cloud texture downloads or image decoding.
+ mistLayers={};
+ for(const name of ['core','linger']){
+  const plane=document.createElement('i');plane.className=name==='core'?'mist-core':'mist-bank linger';layer.append(plane);mistLayers[name]=plane;
+ }
  document.body.append(layer);heroMist=layer;
 }
 // The first chapter boundary is cached by measureScrollLeaves. No independent
 // scroll listener, wheel interception, layout read, timeout or animation loop.
 // Signed travel relative to the first visible pixel of the next chapter.
-// A short sticky cover hold allows full cloud occlusion before that pixel enters.
+// The pinned hold remains, but the handoff is a translucent atmospheric sweep.
 function heroCloudPose(entry){
  const cover=motionPhase(entry,-.43,-.045);
- const lift=motionPhase(entry,.10,1.04);
- const dissolve=motionPhase(entry,.47,1.70);
- const farIn=motionPhase(entry,-.43,-.10),midIn=motionPhase(entry,-.41,-.07);
- const nearIn=motionPhase(entry,-.36,-.045),wispIn=motionPhase(entry,-.29,.02);
- const farLift=motionPhase(entry,.06,.89),midLift=motionPhase(entry,.12,1.03);
- const nearLift=motionPhase(entry,.18,1.12),wispLift=motionPhase(entry,.25,1.22);
- const far=farIn*(1-motionPhase(entry,.66,1.04));
- const mid=midIn*(1-motionPhase(entry,.75,1.16));
- const near=nearIn*(1-motionPhase(entry,.81,1.23));
- const wisp=wispIn*(1-motionPhase(entry,.86,1.32));
- const core=cover*(1-motionPhase(entry,.46,1.04));
- const linger=.58*motionPhase(entry,.24,.62)*(1-motionPhase(entry,.82,1.70));
- const trail=.46*motionPhase(entry,.26,.70)*(1-motionPhase(entry,.98,1.60));
- return {cover,lift,dissolve,farIn,midIn,nearIn,wispIn,farLift,midLift,nearLift,wispLift,far,mid,near,wisp,core,linger,trail,coreY:(1-cover)*105-lift*145};
+ const lift=motionPhase(entry,.04,1.04);
+ const dissolve=motionPhase(entry,.28,1.20);
+ const core=.78*cover*(1-motionPhase(entry,.38,1.04));
+ const linger=.30*motionPhase(entry,.18,.51)*(1-motionPhase(entry,.65,1.20));
+ return {cover,lift,dissolve,core,linger,coreY:(1-cover)*73-lift*88};
 }
-// The native timeline and the fallback share the art direction and pose math.
-const mistStart=-.43,mistEnd=1.70;
+// Identical poses in the compositor timeline and the existing JS fallback.
+const mistStart=-.43,mistEnd=1.20;
 function mistLayerPoses(p){
  return {
-  core:[p.core,0,p.coreY,'','%'],
-  far:[p.far,-5+5*p.farIn+14*p.farLift,115*(1-p.farIn)-131*p.farLift,' rotate(-6deg)'],
-  mid:[p.mid,7-6*p.midIn-12*p.midLift,110*(1-p.midIn)-142*p.midLift,' rotate(7deg) scaleX(-1)'],
-  near:[p.near,-7+7*p.nearIn-11*p.nearLift,94*(1-p.nearIn)-153*p.nearLift,' rotate(-3deg)'],
-  wisp:[p.wisp,6-6*p.wispIn+15*p.wispLift,59*(1-p.wispIn)-158*p.wispLift,' rotate(4deg) scaleX(-1)'],
-  trail:[p.trail,20*p.dissolve-10,12-67*p.dissolve],
-  linger:[p.linger,0,8-33*p.dissolve],
+  core:[p.core,0,p.coreY],
+  linger:[p.linger,-5+10*p.dissolve,10-38*p.dissolve],
  };
 }
 function mistTransform(x,y,extra='',unit='vh'){

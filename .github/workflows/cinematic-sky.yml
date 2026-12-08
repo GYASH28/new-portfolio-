@@ -1,0 +1,62 @@
+name: Cinematic sky visual verification
+on:
+  push:
+    branches: [fix/full-page-scroll-elasticity]
+    paths: ['app.js','src/sky/**','src/hero-photo.css','src/field-audio.js','src/audio/**','.github/workflows/cinematic-sky.yml']
+  workflow_dispatch:
+concurrency:
+  group: cinematic-sky-preview
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash build.sh
+      - run: npm install --no-save --no-package-lock playwright pngjs
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual artwork pixels, not just DOM or opacity
+        run: |
+          python3 -m http.server 4184 --directory site >/tmp/sky-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4184/ >/dev/null && break; sleep 1; done
+          mkdir -p docs/verification-artifacts/sky-grand
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {PNG} from 'pngjs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true});
+          const out='docs/verification-artifacts/sky-grand/';
+          function difference(a,b){const x=PNG.sync.read(a),y=PNG.sync.read(b);let n=0;for(let i=0;i<x.data.length;i+=4)if(Math.abs(x.data[i]-y.data[i])+Math.abs(x.data[i+1]-y.data[i+1])+Math.abs(x.data[i+2]-y.data[i+2])>25)n++;return n/(x.width*x.height)}
+          for(const native of [true,false])for(const [width,height] of [[1440,900],[390,844]]){
+            const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.addInitScript(native=>{sessionStorage.setItem('notebook-studio-boot','1');localStorage.setItem('field-notes-sound','off');if(!native)Object.defineProperty(window,'ScrollTimeline',{value:undefined,configurable:true})},native);
+            await page.goto('http://127.0.0.1:4184/',{waitUntil:'load'});
+            await page.locator('.fn-hero-mist img').first().waitFor({state:'attached'});
+            await page.evaluate(()=>Promise.all([...document.querySelectorAll('.fn-hero-mist img')].map(img=>img.decode())));
+            assert.equal(await page.locator('.fn-hero-mist img').count(),6);
+            const go=async entry=>{await page.evaluate(entry=>{const hero=document.querySelector('.hero-pin'),next=document.querySelector('.fn-scroll-leaf[data-seam-index="1"]');scrollTo({top:Math.round(scrollY+next.getBoundingClientRect().top-hero.firstElementChild.offsetHeight+entry*innerHeight),behavior:'instant'})},entry);await page.waitForTimeout(180)};
+            await go(.18);
+            const stats=await page.locator('.fn-hero-mist > i').evaluateAll(nodes=>nodes.map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),img=e.firstElementChild;return {name:e.className,opacity:Number(s.opacity),visibility:s.visibility,decoded:img.naturalWidth,intersects:r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight}}));
+            console.log('SKY',width,native,JSON.stringify(stats));assert.ok(stats.slice(0,5).every(s=>s.opacity>.85&&s.visibility==='visible'&&s.decoded===2172&&s.intersects),'five distinct scene elements should be onscreen');
+            const name=width+'-'+(native?'native':'fallback'),before=await page.screenshot({path:out+name+'-peak.png'});
+            for(const cls of ['bank','birds','horizon','ribbon']){
+              const el=page.locator('.fn-hero-mist .mist-bank.'+cls+' img');await el.evaluate(e=>e.style.visibility='hidden');
+              const after=await page.screenshot();const changed=difference(before,after);
+              console.log('VISIBLE PIXELS',name,cls,changed);assert.ok(changed>.0003,cls+' must contribute visible pixels');await el.evaluate(e=>e.style.visibility='');
+            }
+            for(const [entry,phase] of [[-.45,'approach'],[.72,'reveal'],[1.4,'settled'],[.18,'reverse']]){await go(entry);await page.screenshot({path:out+name+'-'+phase+'.png'})}
+            assert.deepEqual(errors,[]);
+            await page.close();
+          }
+          const page=await browser.newPage();await page.goto('http://127.0.0.1:4184/src/audio/review.html');const audio=await page.evaluate(async()=>{const m=await(await fetch('manifest.json')).json(),ctx=new AudioContext();try{const result={};for(const name of ['grand-sweep','grand-impact']){const b=await ctx.decodeAudioData(await(await fetch(m.samples[name].file)).arrayBuffer());result[name]=b.duration}return {durations:result,rate:m.cues.cloudForward.rate}}finally{await ctx.close()}});console.log('GRAND AUDIO',audio);assert.ok(audio.durations['grand-sweep']/audio.rate>=4);assert.ok(audio.durations['grand-impact']>1);await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grand-sky-visual-review
+          path: docs/verification-artifacts/sky-grand/

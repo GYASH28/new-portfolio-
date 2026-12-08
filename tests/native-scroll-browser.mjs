@@ -56,17 +56,26 @@ for (const name of engines) {
     await native.page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await native.page.locator('.fn-hero-mist').evaluate(el => getComputedStyle(el).display), 'none');
     await native.page.emulateMedia({ reducedMotion: 'no-preference' });
+    await native.page.waitForFunction(() => !document.documentElement.classList.contains('paused'));
     await native.page.evaluate(() => {
       scrollTo({ top: 0, behavior: 'instant' });
       window.addEventListener('wheel', event => {
         window.scrollWheelWasCancelled = event.defaultPrevented;
+        function sample() {
+          if (scrollY > 0) window.firstWeightedScrollPosition = scrollY;
+          else requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
       }, { passive: true, once: true });
     });
     await native.page.waitForFunction(() => scrollY === 0);
     await native.page.mouse.move(650, 410);
     await native.page.mouse.wheel(0, 385);
-    await native.page.waitForFunction(() => scrollY >= 380 && typeof window.scrollWheelWasCancelled === 'boolean');
-    assert.equal(await native.page.evaluate(() => window.scrollWheelWasCancelled), false);
+    await native.page.waitForFunction(() => Math.abs(scrollY - 385) <= 1 && window.firstWeightedScrollPosition > 0);
+    assert.equal(await native.page.evaluate(() => window.scrollWheelWasCancelled), true);
+    assert.ok(await native.page.evaluate(() => window.firstWeightedScrollPosition < 384), 'weighted wheel eases into motion');
+    await native.page.mouse.wheel(0, -385);
+    await native.page.waitForFunction(() => scrollY <= 1);
     assert.deepEqual(native.errors, []);
     await native.page.close();
 
@@ -88,7 +97,7 @@ for (const name of engines) {
     assert.ok(maxTravel < 1.2, name + ' travel difference ' + maxTravel);
     assert.deepEqual(fallback.errors, []);
     await fallback.page.close();
-    console.log(name, { poses: checkpoints.length, maxAlpha, maxTravel, wheel: 'native' });
+    console.log(name, { poses: checkpoints.length, maxAlpha, maxTravel, wheel: 'weighted, both directions' });
   } finally {
     await browser.close();
   }

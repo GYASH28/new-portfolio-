@@ -49,7 +49,7 @@ function figure(src, label, detail, lead = false) {
   const attrs = size ? ` width="${size[0]}" height="${size[1]}"` : '';
   const caption = label ? `<figcaption><strong>${escape(label)}</strong>${detail ? ' — ' + escape(detail) : ''}</figcaption>` : '';
   const loading = lead ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-  return `<figure><img ${loading} decoding="async"${attrs} src="${escape(url)}" alt="${escape(label)}">${caption}</figure>`;
+  return `<figure><img ${loading} decoding="async" style="max-width:100%;height:auto"${attrs} src="${escape(url)}" alt="${escape(label)}">${caption}</figure>`;
 }
 
 function list(items, render = escape, element = 'ul') {

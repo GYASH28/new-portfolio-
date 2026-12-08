@@ -369,34 +369,27 @@ html.paused .fn-ideas-hero *,html:not([data-hero-visible]) .fn-ideas-hero .ideas
 html:is(.paused,.hero-lite) .fn-ideas-hero .ideas-glyph{transform:none;animation:none!important}
 @media(prefers-reduced-motion:reduce){.fn-ideas-hero .ideas-glyph{transform:none;animation:none!important;transition:none!important}}
 
-/* A temporary, non-interactive, viewport-space cloud bank, outside the elastic
-   main surface. Fixed-size soft gradients are moved and composited, not redrawn
-   via a per-frame filter. The first chapter's old paper wipe is suppressed. */
+/* Lightweight atmosphere: two static gradient surfaces animated only by
+   opacity and translation. No image, blur, mask or backdrop sampling. */
 html[data-route=home] .fn-scroll-leaf[data-seam-index="1"] .fn-chapter-curtain{display:none}
-.fn-hero-mist{position:fixed;inset:0;z-index:19;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;isolation:isolate;contain:strict}
-.fn-hero-mist[data-active]{visibility:visible;opacity:var(--mist-alpha,0)}
-.fn-hero-mist::before{content:"";position:absolute;inset:0;background:rgba(237,228,208,.16);opacity:var(--mist-core,0)}
-.fn-hero-mist .mist-bank{position:absolute;inset:-35% -35%;pointer-events:none;transform-origin:center;will-change:transform,opacity}
-.fn-hero-mist .mist-bank.far{
- background:radial-gradient(ellipse at 20% 55%,#b0c1ba 0%,#cfd3c5b5 19%,transparent 36%),radial-gradient(ellipse at 65% 43%,#d7dace 0%,#bdccc4b0 23%,transparent 42%),radial-gradient(ellipse at 85% 65%,#e5dbbf 0%,#c0cbc5cc 18%,transparent 40%);
- opacity:var(--mist-far,0);transform:translate3d(calc(var(--mist-p,0)*12vw - 7vw),calc(32vh - var(--mist-p,0)*57vh),0) scale(1.12);
+.fn-hero-mist{position:fixed;inset:0;z-index:19;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;contain:strict}
+.fn-hero-mist[data-active],.fn-hero-mist[data-native-mist]{visibility:visible;opacity:1}
+.fn-hero-mist :is(.mist-core,.mist-bank){position:absolute;display:block;pointer-events:none;opacity:0;transform-origin:center}
+.fn-hero-mist .mist-core{
+ left:0;top:-10%;width:100%;height:120%;
+ background:
+ radial-gradient(ellipse 85% 32% at 15% 56%,#f8efdc99,transparent 95%),
+ radial-gradient(ellipse 95% 31% at 90% 69%,#f5efe3b3,transparent 94%),
+ linear-gradient(0deg,transparent 1%,#efe8d5a3 19%,#f3ead7e0 43%,#f5efe3df 57%,#e9e9dc8c 77%,transparent 99%);
+ transform:translate3d(0,73vh,0);
 }
-.fn-hero-mist .mist-bank.near{
- background:radial-gradient(ellipse at 18% 57%,#fff5df 0%,#efe5cfeb 15%,transparent 33%),radial-gradient(ellipse at 43% 63%,#fff8e8 0%,#f0e7d4fa 19%,transparent 36%),radial-gradient(ellipse at 64% 50%,#f9f3e4 0%,#f0e8d7e8 19%,transparent 35%),radial-gradient(ellipse at 88% 62%,#fff6de 0%,#e9e0cced 18%,transparent 38%);
- opacity:var(--mist-near,0);transform:translate3d(calc(14vw - var(--mist-p,0)*27vw),calc(43vh - var(--mist-p,0)*79vh),0) scale(1.22);
-}
-.fn-hero-mist .mist-bank.wisp{
- background:radial-gradient(ellipse at 23% 50%,#fff8ebbd 0%,transparent 26%),radial-gradient(ellipse at 54% 56%,#fffbf2df 0%,transparent 31%),radial-gradient(ellipse at 82% 46%,#fff4e2cc 0%,transparent 30%);
- opacity:var(--mist-wisp,0);transform:translate3d(calc(var(--mist-p,0)*21vw - 10vw),calc(58vh - var(--mist-p,0)*116vh),0) scale(1.25);
-}
-@media(min-width:901px) and (prefers-reduced-motion:no-preference){
- @supports (backdrop-filter:blur(7px)){
-  .fn-hero-mist[data-active]::before{backdrop-filter:blur(7px);mask-image:radial-gradient(ellipse at center,#000 22%,#000a 60%,transparent 100%)}
- }
+.fn-hero-mist .mist-bank.linger{
+ left:-5%;top:36%;width:110%;height:56%;
+ background:radial-gradient(ellipse 76% 38% at 22% 57%,#f6eedbb8,transparent 95%),radial-gradient(ellipse 85% 38% at 81% 71%,#e8e9d6c9,transparent 96%);
+ transform:translate3d(-5vw,10vh,0);
 }
 html:is(.paused,.hero-lite) .fn-hero-mist{display:none!important}
 @media(prefers-reduced-motion:reduce){.fn-hero-mist{display:none!important}}
-@media(max-width:900px){.fn-hero-mist .mist-bank{inset:-30% -65%}}
 
 /* Print laboratory / cloud passage. All geometry stays tied to the original cover. */
 html[data-route=home] .hero-pin>.fn-ideas-hero{
@@ -509,8 +502,7 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
 }
 @media(max-width:900px){.fn-ideas-hero .ideas-cta{width:clamp(194px,55cqw,310px);height:54px;font-size:clamp(12px,2.7cqw,18px)}}
 @media(prefers-reduced-motion:reduce){.fn-ideas-hero .ideas-cta *,.fn-ideas-hero .ideas-cta::before,.fn-ideas-hero .ideas-cta::after{transition:none!important}}
-/* Cloud stage: cover the stationary hero, lift the cloud bank off-screen,
-   then keep a separate shallow veil on the revealed chapter. */
+/* Preserve the original sticky handoff and upward atmospheric sweep. */
 @media(prefers-reduced-motion:no-preference){
  html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin.fn-scroll-leaf:has(>.fn-ideas-hero){
   height:calc(100svh + 43svh)!important;overflow:clip!important;
@@ -520,32 +512,6 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
   html[data-route=home]:not(.paused):not(.hero-lite) .hero-pin.fn-scroll-leaf:has(>.fn-ideas-hero){height:calc(max(690px,100svh) + 43svh)!important}
  }
 }
-.fn-hero-mist[data-active]{opacity:1}
-.fn-hero-mist::before{background:linear-gradient(0deg,#e7e0ce,#f7f1e5 55%,#e8ece3);opacity:var(--mist-core,0);transform:translate3d(0,var(--mist-core-y,100%),0);mask-image:linear-gradient(0deg,#000 0%,#000 76%,transparent 100%)}
-.fn-hero-mist .mist-bank{inset:-30% -24%;background-repeat:no-repeat;background-position:center;background-size:100% 100%;will-change:transform,opacity}
-.fn-hero-mist .mist-bank.far{
- background-image:url('/src/editorial-cloud.svg');opacity:var(--mist-far,0);
- transform:translate3d(calc(-8vw + var(--mist-lift,0)*14vw),calc((1 - var(--mist-cover,0))*85vh - var(--mist-lift,0)*145vh),0) scale(1.25);
-}
-.fn-hero-mist .mist-bank.near{
- background-image:url('/src/editorial-cloud.svg');opacity:var(--mist-near,0);
- transform:translate3d(calc(5vw - var(--mist-lift,0)*11vw),calc((1 - var(--mist-cover,0))*100vh - var(--mist-lift,0)*178vh),0) scale(1.6);
-}
-.fn-hero-mist .mist-bank.wisp{
- background-image:url('/src/editorial-cloud.svg');opacity:var(--mist-wisp,0);
- transform:translate3d(calc(-5vw + var(--mist-lift,0)*19vw),calc((1 - var(--mist-cover,0))*110vh - var(--mist-lift,0)*108vh),0) scale(1.03);
-}
-.fn-hero-mist .mist-bank.linger{
- inset:-10% -22%;background-image:url('/src/editorial-cloud.svg');
- opacity:var(--mist-linger,0);transform:translate3d(calc(var(--mist-dissolve,0)*-22vw),calc(26vh - var(--mist-dissolve,0)*43vh),0) scale(1.3,.67);
-}
-@media(min-width:901px) and (prefers-reduced-motion:no-preference){
- @supports(backdrop-filter:blur(8px)){
-  .fn-hero-mist[data-active]::before{backdrop-filter:blur(8px);mask-image:linear-gradient(0deg,#000 0%,#000 76%,transparent 100%)}
- }
-}
-@media(max-width:900px){.fn-hero-mist .mist-bank{inset:-25% -65%}.fn-hero-mist .mist-bank.linger{inset:-15% -65%}}
-
 /* Let the lettering assemble after the real intro curtain releases, not behind
    it. Keep the same accessible heading and leave interaction transforms free. */
 @media(prefers-reduced-motion:no-preference){
@@ -553,137 +519,16 @@ html[data-route=home] .hero-pin>.fn-ideas-hero{
   animation:ideas-print-assemble .95s cubic-bezier(.17,.8,.2,1) calc(.05s + var(--glyph,0)*.055s + var(--word-lag,0s)) backwards;
  }
 }
-.fn-hero-mist[data-active]::before{
- mask-image:linear-gradient(0deg,rgb(0 0 0 / calc(1 - var(--mist-lift,0))) 0%,#000 20%,#000 76%,rgb(0 0 0 / var(--mist-cover,0)) 100%);
-}
-
-/* Raster paper passage: two generated transparent cutouts, composited at
-   different depths. No SVG turbulence, live backdrop blur or animated masks. */
-.fn-hero-mist[data-active]::before{
- background:#f0e5d0 url('/assets/img/grain.webp');opacity:var(--mist-core,0);
- transform:translate3d(0,var(--mist-core-y,100%),0);
- mask-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-.fn-hero-mist .mist-bank{inset:auto;will-change:auto;background-repeat:no-repeat;background-size:100% 100%;background-position:center;filter:none!important}
-.fn-hero-mist[data-active] .mist-bank{will-change:transform,opacity}
-.fn-hero-mist .mist-bank.far{
- left:-17%;top:-15%;width:134%;height:82%;
- background-image:url('/src/paper-cloud-bank.webp');
- opacity:var(--mist-far,0);
- transform:translate3d(calc(var(--mist-lift,0)*12vw),calc((1 - var(--mist-cover,0))*123vh - var(--mist-lift,0)*140vh),0);
-}
-.fn-hero-mist .mist-bank.near{
- left:-10%;top:38%;width:120%;height:65%;
- background-image:url('/src/paper-cloud-ribbon.webp');
- opacity:var(--mist-near,0);
- transform:translate3d(calc(var(--mist-lift,0)*-8vw),calc((1 - var(--mist-cover,0))*79vh - var(--mist-lift,0)*155vh),0);
-}
-.fn-hero-mist .mist-bank.wisp{
- left:-9%;top:10%;width:118%;height:48%;
- background-image:url('/src/paper-cloud-ribbon.webp');
- opacity:var(--mist-wisp,0);
- transform:translate3d(calc(var(--mist-lift,0)*9vw),calc((1 - var(--mist-cover,0))*106vh - var(--mist-lift,0)*138vh),0) scaleX(-1);
-}
-.fn-hero-mist .mist-bank.linger{
- left:0;top:0;width:100%;height:100%;
- background-image:radial-gradient(ellipse at 15% 70%,#f7ead3aa,transparent 53%),radial-gradient(ellipse at 80% 90%,#f9f3e5c0,transparent 60%);
- opacity:var(--mist-linger,0);transform:translate3d(0,calc(15vh - var(--mist-dissolve,0)*35vh),0);
-}
 /* Keep effects local; scrolling is compositor-native rather than a transformed
    document. Suspend costly ambient paint while a transition is in flight. */
 /* Lightweight transform-only ambient motion remains active during scroll. */
 /* Keep printed typography consistent throughout the passage. */
 html:not([data-hero-visible]) .fn-ideas-hero :is(.ideas-disc,.ideas-orbits,.ideas-float){animation:none!important}
 html:not([data-hero-visible]) .fn-ideas-hero .ideas-glyph{animation:none!important}
-@media(max-width:900px){
- .fn-hero-mist .mist-bank.far{left:-39%;width:178%;height:75%}
- .fn-hero-mist .mist-bank.near{left:-40%;width:180%;height:58%}
- .fn-hero-mist .mist-bank.wisp{left:-35%;width:170%;height:45%}
-}
-
-/* Layered paper passage v2. Cloud objects overlap at different depths;
-   no animated blur, backdrop readback, SVG filter or page-scale transform. */
-.fn-hero-mist{z-index:19}
-.fn-hero-mist[data-active]::before{
- inset:-14% -7%;
- background-color:#e9ddc9;
- background-image:url('/src/paper-cloud-bank.webp'),url('/src/paper-cloud-ribbon.webp'),url('/assets/img/grain.webp');
- background-repeat:no-repeat,no-repeat,repeat;
- background-position:center top,center bottom,0 0;
- background-size:112% 75%,112% 55%,180px 180px;
- clip-path:polygon(0 4%,7% 2%,15% 3%,24% 0%,34% 2%,43% 0%,55% 3%,65% 1%,75% 3%,88% 0%,100% 3%,100% 96%,92% 97%,82% 94%,71% 98%,62% 95%,52% 100%,41% 96%,31% 98%,20% 94%,10% 98%,0 96%);
- transform:translate3d(0,var(--mist-core-y,105%),0);
- opacity:var(--mist-core,0);
-}
-.fn-hero-mist .mist-bank{inset:auto;display:block;background-size:100% 100%;transform-origin:50% 50%;pointer-events:none}
-.fn-hero-mist .mist-bank.far{
- left:-20%;top:-22%;width:96%;height:100%;
- background-image:url('/src/paper-cloud-bank.webp');
- opacity:var(--mist-far,0);
- transform:translate3d(calc(-5vw + var(--mist-far-in,0)*5vw + var(--mist-far-lift,0)*14vw),calc((1 - var(--mist-far-in,0))*115vh - var(--mist-far-lift,0)*131vh),0) rotate(-6deg);
-}
-.fn-hero-mist .mist-bank.mid{
- left:34%;top:-15%;width:94%;height:96%;
- background-image:url('/src/paper-cloud-bank.webp');
- opacity:var(--mist-mid,0);
- transform:translate3d(calc(7vw - var(--mist-mid-in,0)*6vw - var(--mist-mid-lift,0)*12vw),calc((1 - var(--mist-mid-in,0))*110vh - var(--mist-mid-lift,0)*142vh),0) rotate(7deg) scaleX(-1);
-}
-.fn-hero-mist .mist-bank.near{
- left:-12%;top:29%;width:124%;height:78%;
- background-image:url('/src/paper-cloud-ribbon.webp');
- opacity:var(--mist-near,0);
- transform:translate3d(calc(-7vw + var(--mist-near-in,0)*7vw - var(--mist-near-lift,0)*11vw),calc((1 - var(--mist-near-in,0))*94vh - var(--mist-near-lift,0)*153vh),0) rotate(-3deg);
-}
-.fn-hero-mist .mist-bank.wisp{
- left:-14%;top:63%;width:128%;height:58%;
- background-image:url('/src/paper-cloud-ribbon.webp');
- opacity:var(--mist-wisp,0);
- transform:translate3d(calc(6vw - var(--mist-wisp-in,0)*6vw + var(--mist-wisp-lift,0)*15vw),calc((1 - var(--mist-wisp-in,0))*59vh - var(--mist-wisp-lift,0)*158vh),0) rotate(4deg) scaleX(-1);
-}
-.fn-hero-mist .mist-bank.trail{
- left:-12%;top:55%;width:124%;height:37%;
- background-image:url('/src/paper-cloud-ribbon.webp');
- opacity:var(--mist-trail,0);
- transform:translate3d(calc(var(--mist-dissolve,0)*20vw - 10vw),calc(12vh - var(--mist-dissolve,0)*67vh),0);
-}
-.fn-hero-mist .mist-bank.linger{
- left:0;top:0;width:100%;height:100%;
- background-image:radial-gradient(ellipse at 8% 64%,#e7e1d3b5,transparent 59%),radial-gradient(ellipse at 88% 80%,#fff3e1bf,transparent 64%),linear-gradient(0deg,#f3e7d03d,transparent 65%);
- opacity:var(--mist-linger,0);
- transform:translate3d(0,calc(8vh - var(--mist-dissolve,0)*33vh),0);
-}
-@media(max-width:900px){
- .fn-hero-mist .mist-bank.far{left:-58%;width:135%;height:92%}
- .fn-hero-mist .mist-bank.mid{left:27%;width:135%;height:93%}
- .fn-hero-mist .mist-bank.near{left:-48%;width:196%;height:71%}
- .fn-hero-mist .mist-bank.wisp{left:-43%;width:186%;height:57%}
- .fn-hero-mist .mist-bank.trail{left:-30%;width:160%}
-}
 /* Add small independent depth displacement from the same weighted clock. */
 @media(prefers-reduced-motion:no-preference){
  html:not(.paused) .hero-pin[data-fn-elastic] .ideas-disc{translate:calc(var(--mx,0)*-9px) calc(var(--my,0)*-6px + var(--fn-local-stretch,0)*-5px)}
  html:not(.paused) .hero-pin[data-fn-elastic] .ideas-building{translate:0 calc(var(--fn-local-stretch,0)*6px)}
-}
-
-/* Compositor-first paper theatre. Retain the original raster art, independent
-   depth planes and fog; move the core onto a real composited element too. */
-.fn-hero-mist::before{display:none!important}
-.fn-hero-mist .mist-core{
- position:absolute;inset:-14% -7%;pointer-events:none;opacity:0;
- background-color:#e9ddc9;
- background-image:url('/src/paper-cloud-bank.webp'),url('/src/paper-cloud-ribbon.webp'),url('/assets/img/grain.webp');
- background-repeat:no-repeat,no-repeat,repeat;
- background-position:center top,center bottom,0 0;
- background-size:112% 75%,112% 55%,180px 180px;
- clip-path:polygon(0 4%,7% 2%,15% 3%,24% 0%,34% 2%,43% 0%,55% 3%,65% 1%,75% 3%,88% 0%,100% 3%,100% 96%,92% 97%,82% 94%,71% 98%,62% 95%,52% 100%,41% 96%,31% 98%,20% 94%,10% 98%,0 96%);
- transform:translate3d(0,105%,0);
-}
-.fn-hero-mist[data-active] .mist-core{will-change:transform,opacity}
-.fn-hero-mist .mist-bank{opacity:0}
-.fn-hero-mist .mist-bank.far,.fn-hero-mist .mist-bank.mid{background-size:100% 100%}
-.fn-hero-mist .mist-bank.trail{top:59%;height:43%}
-.fn-hero-mist .mist-bank.linger{
- background-image:radial-gradient(ellipse at 10% 65%,#e7e1d3ae,transparent 59%),radial-gradient(ellipse at 87% 79%,#fff3e1ad,transparent 64%),linear-gradient(0deg,#f3e7d038,transparent 65%);
 }
 
 /* Hero rendering budget: static printed textures stay cached; only individual

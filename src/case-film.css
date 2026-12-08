@@ -401,3 +401,19 @@
  .case-dossier[data-case-film-ready] .dossier-opening.has-evidence .dossier-visual::before{inset:1% -9px}
  .case-dossier[data-case-film-ready] :is(.dossier-device.case-hero,.dossier-photo){width:min(100%,calc(var(--proof-ratio,1.5)*74svh))}
 }
+@media(max-width:480px){
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-opening{
+  padding-top:max(58px,env(safe-area-inset-top) + 32px);row-gap:12px;
+ }
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px;
+ }
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-type{display:contents}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-status{grid-row:1;margin:0}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-type h1{grid-row:2;margin:0;font-size:clamp(38px,11vw,51px)}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-tagline{grid-row:3;margin:0;font-size:clamp(20px,6vw,27px)}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-desc{grid-row:4;margin:0;font-size:14px;line-height:1.45}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-actions{grid-row:5;margin:0}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .dossier-visual{grid-row:6;min-height:0;padding-block:11px}
+ .case-dossier:is([data-case-project=brace],[data-case-project=brace-brain]) .fn-case-chips{grid-row:7;margin:0}
+}

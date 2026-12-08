@@ -21,7 +21,13 @@ for (const route of routes) {
   const graph = JSON.parse(source.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert(graph['@graph'].some(item => item['@type'] === 'Person'), route);
   if (route.startsWith('project' + path.sep) || route.startsWith('work' + path.sep) && route !== path.join('work', 'index.html')) {
-    assert(graph['@graph'].some(item => item['@type'] === 'CreativeWork' && item.url === canonical), route);
+    const work = graph['@graph'].find(item => item['@type'] === 'CreativeWork' && item.url === canonical);
+    assert(work, route);
+    if (work.image) {
+      const lead = source.slice(source.indexOf('<article class="fn-prerender">')).split(' id="case-context"')[0];
+      const image = lead.match(/<img loading="eager" fetchpriority="high"[^>]* src="([^"]+)"/)?.[1];
+      assert.equal(image, new URL(work.image).pathname, route + ': eager cover capture before the case details');
+    }
   }
   if (!route.startsWith('work' + path.sep)) {
     assert(!canonicalPaths.has(canonical), route + ': duplicated canonical URL');

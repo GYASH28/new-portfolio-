@@ -42,13 +42,14 @@ function imageSize(url) {
   return size;
 }
 
-function figure(src, label, detail) {
+function figure(src, label, detail, lead = false) {
   const url = localAsset(src);
   if (!url) return '';
   const size = imageSize(url);
   const attrs = size ? ` width="${size[0]}" height="${size[1]}"` : '';
   const caption = label ? `<figcaption><strong>${escape(label)}</strong>${detail ? ' — ' + escape(detail) : ''}</figcaption>` : '';
-  return `<figure><img loading="lazy" decoding="async"${attrs} src="${escape(url)}" alt="${escape(label)}">${caption}</figure>`;
+  const loading = lead ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+  return `<figure><img ${loading} decoding="async"${attrs} src="${escape(url)}" alt="${escape(label)}">${caption}</figure>`;
 }
 
 function list(items, render = escape, element = 'ul') {
@@ -167,9 +168,12 @@ function renderPage(route) {
     + field('Timeframe', hero.timeframe) + field('Stack', hero.stack?.join(', '));
   let content;
   if (project) {
-    content = (projectFacts ? `<section id="case-context"><h2>At a glance</h2><dl>${projectFacts}</dl></section>` : '')
+    const moreCaptures = (project.images || []).filter(im => im !== capture && localAsset(im.src));
+    const lead = capture ? figure(capture.src, capture.label || project.name, capture.caption, true) : '';
+    content = (lead && !moreCaptures.length ? `<section id="case-screens" aria-label="Project capture">${lead}</section>` : lead)
+      + (projectFacts ? `<section id="case-context"><h2>At a glance</h2><dl>${projectFacts}</dl></section>` : '')
       + sections.map(section => `<section${validId(section.id) ? ' id="' + section.id + '"' : ''}><h2>${escape(section.title)}</h2>${renderBlocks(section.content)}${list(section.points, point => escape([point.title, point.text].filter(Boolean).join(' — ')))}</section>`).join('')
-      + (project.images?.length ? `<section id="case-screens"><h2>Project captures</h2>${project.images.map(im => figure(im.src, im.label || project.name, im.caption)).join('')}</section>` : '')
+      + (moreCaptures.length ? `<section id="case-screens"><h2>More project captures</h2>${moreCaptures.map(im => figure(im.src, im.label || project.name, im.caption)).join('')}</section>` : '')
       + (project.screenArchive?.length ? `<details><summary>Additional screenshots</summary>${list(project.screenArchive, im => `<a href="${escape(localAsset(im.src))}">${escape(im.label)}</a>`)}</details>` : '')
       + (worldNames[project.archive?.group] ? `<p><a href="/world/${project.archive.group}/">Browse ${escape(worldNames[project.archive.group])}</a></p>` : '');
   } else if (route === 'contact') {

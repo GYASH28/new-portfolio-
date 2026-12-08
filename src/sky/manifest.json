@@ -1,0 +1,33 @@
+{
+  "resolution": [
+    2172,
+    724
+  ],
+  "encoding": "WebP quality 90, alpha exact (verified locally)",
+  "assets": {
+    "cirrus": {
+      "bytes": 615892,
+      "sha256": "8b5ea9484cc184853f66594fab6b5562b774dc87747c9b482c2465b82f01151d"
+    },
+    "bank": {
+      "bytes": 425356,
+      "sha256": "0a2765c206c395ea3ef23a0f6106d013d6c5668788944036ab62f1a4e9f3e71e"
+    },
+    "ribbon": {
+      "bytes": 314632,
+      "sha256": "06e1e50ee7e73a885b983ba3780426a17579da5df5f2de0a60b3859f3507e35d"
+    },
+    "mist": {
+      "bytes": 493126,
+      "sha256": "58e0b32f4df036298331a03d98be9ad1f61b5d7e548c88ab8abfe652e8bc0b66"
+    },
+    "birds": {
+      "bytes": 84708,
+      "sha256": "8ce2ced55d8159f5512e9767f2474ff608a891cdf0567ae68e09d3520bd6a3b0"
+    },
+    "horizon": {
+      "bytes": 308662,
+      "sha256": "0506a0af3124949abbef12e0ac331c55b683dbe32a92aa09d287906b25d803c9"
+    }
+  }
+}

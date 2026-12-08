@@ -1,6 +1,6 @@
 {
   "sampleRateHz": 32000,
-  "format": "WAV PCM signed 16-bit mono",
+  "format": "WAV PCM signed 16-bit mono; Ogg Vorbis for sky cues (PCM fallback retained)",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "retrieved": "2026-12-07",
   "sourceEdition": "Creator-published Freesound high-quality previews",
@@ -80,15 +80,15 @@
       ]
     },
     "cloudForward": {
-      "gain": 0.27,
+      "gain": 0.47,
       "takes": [
-        "cloud-forward"
+        "sky-forward"
       ]
     },
     "cloudReverse": {
-      "gain": 0.25,
+      "gain": 0.4,
       "takes": [
-        "cloud-reverse"
+        "sky-reverse"
       ]
     },
     "success": {
@@ -109,7 +109,7 @@
       "file": "press-1-e6563c8a.wav",
       "sha256": "e6563c8afc4c61f15674959d48c03217c7b31ebc0fc5b53a82e49300fc370dcb",
       "bytes": 5740,
-      "durationMs": 89.0,
+      "durationMs": 89,
       "sources": [
         {
           "title": "Push button",
@@ -121,7 +121,7 @@
           "startSeconds": 0.182,
           "lengthSeconds": 0.089,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 135,
           "lowPassHz": 9600
         }
@@ -131,7 +131,7 @@
       "file": "press-2-c8ca1771.wav",
       "sha256": "c8ca17717921c6ba55243fa8ac7cbdb5538966f0eea5c75be8a45c317cf30a85",
       "bytes": 5868,
-      "durationMs": 91.0,
+      "durationMs": 91,
       "sources": [
         {
           "title": "Push button",
@@ -143,7 +143,7 @@
           "startSeconds": 2.471,
           "lengthSeconds": 0.091,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 135,
           "lowPassHz": 9600
         }
@@ -153,7 +153,7 @@
       "file": "press-3-49ca00f2.wav",
       "sha256": "49ca00f2b8d754b17973e24bb94eada3e7bf72e3e6f342a84a1766f414673949",
       "bytes": 5484,
-      "durationMs": 85.0,
+      "durationMs": 85,
       "sources": [
         {
           "title": "Push button",
@@ -165,7 +165,7 @@
           "startSeconds": 5.406,
           "lengthSeconds": 0.085,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 135,
           "lowPassHz": 9600
         }
@@ -175,7 +175,7 @@
       "file": "engage-e80e0ae1.wav",
       "sha256": "e80e0ae16a1db910e00c1394c4f6502265517f1bd9e8e23f8f27430f25ea6821",
       "bytes": 7788,
-      "durationMs": 121.0,
+      "durationMs": 121,
       "sources": [
         {
           "title": "Switch of my kettle",
@@ -187,7 +187,7 @@
           "startSeconds": 1.541,
           "lengthSeconds": 0.121,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 110,
           "lowPassHz": 8700
         }
@@ -197,7 +197,7 @@
       "file": "release-d4cd9218.wav",
       "sha256": "d4cd9218863147d417508af76465550bed3fab734811d151611fea6d6356c9ad",
       "bytes": 5612,
-      "durationMs": 87.0,
+      "durationMs": 87,
       "sources": [
         {
           "title": "Switch of my kettle",
@@ -209,7 +209,7 @@
           "startSeconds": 3.476,
           "lengthSeconds": 0.087,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 110,
           "lowPassHz": 8700
         }
@@ -219,7 +219,7 @@
       "file": "select-e2178077.wav",
       "sha256": "e21780778d34cf6fccaace3bf795b2fcb60f9bf754a8912fef358501d9893f2a",
       "bytes": 6700,
-      "durationMs": 104.0,
+      "durationMs": 104,
       "sources": [
         {
           "title": "Nice switch",
@@ -231,7 +231,7 @@
           "startSeconds": 2.075,
           "lengthSeconds": 0.104,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 150,
           "lowPassHz": 8500
         }
@@ -241,7 +241,7 @@
       "file": "detent-6e3b772c.wav",
       "sha256": "6e3b772c50b616f8986a4cc2eb992e422852b7d37944fcd1d2c66f9384ab9ddf",
       "bytes": 5036,
-      "durationMs": 78.0,
+      "durationMs": 78,
       "sources": [
         {
           "title": "Switch metal mechanical",
@@ -253,7 +253,7 @@
           "startSeconds": 3.682,
           "lengthSeconds": 0.078,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 160,
           "lowPassHz": 8900
         }
@@ -263,7 +263,7 @@
       "file": "aperture-open-9beb72fa.wav",
       "sha256": "9beb72fabeb7932baaf86a69aa33a427ea52a93d47e461b7f73649481a7f2100",
       "bytes": 15660,
-      "durationMs": 244.0,
+      "durationMs": 244,
       "sources": [
         {
           "title": "Mechanical switch (latch) 02",
@@ -299,7 +299,7 @@
       "file": "aperture-close-df70e043.wav",
       "sha256": "df70e043014b59969b01227bde8556e7e8282ce1d011f23e84f7534d1219fe19",
       "bytes": 15020,
-      "durationMs": 234.0,
+      "durationMs": 234,
       "sources": [
         {
           "title": "paper - folding 01.wav",
@@ -335,7 +335,7 @@
       "file": "paper-turn-f907d5e3.wav",
       "sha256": "f907d5e357824f8ea8cba3405d569e71dfcb6e3d5d19af674ad2e28b90cc6181",
       "bytes": 19884,
-      "durationMs": 310.0,
+      "durationMs": 310,
       "sources": [
         {
           "title": "Turning a Page",
@@ -347,7 +347,7 @@
           "startSeconds": 112.605,
           "lengthSeconds": 0.31,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 190,
           "lowPassHz": 8800
         }
@@ -357,7 +357,7 @@
       "file": "route-cover-ff62357d.wav",
       "sha256": "ff62357d33c3b418d23a233cc7564baf25a22b4f42962974ec63d52cab75510a",
       "bytes": 24172,
-      "durationMs": 377.0,
+      "durationMs": 377,
       "sources": [
         {
           "title": "Nice switch",
@@ -393,7 +393,7 @@
       "file": "world-cover-cfca2cf4.wav",
       "sha256": "cfca2cf49933f7fab19c4934b2fedd342012162208fba23aaaceb5a3bda7b193",
       "bytes": 26156,
-      "durationMs": 408.0,
+      "durationMs": 408,
       "sources": [
         {
           "title": "Mechanical switch (latch) 02",
@@ -429,7 +429,7 @@
       "file": "cloud-forward-535da64c.wav",
       "sha256": "535da64c660032120d7cace0868f6d4e6ee1998a8dd41b84870fb01a0f809ac4",
       "bytes": 23724,
-      "durationMs": 370.0,
+      "durationMs": 370,
       "sources": [
         {
           "title": "paper - crumple 02.wav",
@@ -441,7 +441,7 @@
           "startSeconds": 0.391,
           "lengthSeconds": 0.37,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 220,
           "lowPassHz": 7200
         }
@@ -451,7 +451,7 @@
       "file": "cloud-reverse-c1781d25.wav",
       "sha256": "c1781d25a06dac2ac62eaf20e17b52784699bef777f77d7c0456f5fc7d3b4815",
       "bytes": 16364,
-      "durationMs": 255.0,
+      "durationMs": 255,
       "sources": [
         {
           "title": "Paper Rustling 3",
@@ -463,7 +463,7 @@
           "startSeconds": 0.427,
           "lengthSeconds": 0.255,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 210,
           "lowPassHz": 7400
         }
@@ -473,7 +473,7 @@
       "file": "accepted-c98b154d.wav",
       "sha256": "c98b154da730e8ef300357cefb95e182fcfdd7d5b7e5186126ed996e3191f524",
       "bytes": 9580,
-      "durationMs": 149.0,
+      "durationMs": 149,
       "sources": [
         {
           "title": "Switch mechanical bright",
@@ -509,7 +509,7 @@
       "file": "declined-d90ce5d7.wav",
       "sha256": "d90ce5d765487e003117806de50b1cb9894ce675d6c26c24bd49a811af8e1288",
       "bytes": 10604,
-      "durationMs": 165.0,
+      "durationMs": 165,
       "sources": [
         {
           "title": "Dropping Paperstack",
@@ -521,9 +521,41 @@
           "startSeconds": 12.555,
           "lengthSeconds": 0.165,
           "mixOffsetSeconds": 0,
-          "relativePeak": 1.0,
+          "relativePeak": 1,
           "highPassHz": 160,
           "lowPassHz": 5900
+        }
+      ]
+    },
+    "sky-forward": {
+      "file": "sky-forward-070f08d4.ogg",
+      "sha256": "070f08d451b5d60886505b871cda40cd718561d422e8cad560429f135e60248c",
+      "bytes": 8744,
+      "durationMs": 1860,
+      "sources": [
+        {
+          "title": "quick woosh",
+          "creator": "florianreichelt",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/florianreichelt/sounds/683101/",
+          "sourceFile": "https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/sfx/whoosh/fs-683101-quick-woosh.ogg",
+          "sourceSha256": "070f08d451b5d60886505b871cda40cd718561d422e8cad560429f135e60248c"
+        }
+      ]
+    },
+    "sky-reverse": {
+      "file": "sky-reverse-07ccb23f.ogg",
+      "sha256": "07ccb23fb559531c429aacf113b2e81000c6585a7daf0d61aea596c16cbd59e9",
+      "bytes": 18716,
+      "durationMs": 2210,
+      "sources": [
+        {
+          "title": "swoosh",
+          "creator": "Halgrimm",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Halgrimm/sounds/169867/",
+          "sourceFile": "https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/sfx/whoosh/fs-169867-swoosh.ogg",
+          "sourceSha256": "07ccb23fb559531c429aacf113b2e81000c6585a7daf0d61aea596c16cbd59e9"
         }
       ]
     }

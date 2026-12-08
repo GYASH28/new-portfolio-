@@ -47,7 +47,7 @@ try{
    assert.equal(await page.locator('.fn-editor-point').evaluate(e=>getComputedStyle(e).display),'block');
    const hero=page.locator('.hero');const pos=await hero.evaluate(el=>el.getBoundingClientRect().top);
    await page.evaluate(()=>scrollTo({top:200,behavior:'instant'}));await page.waitForTimeout(250);
-   assert.ok(Math.abs(pos-(await hero.evaluate(el=>el.getBoundingClientRect().top)))<3,'hero remains pinned while mist approaches');assert.equal(await page.locator('.fn-hero-mist > i').count(),2,'only two atmospheric layers');assert.ok(await page.locator('.fn-hero-mist').evaluate(el=>Number(getComputedStyle(el.querySelector('.mist-core')).opacity)>.08),'mist visible during hold');
+   assert.ok(Math.abs(pos-(await hero.evaluate(el=>el.getBoundingClientRect().top)))<3,'hero remains pinned while mist approaches');assert.equal(await page.locator('.fn-hero-mist > i') .count(),6,'six distinct atmospheric layers');assert.ok(await page.locator('.fn-hero-mist').evaluate(el=>Number(getComputedStyle(el.querySelector('.mist-core')).opacity)>.08),'mist visible during hold');
    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(250);
   }
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.ideas-assistant .ideas-float').evaluate(el=>getComputedStyle(el).animationName),'none');

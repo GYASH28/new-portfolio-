@@ -5,6 +5,9 @@
   if (!palette) return;
   delete g.FieldAudioPalette;
 
+  // Keep the original PCM paper cues as a fallback for browsers without Vorbis.
+  const supportsOgg=!!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"');
+  if(!supportsOgg){palette.cues.cloudForward={gain:.27,takes:['cloud-forward']};palette.cues.cloudReverse={gain:.25,takes:['cloud-reverse']}}
   const storageKey = 'field-notes-sound';
   const masterLevel = .74;
   const maxCueDelay = 85;
@@ -17,7 +20,7 @@
   const variants = new Map();
   let enabled = true, unlocked = false, context, master, resume = null, pending = 0, routeVersion = 0;
   let lastCue = '', lastCueAt = -Infinity, touchY = null;
-  let cloudSide = 0, cloudIntent = 0, cloudIntentUntil = 0, cloudLastAt = -Infinity;
+  let cloudPrevious=NaN,cloudForwardArmed=false,cloudReverseArmed=false, cloudIntent = 0, cloudIntentUntil = 0, cloudLastAt = -Infinity;
   try { enabled = localStorage.getItem(storageKey) !== 'off'; } catch {}
 
   const button = document.createElement('button');
@@ -108,7 +111,7 @@
         } catch {}
       }
       resumeContext();
-      prepare(palette.warm);
+      prepare(document.documentElement.dataset.route==='home'?[...palette.warm,...palette.cues.cloudForward.takes,...palette.cues.cloudReverse.takes]:palette.warm);
     } else if (context?.state !== 'running') resumeContext();
   }
 
@@ -205,7 +208,7 @@
   }
 
   function resetCloud() {
-    cloudSide = 0;
+    cloudPrevious=NaN;cloudForwardArmed=cloudReverseArmed=false;
     cloudIntent = 0;
     cloudIntentUntil = 0;
   }
@@ -214,7 +217,7 @@
     routeVersion++;
     pending++;
     resetCloud();
-    for (const voice of voices) if (voice.group === 'route') evict(voice);
+    for (const voice of voices) if (voice.group === 'route'||voice.group==='sky') evict(voice);
   }
 
   function afterAction(id, version, element) {
@@ -233,22 +236,22 @@
   }
 
   function cloudBeat(entry) {
-    if (!enabled || !unlocked) return;
     if (!Number.isFinite(entry)) return resetCloud();
-    const side = entry < -.17 ? -1 : entry > .16 ? 1 : 0;
-    if (!cloudSide) { cloudSide = side; return; }
-    if (!side || side === cloudSide) return;
-    cloudSide = side;
-    const now = performance.now();
-    if (side !== cloudIntent || now > cloudIntentUntil || now - cloudLastAt < 650) return;
-    cloudLastAt = now;
-    const version = routeVersion, serial = pending;
-    // Decoding and audio voices stay out of the animation callback.
-    setTimeout(() => {
-      if (version === routeVersion && serial === pending && cloudLastAt === now && performance.now() - now <= maxCueDelay) {
-        play(side > 0 ? 'cloudForward' : 'cloudReverse');
-      }
-    }, 0);
+    if(entry<=-.38)cloudForwardArmed=true;
+    if(entry>=1.12)cloudReverseArmed=true;
+    const previous=cloudPrevious;cloudPrevious=entry;
+    if(!enabled||!unlocked||!Number.isFinite(previous))return;
+    const forward=cloudForwardArmed&&previous<-.25&&entry>=-.25;
+    const reverse=cloudReverseArmed&&previous>.78&&entry<=.78;
+    if(!forward&&!reverse)return;
+    const side=forward?1:-1;if(forward)cloudForwardArmed=false;else cloudReverseArmed=false;
+    const now=performance.now();
+    if(side!==cloudIntent||now>cloudIntentUntil||now-cloudLastAt<900)return;
+    cloudLastAt=now;
+    const version=routeVersion,serial=pending;
+    setTimeout(()=>{
+      if(version===routeVersion&&serial===pending&&cloudLastAt===now&&performance.now()-now<=maxCueDelay)play(forward?'cloudForward':'cloudReverse',null,{group:'sky'});
+    },0);
   }
 
   document.addEventListener('pointerdown', unlock, { capture: true, passive: true });
@@ -295,7 +298,7 @@
   });
 
   function warmAfterLoad() {
-    const warm = () => prepare(palette.warm);
+    const warm = () => prepare(document.documentElement.dataset.route==='home'?[...palette.warm,...palette.cues.cloudForward.takes,...palette.cues.cloudReverse.takes]:palette.warm);
     if ('requestIdleCallback' in g) g.requestIdleCallback(warm, { timeout: 1600 });
     else setTimeout(warm, 450);
   }

@@ -52,10 +52,12 @@ for (const name of engines) {
   try {
     const native = await session(browser, false);
     assert.equal(await native.page.locator('.fn-hero-mist').getAttribute('data-native-mist'), '');
-    assert.equal(await native.page.locator('.fn-hero-mist > i').count(),2);
+    assert.equal(await native.page.locator('.fn-hero-mist > i').count(),6);
+    await native.page.evaluate(()=>scrollTo({top:40,behavior:'instant'}));
+    await native.page.waitForFunction(()=>document.querySelectorAll('.fn-hero-mist [data-art-ready]').length===6,{},{timeout:20000});
     const actual = await capture(native.page);
-    assert.ok(actual[2].layers[0].alpha>.7&&actual[2].layers[0].alpha<.8,'translucent handoff peak');
-    assert.ok(actual[4].layers[1].alpha>.15,'residual mist');
+    assert.ok(actual[2].layers[0].alpha>.95&&actual[2].layers[0].alpha<=.99,'cinematic sky handoff peak');
+    assert.ok(actual[4].layers[5].alpha>.15,'residual mist');
     assert.ok(actual[7].layers.every(layer=>layer.alpha===0),'mist fully clears');
     await native.page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await native.page.locator('.fn-hero-mist').evaluate(el => getComputedStyle(el).display), 'none');

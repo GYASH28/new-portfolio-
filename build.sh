@@ -26,6 +26,12 @@ cp index.html styles.css immersive.css app.js data.js site/
 cp -R assets src site/
 # Publish a small cue index derived from the pinned local files.
 node scripts/build-audio.cjs
+node - <<'JS'
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const m=JSON.parse(fs.readFileSync('site/src/sky/manifest.json','utf8'));
+let total=0;for(const [name,v] of Object.entries(m.assets)){const b=fs.readFileSync('site/src/sky/'+name+'.webp');assert.equal(b.length,v.bytes);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),v.sha256);assert.equal(b.toString('ascii',8,12),'WEBP');total+=b.length;}
+console.log('Cinematic sky: six source images and exact transferred bytes verified, '+total+' bytes');
+JS
 # The two superseded palettes remain in source history and are excluded from playback.
 rm -f site/src/ui-mechanical-pack.json site/src/ui-sound-pack.json
 # Decode the generated cloud cutouts into actual WebP files. Verify every byte.

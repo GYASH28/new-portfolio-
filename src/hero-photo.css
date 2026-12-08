@@ -369,24 +369,37 @@ html.paused .fn-ideas-hero *,html:not([data-hero-visible]) .fn-ideas-hero .ideas
 html:is(.paused,.hero-lite) .fn-ideas-hero .ideas-glyph{transform:none;animation:none!important}
 @media(prefers-reduced-motion:reduce){.fn-ideas-hero .ideas-glyph{transform:none;animation:none!important;transition:none!important}}
 
-/* Lightweight atmosphere: two static gradient surfaces animated only by
-   opacity and translation. No image, blur, mask or backdrop sampling. */
+/* Cinematic sky passage. Six unique static textures, no backdrop filters,
+   blur, clip paths or animated gradients. All travel is compositor-friendly. */
 html[data-route=home] .fn-scroll-leaf[data-seam-index="1"] .fn-chapter-curtain{display:none}
 .fn-hero-mist{position:fixed;inset:0;z-index:19;overflow:hidden;pointer-events:none;visibility:hidden;opacity:0;contain:strict}
 .fn-hero-mist[data-active],.fn-hero-mist[data-native-mist]{visibility:visible;opacity:1}
-.fn-hero-mist :is(.mist-core,.mist-bank){position:absolute;display:block;pointer-events:none;opacity:0;transform-origin:center}
+.fn-hero-mist :is(.mist-core,.mist-bank){position:absolute;display:block;pointer-events:none;opacity:0;transform-origin:center;background-repeat:no-repeat;background-size:100% auto;background-position:center;filter:none}
 .fn-hero-mist .mist-core{
- left:0;top:-10%;width:100%;height:120%;
- background:
- radial-gradient(ellipse 85% 32% at 15% 56%,#f8efdc99,transparent 95%),
- radial-gradient(ellipse 95% 31% at 90% 69%,#f5efe3b3,transparent 94%),
- linear-gradient(0deg,transparent 1%,#efe8d5a3 19%,#f3ead7e0 43%,#f5efe3df 57%,#e9e9dc8c 77%,transparent 99%);
- transform:translate3d(0,73vh,0);
+ left:0;top:-8%;width:100%;height:116%;
+ background:linear-gradient(164deg,#9baeb8 0%,#bbc6c9 34%,#e6c9ab 67%,#f2e7d2 100%);
+ transform:translate3d(0,72vh,0);
 }
-.fn-hero-mist .mist-bank.linger{
- left:-5%;top:36%;width:110%;height:56%;
- background:radial-gradient(ellipse 76% 38% at 22% 57%,#f6eedbb8,transparent 95%),radial-gradient(ellipse 85% 38% at 81% 71%,#e8e9d6c9,transparent 96%);
- transform:translate3d(-5vw,10vh,0);
+.fn-hero-mist .mist-core[data-art-ready]{
+ background-image:url('/src/sky/cirrus.webp'),linear-gradient(164deg,#9baeb8 0%,#bbc6c9 34%,#e6c9ab 67%,#f2e7d2 100%);
+ background-size:cover,100% 100%;background-position:center 54%,center;background-repeat:no-repeat;
+}
+.fn-hero-mist .mist-bank.horizon{left:-5%;width:110%;top:57%;aspect-ratio:3;transform:translate3d(-2vw,48vh,0)}
+.fn-hero-mist .mist-bank.horizon[data-art-ready]{background-image:url('/src/sky/horizon.webp')}
+.fn-hero-mist .mist-bank.bank{left:-10%;width:118%;top:35%;aspect-ratio:3;transform:translate3d(-10vw,52vh,0)}
+.fn-hero-mist .mist-bank.bank[data-art-ready]{background-image:url('/src/sky/bank.webp')}
+.fn-hero-mist .mist-bank.birds{left:-5%;width:63%;top:16%;aspect-ratio:3;transform:translate3d(-24vw,27vh,0) scale(.83)}
+.fn-hero-mist .mist-bank.birds[data-art-ready]{background-image:url('/src/sky/birds.webp')}
+.fn-hero-mist .mist-bank.ribbon{left:4%;width:115%;top:51%;aspect-ratio:3;transform:translate3d(12vw,45vh,0)}
+.fn-hero-mist .mist-bank.ribbon[data-art-ready]{background-image:url('/src/sky/ribbon.webp')}
+.fn-hero-mist .mist-bank.linger{left:-9%;width:118%;top:47%;aspect-ratio:3;background-image:radial-gradient(ellipse at 50% 65%,#f4e8d5a0,transparent 70%);transform:translate3d(-7vw,14vh,0)}
+.fn-hero-mist .mist-bank.linger[data-art-ready]{background-image:url('/src/sky/mist.webp')}
+@media(max-width:900px){
+ .fn-hero-mist .mist-bank.horizon{left:-28%;width:156%;top:65%}
+ .fn-hero-mist .mist-bank.bank{left:-38%;width:170%;top:43%}
+ .fn-hero-mist .mist-bank.ribbon{left:-23%;width:154%;top:58%}
+ .fn-hero-mist .mist-bank.birds{left:-10%;width:86%;top:24%}
+ .fn-hero-mist .mist-bank.linger{left:-30%;width:160%;top:53%}
 }
 html:is(.paused,.hero-lite) .fn-hero-mist{display:none!important}
 @media(prefers-reduced-motion:reduce){.fn-hero-mist{display:none!important}}

@@ -17,7 +17,7 @@ try{
    const hero=document.querySelector('.fn-ideas-hero');const rect=e=>{const a=e.getBoundingClientRect();return {left:a.left,right:a.right,top:a.top,bottom:a.bottom,width:a.width,height:a.height}};
    return {hero:rect(hero),portrait:rect(hero.querySelector('.ideas-portrait')),words:[...hero.querySelectorAll('.ideas-word,.ideas-into')].map(rect),cta:rect(hero.querySelector('.ideas-cta')),position:getComputedStyle(hero).position};
   });
-  assert.equal(g.position,'sticky','paper-cloud cover requires a sticky hero');assert.ok(g.portrait.width>100&&g.portrait.height>100,'portrait visible');
+  assert.equal(g.position,'sticky','mist handoff requires a sticky hero');assert.ok(g.portrait.width>100&&g.portrait.height>100,'portrait visible');
   assert.ok(Math.abs((g.portrait.left+g.portrait.right)/2-width/2)<4,'portrait horizontally centered '+width+' '+JSON.stringify(g.portrait));
   assert.ok(g.words.every(l=>l.left>=-1&&l.right<=width+1),'headline not clipped '+width+' '+JSON.stringify(g.words));
   assert.ok(g.cta.width>=44&&g.cta.height>=44&&g.cta.bottom<=g.hero.bottom,'CTA reachable');
@@ -47,7 +47,7 @@ try{
    assert.equal(await page.locator('.fn-editor-point').evaluate(e=>getComputedStyle(e).display),'block');
    const hero=page.locator('.hero');const pos=await hero.evaluate(el=>el.getBoundingClientRect().top);
    await page.evaluate(()=>scrollTo({top:200,behavior:'instant'}));await page.waitForTimeout(250);
-   assert.ok(Math.abs(pos-(await hero.evaluate(el=>el.getBoundingClientRect().top)))<3,'hero remains pinned while paper clouds approach');assert.ok(await page.locator('.fn-hero-mist[data-active]').count(),'paper cloud overlay active during hold');
+   assert.ok(Math.abs(pos-(await hero.evaluate(el=>el.getBoundingClientRect().top)))<3,'hero remains pinned while mist approaches');assert.equal(await page.locator('.fn-hero-mist > i').count(),2,'only two atmospheric layers');assert.ok(await page.locator('.fn-hero-mist').evaluate(el=>Number(getComputedStyle(el.querySelector('.mist-core')).opacity)>.08),'mist visible during hold');
    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(250);
   }
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.ideas-assistant .ideas-float').evaluate(el=>getComputedStyle(el).animationName),'none');

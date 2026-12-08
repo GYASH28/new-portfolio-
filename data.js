@@ -279,6 +279,13 @@ const PROJECT_SCREEN_ARCHIVE = {
   ],
   "lernio-ai": [
     ["screen-lernio-ai-home", "One Academic System. Every CWIT Semester.", "/"],
+    ["screen-lernio-demo-learn", "Learn lesson mode", "Public demo"],
+    ["screen-lernio-demo-simplify", "Simplify lesson mode", "Public demo"],
+    ["screen-lernio-demo-visualise", "Visualise lesson mode", "Public demo"],
+    ["screen-lernio-demo-practise", "Practise lesson mode", "Public demo"],
+    ["screen-lernio-demo-revise", "Revise lesson mode", "Public demo"],
+    ["screen-lernio-demo-tutor", "AI Tutor with citations", "Public demo"],
+    ["screen-lernio-demo-revision", "Exam revision sequence", "Public demo"],
     ["screen-lernio-ai-support", "How can we help?", "/support"],
     ["screen-lernio-ai-privacy", "Privacy Policy", "/privacy"],
     ["screen-lernio-ai-terms", "Terms of Use", "/terms"],

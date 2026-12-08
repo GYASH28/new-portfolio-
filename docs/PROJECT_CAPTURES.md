@@ -7,7 +7,7 @@ B.R.A.C.E. Assistant and BRACE Brain were captured from separate installed appli
 | Project | What the screenshots show | Source |
 | --- | --- | --- |
 | MERIT OS | 15 prototype screens across its sample contributor, reviewer, and administrator views | Local `MERIT_OS_Interactive_Prototype.html` |
-| Lernio AI | Study tour, public routes, and labeled sign-in states for gated areas | [Lernio AI](https://lernioai.vercel.app/) |
+| Lernio AI | Study tour, all five public lesson modes, the Tutor and revision demos, public routes, and labeled sign-in states for gated areas | [Lernio AI](https://lernioai.vercel.app/) |
 | Brayro AI | Studio work and all 33 sitemap pages, including regional sites | [Brayro AI](https://brayroai.vercel.app/) |
 | CircuitForge | Templates, wiring inspector, support, saved-design view, and individual reference circuits | Local `circuitforge-standalone.html` |
 | B.R.A.C.E. Assistant | The Assistant, Agent World, Agency OS, Automations, and Assistant tools | Installed B.R.A.C.E. 1.0.0 from the `brace-launch` launcher, package `c82e71a32d89` |

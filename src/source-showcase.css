@@ -272,12 +272,20 @@
 }
 
 
-/* Open gallery surfaces: images are the composition, not bordered cards. */
+/* Mount the wall photographs on tinted mats with a clearly visible edge. */
 .source-worlds{border:0}
-.source-proof,.source-wall-image{
+.source-proof{
  border:0;border-radius:0;background:transparent;box-shadow:none;
 }
-.source-wall-image:has(> img){aspect-ratio:auto}
+.source-wall-cell{--print-mat:#344941;--print-rule:#a69575}
+.source-wall-cell[data-proof-group=education]{--print-mat:#404a34;--print-rule:#a5a772}
+.source-wall-cell[data-proof-group=engineering]{--print-mat:#463c31;--print-rule:#b3875d}
+.source-wall-cell[data-proof-group=ai]{--print-mat:#343c4d;--print-rule:#8998ba}
+.source-wall-image:has(> img){
+ aspect-ratio:auto;padding:clamp(7px,1vw,15px);border:1px solid var(--print-rule);border-radius:3px;
+ background:var(--print-mat);box-shadow:inset 0 1px #fff2d935,0 12px 26px #09151140;
+}
+.source-wall-item:is(:hover,:focus-visible) .source-wall-image{border-color:#edd0a0}
 .source-wall-image img{height:auto;background:transparent}
 .source-wall-item:has([data-capture-portrait]){width:min(100%,19rem);margin-inline:auto}
 .source-wall-caption{

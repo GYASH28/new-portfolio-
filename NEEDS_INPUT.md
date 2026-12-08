@@ -12,7 +12,7 @@ Only existing registry facts are represented. No performance or adoption figures
 - Problem: Existing context recorded; confirm constraints.
 - Role: Product design, AI architecture, full-stack engineering, deployment
 - Supply timeframe, team, verified outcomes/metrics with source, decisions and tradeoffs, lessons learned, and current link/status.
-- 19 project captures on file.
+- 26 project captures on file.
 
 ## BrayroAI
 - Problem: Existing context recorded; confirm constraints.

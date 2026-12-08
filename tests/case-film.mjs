@@ -36,8 +36,10 @@ try{
    if(p.images.length){
     const shot=dossier.locator('.dossier-device img');await shot.evaluate(img=>img.decode());
     await page.waitForFunction(()=>Number(document.querySelector('.dossier-device').style.getPropertyValue('--proof-ratio'))>0);
-    const geom=await shot.evaluate(img=>{const f=img.closest('.dossier-device'),b=img.closest('button'),r=getComputedStyle(f);return {border:r.borderTopWidth,shadow:r.boxShadow,background:getComputedStyle(b).backgroundColor,ratioError:Math.abs(img.offsetWidth/Math.max(1,img.offsetHeight)-img.naturalWidth/img.naturalHeight)}});
-    assert.equal(geom.border,'0px','no ornamental frame');assert.equal(geom.shadow,'none');assert.equal(geom.background,'rgba(0, 0, 0, 0)');assert.ok(geom.ratioError<.035,'intrinsic image aspect ratio preserved');
+    const geom=await shot.evaluate(img=>{const f=img.closest('.dossier-device'),r=getComputedStyle(f);return {border:r.borderTopWidth,padding:parseFloat(r.paddingInlineStart),shadow:r.boxShadow,ratioError:Math.abs(img.offsetWidth/Math.max(1,img.offsetHeight)-img.naturalWidth/img.naturalHeight)}});
+    assert.equal(geom.border,'1px','the screenshot has a visible frame');
+    assert.ok(geom.padding>=7&&geom.shadow!=='none','the mat surrounds the screenshot');
+    assert.ok(geom.ratioError<.035,'intrinsic image aspect ratio preserved');
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),p.slug+' horizontal overflow '+width);
    if(width===1440&&await dossier.locator('.dossier-opening').getAttribute('data-case-fit')!=='natural'){

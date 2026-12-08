@@ -1132,6 +1132,55 @@
         "asset": "assets/img/capture-screen-lernio-ai-home.webp"
       },
       {
+        "asset": "assets/img/capture-screen-lernio-demo-learn.webp",
+        "label": "Learn lesson mode",
+        "source": "https://lernioai.vercel.app/#subjects",
+        "route": "lernio-demo-learn",
+        "state": "Public demo"
+      },
+      {
+        "asset": "assets/img/capture-screen-lernio-demo-simplify.webp",
+        "label": "Simplify lesson mode",
+        "source": "https://lernioai.vercel.app/#subjects",
+        "route": "lernio-demo-simplify",
+        "state": "Public demo"
+      },
+      {
+        "asset": "assets/img/capture-screen-lernio-demo-visualise.webp",
+        "label": "Visualise lesson mode",
+        "source": "https://lernioai.vercel.app/#subjects",
+        "route": "lernio-demo-visualise",
+        "state": "Public demo"
+      },
+      {
+        "asset": "assets/img/capture-screen-lernio-demo-practise.webp",
+        "label": "Practise lesson mode",
+        "source": "https://lernioai.vercel.app/#subjects",
+        "route": "lernio-demo-practise",
+        "state": "Public demo"
+      },
+      {
+        "asset": "assets/img/capture-screen-lernio-demo-revise.webp",
+        "label": "Revise lesson mode",
+        "source": "https://lernioai.vercel.app/#subjects",
+        "route": "lernio-demo-revise",
+        "state": "Public demo"
+      },
+      {
+        "asset": "assets/img/capture-screen-lernio-demo-tutor.webp",
+        "label": "AI Tutor with citations",
+        "source": "https://lernioai.vercel.app/#ai-tutor",
+        "route": "lernio-demo-tutor",
+        "state": "Public demo"
+      },
+      {
+        "asset": "assets/img/capture-screen-lernio-demo-revision.webp",
+        "label": "Exam revision sequence",
+        "source": "https://lernioai.vercel.app/#exam-revision",
+        "route": "lernio-demo-revision",
+        "state": "Public demo"
+      },
+      {
         "file": "lernio-ai-support.png",
         "label": "How can we help?",
         "source": "https://lernioai.vercel.app/support",

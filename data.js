@@ -17,3 +17,324 @@ for (const p of PROJECTS) {
 }
 for(const p of PROJECTS)if(p.caseStudy)p.caseStudy.blocks=p.caseStudy.sections.flatMap(s=>s.content);
 const ASSETS={};
+
+// Verified project captures
+const PROJECT_CAPTURES = {
+  'merit-os': [
+    ['merit-register', 'Contribution registration', 'Interactive prototype showing work details beside the evidence receipt preview.'],
+    ['merit-evidence', 'Evidence vault', 'The prototype groups receipts, verification state, and review history around a single contribution.'],
+  ],
+  'lernio-ai': [
+    ['lernio-study-tour', 'Interactive lab and coding tour', 'The live site shows hands-on examples for data structures, microprocessors, data communication, and coding.'],
+  ],
+  'brayro-ai': [
+    ['brayro-project-work', 'Featured client work', 'The live studio site presents Fakhri Mart through desktop and mobile views of the finished site.'],
+    ['brayro-studio-systems', 'Studio experiments', 'A separate section shows independent work, including Lernio and B.R.A.C.E.'],
+  ],
+  circuitforge: [
+    ['circuitforge-connections', 'Wiring diagram and connection inspector', 'A local example shows a line-following robot with obstacle detection, with its nets listed beside the diagram.'],
+    ['circuitforge-templates', 'Reference circuit library', 'The local build includes ready-to-inspect templates for the robot, a weather station, and other starter projects.'],
+  ],
+  brace: [
+    ['brace-assistant', 'B.R.A.C.E. Assistant workspace', 'The installed Assistant opens with its voice orb, workspace card, and prompt composer.'],
+    ['brace-agent-world', 'Agent World', 'The installed Assistant has a spatial view for browsing its specialist roster.'],
+    ['brace-agency', 'Agency OS', 'The Assistant’s Agency OS view keeps agency work in a separate area of the desktop interface.'],
+  ],
+  campusmate: [
+    ['campusmate-roles', 'Student, faculty, and department features', 'The public product page outlines coursework, learning tools, and role-based campus operations.'],
+  ],
+  'fakhri-mart': [
+    ['fakhri-yarn-detail', 'Olivia yarn product detail', 'The live catalogue shows the yarn, colour choices, material information, and the enquiry action.'],
+    ['fakhri-yarn-guide', 'Guided yarn selection', 'The live material finder starts with what the shopper wants to make.'],
+  ],
+  'interactive-quiz': [
+    ['quiz-course-notes', 'Unit 5 course notes', 'The live companion notes break CSS into selector, positioning, and layout topics.'],
+  ],
+  examverse: [
+    ['examverse-study-lab', 'Study Lab', 'The Android app shows recall cards, mistakes to revisit, and entry points for the next study session.'],
+    ['examverse-active-recall', 'Active recall prompt', 'The learner sees the question before choosing to reveal the answer.'],
+    ['examverse-release-overview', 'ExamVerse v5 release screens', 'The project’s release overview shows the planner, focus timer, and Study Lab together.'],
+  ],
+  'brace-brain': [
+    ['brace-brain-graph', 'BRACE Brain knowledge graph', 'The installed Brain app maps links between notes in a local vault.'],
+    ['brace-brain-inbox', 'Local notes inbox', 'The Brain app opens notes waiting to be reviewed in the vault’s inbox.'],
+    ['brace-brain-dashboard', 'Vault dashboard', 'The Brain dashboard gives a separate overview of the local notes and their activity.'],
+  ],
+  'abtalks-redesign': [
+    ['abtalks-dashboard', 'Coding challenge dashboard', 'The redesign’s sample account shows the daily task, progress, and streak on desktop.'],
+    ['abtalks-daily-challenge', 'Daily task on a phone', 'The mobile task view presents the brief and its proof requirements in reading order.'],
+    ['abtalks-mobile-opening', 'Mobile challenge introduction', 'The public entry screen explains the challenge and leads into sign-up.'],
+  ],
+  'yash-ganesh-portfolio': [
+    ['field-notes-home', 'Field Notes homepage', 'The independent build opens on the full-screen Ideas into Systems collage.'],
+    ['field-notes-projects', 'Projects opening', 'The Projects page introduces the archive through screenshots from the underlying work.'],
+  ],
+  'college-web-design-assignment': [
+    ['coursework-desktop', 'Coursework page at desktop width', 'The source example places the profile, skills, and coursework in two columns.'],
+    ['coursework-mobile', 'Coursework page at phone width', 'The same page at 400 pixels wide shows how the two columns behave when space is limited.'],
+  ],
+};
+
+const CAPTURE_CONTEXT = {
+  examverse: ['What a study session looks like', 'The release captures show three stages of offline study: an exam plan, a timed focus session, and recall prompts.'],
+  'brace-brain': ['How a saved note can be revisited', 'The standalone desktop app keeps a local note vault in view through its graph, inbox, search, and dashboard.'],
+  'abtalks-redesign': ['The next task stays in view', 'The sample challenge dashboard keeps the day’s work and streak visible together. The mobile task screen gives the prompt and submission instructions more room.'],
+  'yash-ganesh-portfolio': ['From the homepage to the archive', 'Field Notes pairs a collage-led homepage with a project archive based on original interface captures.'],
+  'college-web-design-assignment': ['Layout under a narrow viewport', 'The source example uses HTML and CSS for a two-column profile and coursework page. The phone capture reveals where that arrangement becomes cramped.'],
+};
+
+for (const project of PROJECTS) {
+  const captures = PROJECT_CAPTURES[project.slug];
+  if (!captures) continue;
+  if (project.slug === 'brace') {
+    project.images = [];
+    project.caseStudy.hero.status = 'Installed desktop assistant';
+  }
+  if (project.slug === 'brace-brain') {
+    project.evidence = 'Installed knowledge workspace';
+    project.tagline = 'See how your notes connect.';
+    project.desc = 'A standalone desktop app for exploring, searching, and organizing a local note vault.';
+    project.archive.meta = project.evidence;
+    project.archive.links = project.archive.links.filter(link => link.href.startsWith('#'));
+    project.caseStudy.tagline = project.tagline;
+    project.caseStudy.hero.status = project.evidence;
+    project.caseStudy.hero.outcome = project.desc;
+    project.caseStudy.hero.links = project.caseStudy.hero.links.filter(link => link.href.startsWith('#'));
+    const overview = project.caseStudy.sections.find(section => section.id === 'overview');
+    overview.content = [{type: 'p', text: project.desc}];
+  }
+  project.images.push(...captures.map(([file, label, caption]) => ({
+    src: 'assets/img/capture-' + file + '.webp', label, caption,
+  })));
+  const context = CAPTURE_CONTEXT[project.slug];
+  const evidence = project.caseStudy?.sections?.find(section => section.id === 'evidence');
+  if (context && evidence) {
+    evidence.title = context[0];
+    evidence.content = [{type: 'p', text: context[1]}];
+    project.caseStudy.blocks = project.caseStudy.sections.flatMap(section => section.content);
+  }
+}
+
+// Additional project screens
+const PROJECT_SCREEN_ARCHIVE = {
+  "abtalks-redesign": [
+    ["screen-abtalks-redesign-dashboard-390", "Mobile dashboard", ""],
+    ["screen-abtalks-redesign-dashboard-empty-390", "Dashboard before starting the challenge", ""],
+    ["screen-abtalks-redesign-dashboard-first-390", "First-day dashboard", ""],
+    ["screen-abtalks-redesign-dashboard-missed-390", "Dashboard after a missed day", ""],
+    ["screen-abtalks-redesign-day-12-1440", "Daily challenge on desktop", ""],
+    ["screen-abtalks-redesign-day-12-success-390", "Successful submission state", ""],
+    ["screen-abtalks-redesign-login-1440", "Desktop sign-in", ""],
+    ["screen-abtalks-redesign-login-390", "Mobile sign-in", ""],
+    ["screen-abtalks-redesign-opening-1440", "Desktop opening", ""],
+    ["screen-abtalks-redesign-opening-390", "Mobile opening motion", ""],
+  ],
+  "brace-brain": [
+    ["screen-brace-brain-installed-search", "Vault search", "BRACE Brain · installed desktop build"],
+    ["screen-brace-brain-installed-workspace", "Vault AI workspace", "BRACE Brain · installed desktop build"],
+    ["screen-brace-brain-installed-settings", "Settings and data", "BRACE Brain · installed desktop build"],
+  ],
+  "brace": [
+    ["screen-brace-installed-automations", "Automations", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-today", "Today workspace tool", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-notes", "Assistant notes tool", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-focus", "Focus tool", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-projects", "Projects tool", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-saved-work", "Saved work panel", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-history", "Conversation history", "B.R.A.C.E. Assistant · installed desktop build"],
+    ["screen-brace-installed-controls", "Assistant controls", "B.R.A.C.E. Assistant · installed desktop build"],
+  ],
+  "brayro-ai": [
+    ["screen-brayro-ai-plans", "Choose the build.Keep the ambition.", "/plans"],
+    ["screen-brayro-ai-clients", "Made forreal people.", "/clients"],
+    ["screen-brayro-ai-clients-fakhrimart", "FakhriMart.", "/clients/fakhrimart"],
+    ["screen-brayro-ai-work-lernio", "Lernio AI.Learning OS.", "/work/lernio"],
+    ["screen-brayro-ai-work-brace", "BRACE.One memory.", "/work/brace"],
+    ["screen-brayro-ai-founder", "YASHGANESH", "/founder"],
+    ["screen-brayro-ai-ai-workflow-audit", "Find the work AI can actually improve.", "/ai-workflow-audit"],
+    ["screen-brayro-ai-company-second-brain", "Make approved knowledge useful again.", "/company-second-brain"],
+    ["screen-brayro-ai-terms", "The workingagreement.", "/terms"],
+    ["screen-brayro-ai-privacy", "Useful data.Nothing sneaky.", "/privacy"],
+    ["screen-brayro-ai-ae", "Make yourMARK.", "/ae"],
+    ["screen-brayro-ai-ae-plans", "Choose the build.Keep the ambition. · UAE", "/ae/plans"],
+    ["screen-brayro-ai-ae-clients", "Made forreal people. · UAE", "/ae/clients"],
+    ["screen-brayro-ai-ae-clients-fakhrimart", "FakhriMart. · UAE", "/ae/clients/fakhrimart"],
+    ["screen-brayro-ai-ae-work-lernio", "Lernio AI.Learning OS. · UAE", "/ae/work/lernio"],
+    ["screen-brayro-ai-ae-work-brace", "BRACE.One memory. · UAE", "/ae/work/brace"],
+    ["screen-brayro-ai-ae-founder", "YASHGANESH · UAE", "/ae/founder"],
+    ["screen-brayro-ai-ae-ai-workflow-audit", "Find the work AI can actually improve. · UAE", "/ae/ai-workflow-audit"],
+    ["screen-brayro-ai-ae-company-second-brain", "Make approved knowledge useful again. · UAE", "/ae/company-second-brain"],
+    ["screen-brayro-ai-ae-terms", "The workingagreement. · UAE", "/ae/terms"],
+    ["screen-brayro-ai-ae-privacy", "Useful data.Nothing sneaky. · UAE", "/ae/privacy"],
+    ["screen-brayro-ai-au", "Make yourMARK.", "/au"],
+    ["screen-brayro-ai-au-plans", "Choose the build.Keep the ambition. · Australia", "/au/plans"],
+    ["screen-brayro-ai-au-clients", "Made forreal people. · Australia", "/au/clients"],
+    ["screen-brayro-ai-au-clients-fakhrimart", "FakhriMart. · Australia", "/au/clients/fakhrimart"],
+    ["screen-brayro-ai-au-work-lernio", "Lernio AI.Learning OS. · Australia", "/au/work/lernio"],
+    ["screen-brayro-ai-au-work-brace", "BRACE.One memory. · Australia", "/au/work/brace"],
+    ["screen-brayro-ai-au-founder", "YASHGANESH · Australia", "/au/founder"],
+    ["screen-brayro-ai-au-ai-workflow-audit", "Find the work AI can actually improve. · Australia", "/au/ai-workflow-audit"],
+    ["screen-brayro-ai-au-company-second-brain", "Make approved knowledge useful again. · Australia", "/au/company-second-brain"],
+    ["screen-brayro-ai-au-terms", "The workingagreement. · Australia", "/au/terms"],
+    ["screen-brayro-ai-au-privacy", "Useful data.Nothing sneaky. · Australia", "/au/privacy"],
+  ],
+  "campusmate": [
+    ["screen-campusmate-home", "CampusMate", "/"],
+    ["screen-campusmate-login", "Enter your dashboard", "/login"],
+    ["screen-campusmate-signup", "Create your CampusMate profile", "/signup"],
+    ["screen-campusmate-offline", "You are offline", "/offline"],
+  ],
+  "circuitforge": [
+    ["screen-circuitforge-studio", "Circuit studio", ""],
+    ["screen-circuitforge-saved", "Saved designs", ""],
+    ["screen-circuitforge-how", "How it works", ""],
+    ["screen-circuitforge-template-line-follower-obstacle-detection", "Line follower + obstacle detection", ""],
+    ["screen-circuitforge-template-line-following-robot", "Line-following robot", ""],
+    ["screen-circuitforge-template-obstacle-avoiding-robot", "Obstacle avoiding robot", ""],
+    ["screen-circuitforge-template-automatic-street-light", "Automatic street light", ""],
+    ["screen-circuitforge-template-temperature-monitor", "Temperature monitor", ""],
+    ["screen-circuitforge-template-automatic-plant-watering", "Automatic plant watering", ""],
+  ],
+  "examverse": [
+    ["screen-examverse-blackclover-focus", "Focus timer", "Android app · v5.0.0"],
+    ["screen-examverse-naruto-mission", "Mission and planner home", "Android app · v5.0.0"],
+    ["screen-examverse-v5-home", "Home and next exam", "Android app · v5.0.0"],
+    ["screen-examverse-v5-plan", "Exam plan", "Android app · v5.0.0"],
+    ["screen-examverse-v5-focus", "Focus session presets", "Android app · v5.0.0"],
+    ["screen-examverse-v5-life", "Wellness and screen time", "Android app · v5.0.0"],
+    ["screen-examverse-v5-studio", "Studio and tools", "Android app · v5.0.0"],
+    ["screen-examverse-v5-alarms", "Alarm Studio", "Android app · v5.0.0"],
+    ["screen-examverse-v5-widgets", "Widget Studio", "Android app · v5.0.0"],
+    ["screen-examverse-v5-study-lab", "Study Lab tools", "Android app · v5.0.0"],
+    ["screen-examverse-v5-health", "Health Connect status", "Android app · v5.0.0"],
+    ["screen-examverse-v5-add-exam", "Create an exam mission", "Android app · v5.0.0"],
+  ],
+  "fakhri-mart": [
+    ["screen-fakhri-mart-home", "Craft startswith theright material.", "/"],
+    ["screen-fakhri-mart-products", "Find a material by project, craft or finish", "/products"],
+    ["screen-fakhri-mart-projects", "Start with what you want to make", "/projects"],
+    ["screen-fakhri-mart-about", "A yarn and craft supplier that helps you decide before asking you to order.", "/about"],
+    ["screen-fakhri-mart-contact", "Talk through the material before you order", "/contact"],
+    ["screen-fakhri-mart-blog", "Choose craft materials with fewer guesses", "/blog"],
+    ["screen-fakhri-mart-privacy", "Your enquiry details stay in your control.", "/privacy"],
+    ["screen-fakhri-mart-terms", "Catalogue information is confirmed before an order.", "/terms"],
+    ["screen-fakhri-mart-delivery-enquiries", "How a catalogue enquiry becomes an order.", "/delivery-enquiries"],
+    ["screen-fakhri-mart-collections-crochet-yarn", "Crochet yarn & thread in Pune", "/collections/crochet-yarn"],
+    ["screen-fakhri-mart-collections-macrame-cord", "Macramé cord in Pune", "/collections/macrame-cord"],
+    ["screen-fakhri-mart-collections-embroidery-thread", "Embroidery thread & lacchi in Pune", "/collections/embroidery-thread"],
+    ["screen-fakhri-mart-collections-yarn-for-bags", "Yarn & cord for handmade bags", "/collections/yarn-for-bags"],
+    ["screen-fakhri-mart-collections-cotton-yarn", "Cotton yarn & cotton thread options", "/collections/cotton-yarn"],
+    ["screen-fakhri-mart-collections-wholesale-yarn-pune", "Wholesale yarn & craft material enquiries in Pune", "/collections/wholesale-yarn-pune"],
+    ["screen-fakhri-mart-collections-yarn-craft-supplies-pune", "Yarn & craft supplies in Pune", "/collections/yarn-craft-supplies-pune"],
+    ["screen-fakhri-mart-products-desire", "Desire", "/products/desire"],
+    ["screen-fakhri-mart-products-blankie-solid", "Blankie Solid", "/products/blankie-solid"],
+    ["screen-fakhri-mart-products-blankie-multi", "Blankie Multi", "/products/blankie-multi"],
+    ["screen-fakhri-mart-products-nova", "Nova", "/products/nova"],
+    ["screen-fakhri-mart-products-picnic", "Picnic", "/products/picnic"],
+    ["screen-fakhri-mart-products-cotton-delight", "Cotton Delight", "/products/cotton-delight"],
+    ["screen-fakhri-mart-products-souffle", "Souffle", "/products/souffle"],
+    ["screen-fakhri-mart-products-summer-love", "Summer Love", "/products/summer-love"],
+    ["screen-fakhri-mart-products-alisha", "Alisha", "/products/alisha"],
+    ["screen-fakhri-mart-products-milka", "Milka", "/products/milka"],
+    ["screen-fakhri-mart-products-spectrum", "Spectrum", "/products/spectrum"],
+    ["screen-fakhri-mart-products-plush", "Plush", "/products/plush"],
+    ["screen-fakhri-mart-products-cotton-candy", "Cotton Candy", "/products/cotton-candy"],
+    ["screen-fakhri-mart-products-hobby-india", "Hobby India", "/products/hobby-india"],
+    ["screen-fakhri-mart-products-superstitch", "Superstitch", "/products/superstitch"],
+    ["screen-fakhri-mart-products-starlite", "Starlite", "/products/starlite"],
+    ["screen-fakhri-mart-products-anchor-embroidery-thread", "Anchor Embroidery Thread", "/products/anchor-embroidery-thread"],
+    ["screen-fakhri-mart-products-ambika-embroidery-thread", "Ambica Embroidery Thread", "/products/ambika-embroidery-thread"],
+    ["screen-fakhri-mart-products-dolly-embroidery-skeins", "Dolly Embroidery Skeins", "/products/dolly-embroidery-skeins"],
+    ["screen-fakhri-mart-products-malai-dori-0-8-mm", "Malai Dori 0.8 mm", "/products/malai-dori-0-8-mm"],
+    ["screen-fakhri-mart-products-malai-dori-1-mm", "Malai Dori 1 mm", "/products/malai-dori-1-mm"],
+    ["screen-fakhri-mart-products-malai-dori-2-mm", "Malai Dori 2 mm", "/products/malai-dori-2-mm"],
+    ["screen-fakhri-mart-products-malai-dori-3-mm-4-mm", "Malai Dori 3 mm & 4 mm", "/products/malai-dori-3-mm-4-mm"],
+    ["screen-fakhri-mart-products-macrame-cord", "Macrame Cord", "/products/macrame-cord"],
+    ["screen-fakhri-mart-products-glace-cotton-thread-art-545", "Glace Cotton Thread Art 545", "/products/glace-cotton-thread-art-545"],
+    ["screen-fakhri-mart-products-kasab", "Kasab", "/products/kasab"],
+    ["screen-fakhri-mart-products-baby-soft", "Baby Soft", "/products/baby-soft"],
+    ["screen-fakhri-mart-products-cotone", "Cotone", "/products/cotone"],
+    ["screen-fakhri-mart-products-faux-fur", "Faux Fur", "/products/faux-fur"],
+    ["screen-fakhri-mart-products-kiddos", "Kiddos", "/products/kiddos"],
+    ["screen-fakhri-mart-products-metallic-t-shirt-yarn", "Metallic T-Shirt Yarn", "/products/metallic-t-shirt-yarn"],
+    ["screen-fakhri-mart-products-taj-caramel", "Taj Caramel", "/products/taj-caramel"],
+    ["screen-fakhri-mart-products-velvet-taj", "Velvet Taj", "/products/velvet-taj"],
+    ["screen-fakhri-mart-products-mousse", "Mousse", "/products/mousse"],
+    ["screen-fakhri-mart-products-bliss-crochet-thread", "Bliss Crochet Thread", "/products/bliss-crochet-thread"],
+    ["screen-fakhri-mart-blog-how-to-choose-yarn-weight", "How to Choose Yarn Weight for Your Next Project", "/blog/how-to-choose-yarn-weight"],
+    ["screen-fakhri-mart-blog-macrame-basics-for-beginners", "Macrame Basics for Beginners: 5 Knots to Start With", "/blog/macrame-basics-for-beginners"],
+    ["screen-fakhri-mart-blog-crochet-vs-knitting-which-to-learn-first", "Crochet vs Knitting: Which to Learn First?", "/blog/crochet-vs-knitting-which-to-learn-first"],
+    ["screen-fakhri-mart-wishlist", "Wishlist", "/wishlist"],
+    ["screen-fakhri-mart-enquiry", "Review your enquiry details", "/enquiry"],
+  ],
+  "interactive-quiz": [
+    ["screen-interactive-quiz-notes-1", "Unit 1 - HTML Basics", ""],
+    ["screen-interactive-quiz-notes-2", "Unit 2 - Lists & Links", ""],
+    ["screen-interactive-quiz-notes-3", "Unit 3 - Multimedia", ""],
+    ["screen-interactive-quiz-notes-4", "Unit 4 - Tables & Forms", ""],
+    ["screen-interactive-quiz-notes-6", "Unit 6 - Tools & Hosting", ""],
+    ["screen-interactive-quiz-report", "Progress report", ""],
+    ["screen-interactive-quiz-quiz-setup", "Quiz setup", ""],
+    ["screen-interactive-quiz-quiz-question", "Live quiz question", ""],
+  ],
+  "lernio-ai": [
+    ["screen-lernio-ai-home", "One Academic System. Every CWIT Semester.", "/"],
+    ["screen-lernio-ai-support", "How can we help?", "/support"],
+    ["screen-lernio-ai-privacy", "Privacy Policy", "/privacy"],
+    ["screen-lernio-ai-terms", "Terms of Use", "/terms"],
+    ["screen-lernio-ai-sign-in", "Sign in to Lernio", "/sign-in"],
+    ["screen-lernio-ai-sign-up", "Start with a student account", "/sign-up"],
+    ["screen-lernio-ai-coding", "Coding lab (sign-in required)", "/coding"],
+    ["screen-lernio-ai-learn", "Learn (sign-in required)", "/learn"],
+    ["screen-lernio-ai-practice", "Practice (sign-in required)", "/practice"],
+    ["screen-lernio-ai-tutor", "AI Tutor (sign-in required)", "/tutor"],
+    ["screen-lernio-ai-revision", "Revision (sign-in required)", "/revision"],
+    ["screen-lernio-ai-labs", "Labs (sign-in required)", "/labs"],
+    ["screen-lernio-ai-exams", "Exams (sign-in required)", "/exams"],
+    ["screen-lernio-ai-analytics", "Analytics (sign-in required)", "/analytics"],
+    ["screen-lernio-ai-forgot-password", "One account for study, revision, exams, and role access.", "/forgot-password"],
+    ["screen-lernio-ai-reset-password", "One account for study, revision, exams, and role access.", "/reset-password"],
+  ],
+  "merit-os": [
+    ["screen-merit-os-home", "Home", "Interactive prototype · Contributor"],
+    ["screen-merit-os-projects", "Projects", "Interactive prototype · Contributor"],
+    ["screen-merit-os-graph", "Contribution Graph", "Interactive prototype · Contributor"],
+    ["screen-merit-os-timeline", "Timeline", "Interactive prototype · Contributor"],
+    ["screen-merit-os-credits", "Credit Statements", "Interactive prototype · Contributor"],
+    ["screen-merit-os-passport", "My Passport", "Interactive prototype · Contributor"],
+    ["screen-merit-os-protection", "Protection Center", "Interactive prototype · Contributor"],
+    ["screen-merit-os-review", "Review Center", "Interactive prototype · Independent reviewer"],
+    ["screen-merit-os-integrations", "Integrations", "Interactive prototype · Contributor"],
+    ["screen-merit-os-similarity", "Similarity Review", "Interactive prototype · Administrator"],
+    ["screen-merit-os-admin", "Administration", "Interactive prototype · Administrator"],
+    ["screen-merit-os-privacy", "Audit & Privacy", "Interactive prototype · Contributor"],
+    ["screen-merit-os-settings", "Settings", "Interactive prototype · Contributor"],
+  ],
+  "yash-ganesh-portfolio": [
+    ["screen-yash-ganesh-portfolio-about", "WHATIF?", "/about"],
+    ["screen-yash-ganesh-portfolio-contact", "Let’s build something.", "/contact"],
+    ["screen-yash-ganesh-portfolio-world-web", "The design studio", "/world/web"],
+    ["screen-yash-ganesh-portfolio-world-education", "The learning lab", "/world/education"],
+    ["screen-yash-ganesh-portfolio-world-engineering", "The workshop", "/world/engineering"],
+    ["screen-yash-ganesh-portfolio-world-ai", "The machine room", "/world/ai"],
+    ["screen-yash-ganesh-portfolio-project-merit-os", "MERIT OS", "/project/merit-os"],
+    ["screen-yash-ganesh-portfolio-project-lernio-ai", "Lernio AI", "/project/lernio-ai"],
+    ["screen-yash-ganesh-portfolio-project-brayro-ai", "BrayroAI", "/project/brayro-ai"],
+    ["screen-yash-ganesh-portfolio-project-circuitforge", "CircuitForge", "/project/circuitforge"],
+    ["screen-yash-ganesh-portfolio-project-brace", "B.R.A.C.E.", "/project/brace"],
+    ["screen-yash-ganesh-portfolio-project-campusmate", "CampusMate", "/project/campusmate"],
+    ["screen-yash-ganesh-portfolio-project-fakhri-mart", "Fakhri Mart", "/project/fakhri-mart"],
+    ["screen-yash-ganesh-portfolio-project-interactive-quiz", "Interactive Quiz", "/project/interactive-quiz"],
+    ["screen-yash-ganesh-portfolio-project-examverse", "ExamVerse", "/project/examverse"],
+    ["screen-yash-ganesh-portfolio-project-brace-brain", "BRACE Brain", "/project/brace-brain"],
+    ["screen-yash-ganesh-portfolio-project-abtalks-redesign", "ABTalks Redesign", "/project/abtalks-redesign"],
+    ["screen-yash-ganesh-portfolio-project-yash-ganesh-portfolio", "Yash Ganesh Portfolio", "/project/yash-ganesh-portfolio"],
+    ["screen-yash-ganesh-portfolio-project-college-web-design-assignment", "College Web Design Assignment", "/project/college-web-design-assignment"],
+  ],
+};
+
+for (const project of PROJECTS) {
+  project.screenArchive = (PROJECT_SCREEN_ARCHIVE[project.slug] || []).map(([file, label, context]) => ({
+    src: 'assets/img/capture-' + file + '.webp', label, context,
+  }));
+}

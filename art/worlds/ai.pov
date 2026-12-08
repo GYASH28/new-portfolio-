@@ -37,7 +37,7 @@ union {
   union {
     Block(<-1.84,0,-.52>,<1.84,.13,.42>,.043,Graphite)
     Block(<-.43,.095,-.24>,<.43,.52,.24>,.043,Alloy)
-    object { Plate(3.60,3.60*764/1100,"ai.png",9) translate <0,.48,-.16> }
+    object { Plate(3.60,3.60*1400/2560,"ai.png",9) translate <0,.48,-.16> }
     translate <-.64,.017,1.68>
   }
   union {

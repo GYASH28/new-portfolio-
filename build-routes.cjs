@@ -42,12 +42,13 @@ function imageSize(url) {
   return size;
 }
 
-function figure(src, label) {
+function figure(src, label, detail) {
   const url = localAsset(src);
   if (!url) return '';
   const size = imageSize(url);
   const attrs = size ? ` width="${size[0]}" height="${size[1]}"` : '';
-  return `<figure><img loading="lazy" decoding="async"${attrs} src="${escape(url)}" alt="${escape(label)}">${label ? `<figcaption>${escape(label)}</figcaption>` : ''}</figure>`;
+  const caption = label ? `<figcaption><strong>${escape(label)}</strong>${detail ? ' — ' + escape(detail) : ''}</figcaption>` : '';
+  return `<figure><img loading="lazy" decoding="async"${attrs} src="${escape(url)}" alt="${escape(label)}">${caption}</figure>`;
 }
 
 function list(items, render = escape, element = 'ul') {
@@ -55,7 +56,7 @@ function list(items, render = escape, element = 'ul') {
   return `<${element}>${items.map(item => `<li>${render(item)}</li>`).join('')}</${element}>`;
 }
 const paragraph = text => text ? `<p>${escape(text)}</p>` : '';
-const field = (name, value) => value ? `<dt>${escape(name)}</dt><dd>${escape(value)}</dd>` : '';
+const field = (name, value) => value && !String(value).startsWith('TODO(content)') ? `<dt>${escape(name)}</dt><dd>${escape(value)}</dd>` : '';
 function block(entry) {
   const { type, text } = entry || {};
   switch (type) {
@@ -162,12 +163,14 @@ function renderPage(route) {
   const imageLabel = card ? `${title} — Field Notes` : capture?.label || 'Yash Ganesh — Field Notes';
   const sections = project ? sectionsFor(project) : [];
   const hero = project?.caseStudy?.hero || {};
-  const projectFacts = field('Role', hero.role) + field('Timeframe', hero.timeframe) + field('Stack', hero.stack?.join(', '));
+  const projectFacts = field('Category', project?.category) + field('Role', hero.role)
+    + field('Timeframe', hero.timeframe) + field('Stack', hero.stack?.join(', '));
   let content;
   if (project) {
     content = (projectFacts ? `<section id="case-context"><h2>At a glance</h2><dl>${projectFacts}</dl></section>` : '')
       + sections.map(section => `<section${validId(section.id) ? ' id="' + section.id + '"' : ''}><h2>${escape(section.title)}</h2>${renderBlocks(section.content)}${list(section.points, point => escape([point.title, point.text].filter(Boolean).join(' — ')))}</section>`).join('')
-      + (project.images?.length ? `<section id="case-screens"><h2>Project captures</h2>${project.images.map(im => figure(im.src, im.label || project.name)).join('')}</section>` : '')
+      + (project.images?.length ? `<section id="case-screens"><h2>Project captures</h2>${project.images.map(im => figure(im.src, im.label || project.name, im.caption)).join('')}</section>` : '')
+      + (project.screenArchive?.length ? `<details><summary>Additional screenshots</summary>${list(project.screenArchive, im => `<a href="${escape(localAsset(im.src))}">${escape(im.label)}</a>`)}</details>` : '')
       + (worldNames[project.archive?.group] ? `<p><a href="/world/${project.archive.group}/">Browse ${escape(worldNames[project.archive.group])}</a></p>` : '');
   } else if (route === 'contact') {
     content = '<p><a href="mailto:yash.k.ganesh@gmail.com">Email Yash</a></p>';

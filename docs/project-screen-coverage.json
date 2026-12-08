@@ -1,0 +1,1499 @@
+{
+  "abtalks-redesign": {
+    "screens": [
+      {
+        "file": "abtalks-redesign-dashboard-390.png",
+        "label": "Mobile dashboard",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/dashboard-390.png",
+        "route": "dashboard-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-dashboard-390.webp"
+      },
+      {
+        "file": "abtalks-redesign-dashboard-empty-390.png",
+        "label": "Dashboard before starting the challenge",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/dashboard-empty-390.png",
+        "route": "dashboard-empty-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-dashboard-empty-390.webp"
+      },
+      {
+        "file": "abtalks-redesign-dashboard-first-390.png",
+        "label": "First-day dashboard",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/dashboard-first-390.png",
+        "route": "dashboard-first-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-dashboard-first-390.webp"
+      },
+      {
+        "file": "abtalks-redesign-dashboard-missed-390.png",
+        "label": "Dashboard after a missed day",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/dashboard-missed-390.png",
+        "route": "dashboard-missed-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-dashboard-missed-390.webp"
+      },
+      {
+        "file": "abtalks-redesign-day-12-1440.png",
+        "label": "Daily challenge on desktop",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/day-12-1440.png",
+        "route": "day-12-1440",
+        "asset": "assets/img/capture-screen-abtalks-redesign-day-12-1440.webp"
+      },
+      {
+        "file": "abtalks-redesign-day-12-success-390.png",
+        "label": "Successful submission state",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/day-12-success-390.png",
+        "route": "day-12-success-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-day-12-success-390.webp"
+      },
+      {
+        "file": "abtalks-redesign-login-1440.png",
+        "label": "Desktop sign-in",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/login-1440.png",
+        "route": "login-1440",
+        "asset": "assets/img/capture-screen-abtalks-redesign-login-1440.webp"
+      },
+      {
+        "file": "abtalks-redesign-login-390.png",
+        "label": "Mobile sign-in",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/login-390.png",
+        "route": "login-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-login-390.webp"
+      },
+      {
+        "file": "abtalks-redesign-opening-1440.png",
+        "label": "Desktop opening",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/opening-1440.png",
+        "route": "opening-1440",
+        "asset": "assets/img/capture-screen-abtalks-redesign-opening-1440.webp"
+      },
+      {
+        "file": "abtalks-redesign-opening-390.png",
+        "label": "Mobile opening motion",
+        "source": "https://raw.githubusercontent.com/GYASH28/ABTalks-Redesign/348b8b2af8a0d924f21839807ca839df39b8d630/artifacts/screenshots/opening-390.png",
+        "route": "opening-390",
+        "asset": "assets/img/capture-screen-abtalks-redesign-opening-390.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "brace-brain": {
+    "screens": [
+      {
+        "file": "brace-brain-installed-graph.png",
+        "label": "Local knowledge graph",
+        "source": "BRACE Brain · installed AI Second Brain 5.3.0",
+        "route": "graph",
+        "asset": "assets/img/capture-brace-brain-graph.webp",
+        "placement": "Featured capture"
+      },
+      {
+        "file": "brace-brain-installed-search.png",
+        "label": "Vault search",
+        "source": "BRACE Brain · installed AI Second Brain 5.3.0",
+        "route": "search",
+        "asset": "assets/img/capture-screen-brace-brain-installed-search.webp"
+      },
+      {
+        "file": "brace-brain-installed-workspace.png",
+        "label": "Vault AI workspace",
+        "source": "BRACE Brain · installed AI Second Brain 5.3.0",
+        "route": "workspace",
+        "asset": "assets/img/capture-screen-brace-brain-installed-workspace.webp"
+      },
+      {
+        "file": "brace-brain-installed-inbox.png",
+        "label": "Notes inbox",
+        "source": "BRACE Brain · installed AI Second Brain 5.3.0",
+        "route": "inbox",
+        "asset": "assets/img/capture-brace-brain-inbox.webp",
+        "placement": "Featured capture"
+      },
+      {
+        "file": "brace-brain-installed-dashboard.png",
+        "label": "Vault dashboard",
+        "source": "BRACE Brain · installed AI Second Brain 5.3.0",
+        "route": "dashboard",
+        "asset": "assets/img/capture-brace-brain-dashboard.webp",
+        "placement": "Featured capture"
+      },
+      {
+        "file": "brace-brain-installed-settings.png",
+        "label": "Settings and data",
+        "source": "BRACE Brain · installed AI Second Brain 5.3.0",
+        "route": "settings",
+        "asset": "assets/img/capture-screen-brace-brain-installed-settings.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "brace": {
+    "screens": [
+      {
+        "file": "brace-installed-assistant.png",
+        "label": "Assistant workspace",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "assistant",
+        "asset": "assets/img/capture-brace-assistant.webp",
+        "placement": "Featured capture"
+      },
+      {
+        "file": "brace-installed-agency.png",
+        "label": "Agency OS",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "agency",
+        "asset": "assets/img/capture-brace-agency.webp",
+        "placement": "Featured capture"
+      },
+      {
+        "file": "brace-installed-automations.png",
+        "label": "Automations",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "automations",
+        "asset": "assets/img/capture-screen-brace-installed-automations.webp"
+      },
+      {
+        "file": "brace-installed-agent-world.png",
+        "label": "Agent World specialist workspace",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "agent-world",
+        "asset": "assets/img/capture-brace-agent-world.webp",
+        "placement": "Featured capture"
+      },
+      {
+        "file": "brace-installed-today.png",
+        "label": "Today workspace tool",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "today",
+        "asset": "assets/img/capture-screen-brace-installed-today.webp"
+      },
+      {
+        "file": "brace-installed-notes.png",
+        "label": "Assistant notes tool",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "notes",
+        "asset": "assets/img/capture-screen-brace-installed-notes.webp"
+      },
+      {
+        "file": "brace-installed-focus.png",
+        "label": "Focus tool",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "focus",
+        "asset": "assets/img/capture-screen-brace-installed-focus.webp"
+      },
+      {
+        "file": "brace-installed-projects.png",
+        "label": "Projects tool",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "projects",
+        "asset": "assets/img/capture-screen-brace-installed-projects.webp"
+      },
+      {
+        "file": "brace-installed-saved-work.png",
+        "label": "Saved work panel",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "saved-work",
+        "asset": "assets/img/capture-screen-brace-installed-saved-work.webp"
+      },
+      {
+        "file": "brace-installed-history.png",
+        "label": "Conversation history",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "history",
+        "asset": "assets/img/capture-screen-brace-installed-history.webp"
+      },
+      {
+        "file": "brace-installed-controls.png",
+        "label": "Assistant controls",
+        "source": "B.R.A.C.E. Assistant · installed local build 1.0.0",
+        "route": "controls",
+        "asset": "assets/img/capture-screen-brace-installed-controls.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "brayro-ai": {
+    "screens": [
+      {
+        "file": "brayro-ai-home.png",
+        "label": "Make yourMARK.",
+        "source": "https://brayroai.vercel.app/",
+        "route": "/",
+        "placement": "Covered in featured gallery"
+      },
+      {
+        "file": "brayro-ai-plans.png",
+        "label": "Choose the build.Keep the ambition.",
+        "source": "https://brayroai.vercel.app/plans",
+        "route": "/plans",
+        "asset": "assets/img/capture-screen-brayro-ai-plans.webp"
+      },
+      {
+        "file": "brayro-ai-clients.png",
+        "label": "Made forreal people.",
+        "source": "https://brayroai.vercel.app/clients",
+        "route": "/clients",
+        "asset": "assets/img/capture-screen-brayro-ai-clients.webp"
+      },
+      {
+        "file": "brayro-ai-clients-fakhrimart.png",
+        "label": "FakhriMart.",
+        "source": "https://brayroai.vercel.app/clients/fakhrimart",
+        "route": "/clients/fakhrimart",
+        "asset": "assets/img/capture-screen-brayro-ai-clients-fakhrimart.webp"
+      },
+      {
+        "file": "brayro-ai-work-lernio.png",
+        "label": "Lernio AI.Learning OS.",
+        "source": "https://brayroai.vercel.app/work/lernio",
+        "route": "/work/lernio",
+        "asset": "assets/img/capture-screen-brayro-ai-work-lernio.webp"
+      },
+      {
+        "file": "brayro-ai-work-brace.png",
+        "label": "BRACE.One memory.",
+        "source": "https://brayroai.vercel.app/work/brace",
+        "route": "/work/brace",
+        "asset": "assets/img/capture-screen-brayro-ai-work-brace.webp"
+      },
+      {
+        "file": "brayro-ai-founder.png",
+        "label": "YASHGANESH",
+        "source": "https://brayroai.vercel.app/founder",
+        "route": "/founder",
+        "asset": "assets/img/capture-screen-brayro-ai-founder.webp"
+      },
+      {
+        "file": "brayro-ai-ai-workflow-audit.png",
+        "label": "Find the work AI can actually improve.",
+        "source": "https://brayroai.vercel.app/ai-workflow-audit",
+        "route": "/ai-workflow-audit",
+        "asset": "assets/img/capture-screen-brayro-ai-ai-workflow-audit.webp"
+      },
+      {
+        "file": "brayro-ai-company-second-brain.png",
+        "label": "Make approved knowledge useful again.",
+        "source": "https://brayroai.vercel.app/company-second-brain",
+        "route": "/company-second-brain",
+        "asset": "assets/img/capture-screen-brayro-ai-company-second-brain.webp"
+      },
+      {
+        "file": "brayro-ai-terms.png",
+        "label": "The workingagreement.",
+        "source": "https://brayroai.vercel.app/terms",
+        "route": "/terms",
+        "asset": "assets/img/capture-screen-brayro-ai-terms.webp"
+      },
+      {
+        "file": "brayro-ai-privacy.png",
+        "label": "Useful data.Nothing sneaky.",
+        "source": "https://brayroai.vercel.app/privacy",
+        "route": "/privacy",
+        "asset": "assets/img/capture-screen-brayro-ai-privacy.webp"
+      },
+      {
+        "file": "brayro-ai-ae.png",
+        "label": "Make yourMARK.",
+        "source": "https://brayroai.vercel.app/ae/",
+        "route": "/ae",
+        "asset": "assets/img/capture-screen-brayro-ai-ae.webp"
+      },
+      {
+        "file": "brayro-ai-ae-plans.png",
+        "label": "Choose the build.Keep the ambition. · UAE",
+        "source": "https://brayroai.vercel.app/ae/plans",
+        "route": "/ae/plans",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-plans.webp"
+      },
+      {
+        "file": "brayro-ai-ae-clients.png",
+        "label": "Made forreal people. · UAE",
+        "source": "https://brayroai.vercel.app/ae/clients",
+        "route": "/ae/clients",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-clients.webp"
+      },
+      {
+        "file": "brayro-ai-ae-clients-fakhrimart.png",
+        "label": "FakhriMart. · UAE",
+        "source": "https://brayroai.vercel.app/ae/clients/fakhrimart",
+        "route": "/ae/clients/fakhrimart",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-clients-fakhrimart.webp"
+      },
+      {
+        "file": "brayro-ai-ae-work-lernio.png",
+        "label": "Lernio AI.Learning OS. · UAE",
+        "source": "https://brayroai.vercel.app/ae/work/lernio",
+        "route": "/ae/work/lernio",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-work-lernio.webp"
+      },
+      {
+        "file": "brayro-ai-ae-work-brace.png",
+        "label": "BRACE.One memory. · UAE",
+        "source": "https://brayroai.vercel.app/ae/work/brace",
+        "route": "/ae/work/brace",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-work-brace.webp"
+      },
+      {
+        "file": "brayro-ai-ae-founder.png",
+        "label": "YASHGANESH · UAE",
+        "source": "https://brayroai.vercel.app/ae/founder",
+        "route": "/ae/founder",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-founder.webp"
+      },
+      {
+        "file": "brayro-ai-ae-ai-workflow-audit.png",
+        "label": "Find the work AI can actually improve. · UAE",
+        "source": "https://brayroai.vercel.app/ae/ai-workflow-audit",
+        "route": "/ae/ai-workflow-audit",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-ai-workflow-audit.webp"
+      },
+      {
+        "file": "brayro-ai-ae-company-second-brain.png",
+        "label": "Make approved knowledge useful again. · UAE",
+        "source": "https://brayroai.vercel.app/ae/company-second-brain",
+        "route": "/ae/company-second-brain",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-company-second-brain.webp"
+      },
+      {
+        "file": "brayro-ai-ae-terms.png",
+        "label": "The workingagreement. · UAE",
+        "source": "https://brayroai.vercel.app/ae/terms",
+        "route": "/ae/terms",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-terms.webp"
+      },
+      {
+        "file": "brayro-ai-ae-privacy.png",
+        "label": "Useful data.Nothing sneaky. · UAE",
+        "source": "https://brayroai.vercel.app/ae/privacy",
+        "route": "/ae/privacy",
+        "asset": "assets/img/capture-screen-brayro-ai-ae-privacy.webp"
+      },
+      {
+        "file": "brayro-ai-au.png",
+        "label": "Make yourMARK.",
+        "source": "https://brayroai.vercel.app/au/",
+        "route": "/au",
+        "asset": "assets/img/capture-screen-brayro-ai-au.webp"
+      },
+      {
+        "file": "brayro-ai-au-plans.png",
+        "label": "Choose the build.Keep the ambition. · Australia",
+        "source": "https://brayroai.vercel.app/au/plans",
+        "route": "/au/plans",
+        "asset": "assets/img/capture-screen-brayro-ai-au-plans.webp"
+      },
+      {
+        "file": "brayro-ai-au-clients.png",
+        "label": "Made forreal people. · Australia",
+        "source": "https://brayroai.vercel.app/au/clients",
+        "route": "/au/clients",
+        "asset": "assets/img/capture-screen-brayro-ai-au-clients.webp"
+      },
+      {
+        "file": "brayro-ai-au-clients-fakhrimart.png",
+        "label": "FakhriMart. · Australia",
+        "source": "https://brayroai.vercel.app/au/clients/fakhrimart",
+        "route": "/au/clients/fakhrimart",
+        "asset": "assets/img/capture-screen-brayro-ai-au-clients-fakhrimart.webp"
+      },
+      {
+        "file": "brayro-ai-au-work-lernio.png",
+        "label": "Lernio AI.Learning OS. · Australia",
+        "source": "https://brayroai.vercel.app/au/work/lernio",
+        "route": "/au/work/lernio",
+        "asset": "assets/img/capture-screen-brayro-ai-au-work-lernio.webp"
+      },
+      {
+        "file": "brayro-ai-au-work-brace.png",
+        "label": "BRACE.One memory. · Australia",
+        "source": "https://brayroai.vercel.app/au/work/brace",
+        "route": "/au/work/brace",
+        "asset": "assets/img/capture-screen-brayro-ai-au-work-brace.webp"
+      },
+      {
+        "file": "brayro-ai-au-founder.png",
+        "label": "YASHGANESH · Australia",
+        "source": "https://brayroai.vercel.app/au/founder",
+        "route": "/au/founder",
+        "asset": "assets/img/capture-screen-brayro-ai-au-founder.webp"
+      },
+      {
+        "file": "brayro-ai-au-ai-workflow-audit.png",
+        "label": "Find the work AI can actually improve. · Australia",
+        "source": "https://brayroai.vercel.app/au/ai-workflow-audit",
+        "route": "/au/ai-workflow-audit",
+        "asset": "assets/img/capture-screen-brayro-ai-au-ai-workflow-audit.webp"
+      },
+      {
+        "file": "brayro-ai-au-company-second-brain.png",
+        "label": "Make approved knowledge useful again. · Australia",
+        "source": "https://brayroai.vercel.app/au/company-second-brain",
+        "route": "/au/company-second-brain",
+        "asset": "assets/img/capture-screen-brayro-ai-au-company-second-brain.webp"
+      },
+      {
+        "file": "brayro-ai-au-terms.png",
+        "label": "The workingagreement. · Australia",
+        "source": "https://brayroai.vercel.app/au/terms",
+        "route": "/au/terms",
+        "asset": "assets/img/capture-screen-brayro-ai-au-terms.webp"
+      },
+      {
+        "file": "brayro-ai-au-privacy.png",
+        "label": "Useful data.Nothing sneaky. · Australia",
+        "source": "https://brayroai.vercel.app/au/privacy",
+        "route": "/au/privacy",
+        "asset": "assets/img/capture-screen-brayro-ai-au-privacy.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "campusmate": {
+    "screens": [
+      {
+        "file": "campusmate-home.png",
+        "label": "CampusMate",
+        "source": "https://campuscwit.vercel.app/",
+        "route": "/",
+        "asset": "assets/img/capture-screen-campusmate-home.webp"
+      },
+      {
+        "file": "campusmate-login.png",
+        "label": "Enter your dashboard",
+        "source": "https://campuscwit.vercel.app/login",
+        "route": "/login",
+        "asset": "assets/img/capture-screen-campusmate-login.webp"
+      },
+      {
+        "file": "campusmate-signup.png",
+        "label": "Create your CampusMate profile",
+        "source": "https://campuscwit.vercel.app/signup",
+        "route": "/signup",
+        "asset": "assets/img/capture-screen-campusmate-signup.webp"
+      },
+      {
+        "file": "campusmate-offline.png",
+        "label": "You are offline",
+        "source": "https://campuscwit.vercel.app/offline",
+        "route": "/offline",
+        "asset": "assets/img/capture-screen-campusmate-offline.webp"
+      }
+    ],
+    "unavailable": [
+      [
+        "/complete-profile",
+        "Redirects to /login"
+      ]
+    ]
+  },
+  "circuitforge": {
+    "screens": [
+      {
+        "file": "circuitforge-studio.png",
+        "label": "Circuit studio",
+        "source": "Local CircuitForge",
+        "route": "studio",
+        "asset": "assets/img/capture-screen-circuitforge-studio.webp"
+      },
+      {
+        "file": "circuitforge-saved.png",
+        "label": "Saved designs",
+        "source": "Local CircuitForge",
+        "route": "saved",
+        "asset": "assets/img/capture-screen-circuitforge-saved.webp"
+      },
+      {
+        "file": "circuitforge-how.png",
+        "label": "How it works",
+        "source": "Local CircuitForge",
+        "route": "how",
+        "asset": "assets/img/capture-screen-circuitforge-how.webp"
+      },
+      {
+        "file": "circuitforge-template-line-follower-obstacle-detection.png",
+        "label": "Line follower + obstacle detection",
+        "source": "Local reference diagram",
+        "route": "template-line-follower-obstacle-detection",
+        "asset": "assets/img/capture-screen-circuitforge-template-line-follower-obstacle-detection.webp"
+      },
+      {
+        "file": "circuitforge-template-line-following-robot.png",
+        "label": "Line-following robot",
+        "source": "Local reference diagram",
+        "route": "template-line-following-robot",
+        "asset": "assets/img/capture-screen-circuitforge-template-line-following-robot.webp"
+      },
+      {
+        "file": "circuitforge-template-obstacle-avoiding-robot.png",
+        "label": "Obstacle avoiding robot",
+        "source": "Local reference diagram",
+        "route": "template-obstacle-avoiding-robot",
+        "asset": "assets/img/capture-screen-circuitforge-template-obstacle-avoiding-robot.webp"
+      },
+      {
+        "file": "circuitforge-template-automatic-street-light.png",
+        "label": "Automatic street light",
+        "source": "Local reference diagram",
+        "route": "template-automatic-street-light",
+        "asset": "assets/img/capture-screen-circuitforge-template-automatic-street-light.webp"
+      },
+      {
+        "file": "circuitforge-template-temperature-monitor.png",
+        "label": "Temperature monitor",
+        "source": "Local reference diagram",
+        "route": "template-temperature-monitor",
+        "asset": "assets/img/capture-screen-circuitforge-template-temperature-monitor.webp"
+      },
+      {
+        "file": "circuitforge-template-automatic-plant-watering.png",
+        "label": "Automatic plant watering",
+        "source": "Local reference diagram",
+        "route": "template-automatic-plant-watering",
+        "asset": "assets/img/capture-screen-circuitforge-template-automatic-plant-watering.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "examverse": {
+    "screens": [
+      {
+        "file": "examverse-blackclover-focus.png",
+        "label": "Focus timer",
+        "source": "https://raw.githubusercontent.com/GYASH28/exam-ready/39afdade971ec2fd88893a6efd43cda871492a89/docs/screenshots/blackclover-focus.png",
+        "route": "blackclover-focus",
+        "asset": "assets/img/capture-screen-examverse-blackclover-focus.webp"
+      },
+      {
+        "file": "examverse-naruto-mission.png",
+        "label": "Mission and planner home",
+        "source": "https://raw.githubusercontent.com/GYASH28/exam-ready/39afdade971ec2fd88893a6efd43cda871492a89/docs/screenshots/naruto-mission.png",
+        "route": "naruto-mission",
+        "asset": "assets/img/capture-screen-examverse-naruto-mission.webp"
+      },
+      {
+        "file": "examverse-v5-home.png",
+        "route": "home",
+        "label": "Home and next exam",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-home.webp"
+      },
+      {
+        "file": "examverse-v5-plan.png",
+        "route": "plan",
+        "label": "Exam plan",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-plan.webp"
+      },
+      {
+        "file": "examverse-v5-focus.png",
+        "route": "focus",
+        "label": "Focus session presets",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-focus.webp"
+      },
+      {
+        "file": "examverse-v5-life.png",
+        "route": "life",
+        "label": "Wellness and screen time",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-life.webp"
+      },
+      {
+        "file": "examverse-v5-studio.png",
+        "route": "studio",
+        "label": "Studio and tools",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-studio.webp"
+      },
+      {
+        "file": "examverse-v5-alarms.png",
+        "route": "alarms",
+        "label": "Alarm Studio",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-alarms.webp"
+      },
+      {
+        "file": "examverse-v5-widgets.png",
+        "route": "widgets",
+        "label": "Widget Studio",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-widgets.webp"
+      },
+      {
+        "file": "examverse-v5-study-lab.png",
+        "route": "study-lab",
+        "label": "Study Lab tools",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-study-lab.webp"
+      },
+      {
+        "file": "examverse-v5-health.png",
+        "route": "health",
+        "label": "Health Connect status",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-health.webp"
+      },
+      {
+        "file": "examverse-v5-add-exam.png",
+        "route": "add-exam",
+        "label": "Create an exam mission",
+        "source": "ExamVerse v5.0.0 · Android 15 emulator",
+        "apkSha256": "d612196245f71757bdbd85023a18f81ca52d0d81921d6ae78720f86af724f9e5",
+        "asset": "assets/img/capture-screen-examverse-v5-add-exam.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "fakhri-mart": {
+    "screens": [
+      {
+        "file": "fakhri-mart-home.png",
+        "label": "Craft startswith theright material.",
+        "source": "https://fakhriyarns.vercel.app/",
+        "route": "/",
+        "asset": "assets/img/capture-screen-fakhri-mart-home.webp"
+      },
+      {
+        "file": "fakhri-mart-products.png",
+        "label": "Find a material by project, craft or finish",
+        "source": "https://fakhriyarns.vercel.app/products",
+        "route": "/products",
+        "asset": "assets/img/capture-screen-fakhri-mart-products.webp"
+      },
+      {
+        "file": "fakhri-mart-projects.png",
+        "label": "Start with what you want to make",
+        "source": "https://fakhriyarns.vercel.app/projects",
+        "route": "/projects",
+        "asset": "assets/img/capture-screen-fakhri-mart-projects.webp"
+      },
+      {
+        "file": "fakhri-mart-yarn-guide.png",
+        "label": "Tell us what you want to make",
+        "source": "https://fakhriyarns.vercel.app/yarn-guide",
+        "route": "/yarn-guide",
+        "placement": "Covered in featured gallery"
+      },
+      {
+        "file": "fakhri-mart-about.png",
+        "label": "A yarn and craft supplier that helps you decide before asking you to order.",
+        "source": "https://fakhriyarns.vercel.app/about",
+        "route": "/about",
+        "asset": "assets/img/capture-screen-fakhri-mart-about.webp"
+      },
+      {
+        "file": "fakhri-mart-contact.png",
+        "label": "Talk through the material before you order",
+        "source": "https://fakhriyarns.vercel.app/contact",
+        "route": "/contact",
+        "asset": "assets/img/capture-screen-fakhri-mart-contact.webp"
+      },
+      {
+        "file": "fakhri-mart-blog.png",
+        "label": "Choose craft materials with fewer guesses",
+        "source": "https://fakhriyarns.vercel.app/blog",
+        "route": "/blog",
+        "asset": "assets/img/capture-screen-fakhri-mart-blog.webp"
+      },
+      {
+        "file": "fakhri-mart-privacy.png",
+        "label": "Your enquiry details stay in your control.",
+        "source": "https://fakhriyarns.vercel.app/privacy",
+        "route": "/privacy",
+        "asset": "assets/img/capture-screen-fakhri-mart-privacy.webp"
+      },
+      {
+        "file": "fakhri-mart-terms.png",
+        "label": "Catalogue information is confirmed before an order.",
+        "source": "https://fakhriyarns.vercel.app/terms",
+        "route": "/terms",
+        "asset": "assets/img/capture-screen-fakhri-mart-terms.webp"
+      },
+      {
+        "file": "fakhri-mart-delivery-enquiries.png",
+        "label": "How a catalogue enquiry becomes an order.",
+        "source": "https://fakhriyarns.vercel.app/delivery-enquiries",
+        "route": "/delivery-enquiries",
+        "asset": "assets/img/capture-screen-fakhri-mart-delivery-enquiries.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-crochet-yarn.png",
+        "label": "Crochet yarn & thread in Pune",
+        "source": "https://fakhriyarns.vercel.app/collections/crochet-yarn",
+        "route": "/collections/crochet-yarn",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-crochet-yarn.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-macrame-cord.png",
+        "label": "Macramé cord in Pune",
+        "source": "https://fakhriyarns.vercel.app/collections/macrame-cord",
+        "route": "/collections/macrame-cord",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-macrame-cord.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-embroidery-thread.png",
+        "label": "Embroidery thread & lacchi in Pune",
+        "source": "https://fakhriyarns.vercel.app/collections/embroidery-thread",
+        "route": "/collections/embroidery-thread",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-embroidery-thread.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-yarn-for-bags.png",
+        "label": "Yarn & cord for handmade bags",
+        "source": "https://fakhriyarns.vercel.app/collections/yarn-for-bags",
+        "route": "/collections/yarn-for-bags",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-yarn-for-bags.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-cotton-yarn.png",
+        "label": "Cotton yarn & cotton thread options",
+        "source": "https://fakhriyarns.vercel.app/collections/cotton-yarn",
+        "route": "/collections/cotton-yarn",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-cotton-yarn.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-wholesale-yarn-pune.png",
+        "label": "Wholesale yarn & craft material enquiries in Pune",
+        "source": "https://fakhriyarns.vercel.app/collections/wholesale-yarn-pune",
+        "route": "/collections/wholesale-yarn-pune",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-wholesale-yarn-pune.webp"
+      },
+      {
+        "file": "fakhri-mart-collections-yarn-craft-supplies-pune.png",
+        "label": "Yarn & craft supplies in Pune",
+        "source": "https://fakhriyarns.vercel.app/collections/yarn-craft-supplies-pune",
+        "route": "/collections/yarn-craft-supplies-pune",
+        "asset": "assets/img/capture-screen-fakhri-mart-collections-yarn-craft-supplies-pune.webp"
+      },
+      {
+        "file": "fakhri-mart-products-desire.png",
+        "label": "Desire",
+        "source": "https://fakhriyarns.vercel.app/products/desire",
+        "route": "/products/desire",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-desire.webp"
+      },
+      {
+        "file": "fakhri-mart-products-olivia.png",
+        "label": "Olivia",
+        "source": "https://fakhriyarns.vercel.app/products/olivia",
+        "route": "/products/olivia",
+        "placement": "Covered in featured gallery"
+      },
+      {
+        "file": "fakhri-mart-products-blankie-solid.png",
+        "label": "Blankie Solid",
+        "source": "https://fakhriyarns.vercel.app/products/blankie-solid",
+        "route": "/products/blankie-solid",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-blankie-solid.webp"
+      },
+      {
+        "file": "fakhri-mart-products-blankie-multi.png",
+        "label": "Blankie Multi",
+        "source": "https://fakhriyarns.vercel.app/products/blankie-multi",
+        "route": "/products/blankie-multi",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-blankie-multi.webp"
+      },
+      {
+        "file": "fakhri-mart-products-nova.png",
+        "label": "Nova",
+        "source": "https://fakhriyarns.vercel.app/products/nova",
+        "route": "/products/nova",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-nova.webp"
+      },
+      {
+        "file": "fakhri-mart-products-picnic.png",
+        "label": "Picnic",
+        "source": "https://fakhriyarns.vercel.app/products/picnic",
+        "route": "/products/picnic",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-picnic.webp"
+      },
+      {
+        "file": "fakhri-mart-products-cotton-delight.png",
+        "label": "Cotton Delight",
+        "source": "https://fakhriyarns.vercel.app/products/cotton-delight",
+        "route": "/products/cotton-delight",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-cotton-delight.webp"
+      },
+      {
+        "file": "fakhri-mart-products-souffle.png",
+        "label": "Souffle",
+        "source": "https://fakhriyarns.vercel.app/products/souffle",
+        "route": "/products/souffle",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-souffle.webp"
+      },
+      {
+        "file": "fakhri-mart-products-summer-love.png",
+        "label": "Summer Love",
+        "source": "https://fakhriyarns.vercel.app/products/summer-love",
+        "route": "/products/summer-love",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-summer-love.webp"
+      },
+      {
+        "file": "fakhri-mart-products-alisha.png",
+        "label": "Alisha",
+        "source": "https://fakhriyarns.vercel.app/products/alisha",
+        "route": "/products/alisha",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-alisha.webp"
+      },
+      {
+        "file": "fakhri-mart-products-milka.png",
+        "label": "Milka",
+        "source": "https://fakhriyarns.vercel.app/products/milka",
+        "route": "/products/milka",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-milka.webp"
+      },
+      {
+        "file": "fakhri-mart-products-spectrum.png",
+        "label": "Spectrum",
+        "source": "https://fakhriyarns.vercel.app/products/spectrum",
+        "route": "/products/spectrum",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-spectrum.webp"
+      },
+      {
+        "file": "fakhri-mart-products-plush.png",
+        "label": "Plush",
+        "source": "https://fakhriyarns.vercel.app/products/plush",
+        "route": "/products/plush",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-plush.webp"
+      },
+      {
+        "file": "fakhri-mart-products-cotton-candy.png",
+        "label": "Cotton Candy",
+        "source": "https://fakhriyarns.vercel.app/products/cotton-candy",
+        "route": "/products/cotton-candy",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-cotton-candy.webp"
+      },
+      {
+        "file": "fakhri-mart-products-hobby-india.png",
+        "label": "Hobby India",
+        "source": "https://fakhriyarns.vercel.app/products/hobby-india",
+        "route": "/products/hobby-india",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-hobby-india.webp"
+      },
+      {
+        "file": "fakhri-mart-products-superstitch.png",
+        "label": "Superstitch",
+        "source": "https://fakhriyarns.vercel.app/products/superstitch",
+        "route": "/products/superstitch",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-superstitch.webp"
+      },
+      {
+        "file": "fakhri-mart-products-starlite.png",
+        "label": "Starlite",
+        "source": "https://fakhriyarns.vercel.app/products/starlite",
+        "route": "/products/starlite",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-starlite.webp"
+      },
+      {
+        "file": "fakhri-mart-products-anchor-embroidery-thread.png",
+        "label": "Anchor Embroidery Thread",
+        "source": "https://fakhriyarns.vercel.app/products/anchor-embroidery-thread",
+        "route": "/products/anchor-embroidery-thread",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-anchor-embroidery-thread.webp"
+      },
+      {
+        "file": "fakhri-mart-products-ambika-embroidery-thread.png",
+        "label": "Ambica Embroidery Thread",
+        "source": "https://fakhriyarns.vercel.app/products/ambika-embroidery-thread",
+        "route": "/products/ambika-embroidery-thread",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-ambika-embroidery-thread.webp"
+      },
+      {
+        "file": "fakhri-mart-products-dolly-embroidery-skeins.png",
+        "label": "Dolly Embroidery Skeins",
+        "source": "https://fakhriyarns.vercel.app/products/dolly-embroidery-skeins",
+        "route": "/products/dolly-embroidery-skeins",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-dolly-embroidery-skeins.webp"
+      },
+      {
+        "file": "fakhri-mart-products-malai-dori-0-8-mm.png",
+        "label": "Malai Dori 0.8 mm",
+        "source": "https://fakhriyarns.vercel.app/products/malai-dori-0-8-mm",
+        "route": "/products/malai-dori-0-8-mm",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-malai-dori-0-8-mm.webp"
+      },
+      {
+        "file": "fakhri-mart-products-malai-dori-1-mm.png",
+        "label": "Malai Dori 1 mm",
+        "source": "https://fakhriyarns.vercel.app/products/malai-dori-1-mm",
+        "route": "/products/malai-dori-1-mm",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-malai-dori-1-mm.webp"
+      },
+      {
+        "file": "fakhri-mart-products-malai-dori-2-mm.png",
+        "label": "Malai Dori 2 mm",
+        "source": "https://fakhriyarns.vercel.app/products/malai-dori-2-mm",
+        "route": "/products/malai-dori-2-mm",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-malai-dori-2-mm.webp"
+      },
+      {
+        "file": "fakhri-mart-products-malai-dori-3-mm-4-mm.png",
+        "label": "Malai Dori 3 mm & 4 mm",
+        "source": "https://fakhriyarns.vercel.app/products/malai-dori-3-mm-4-mm",
+        "route": "/products/malai-dori-3-mm-4-mm",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-malai-dori-3-mm-4-mm.webp"
+      },
+      {
+        "file": "fakhri-mart-products-macrame-cord.png",
+        "label": "Macrame Cord",
+        "source": "https://fakhriyarns.vercel.app/products/macrame-cord",
+        "route": "/products/macrame-cord",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-macrame-cord.webp"
+      },
+      {
+        "file": "fakhri-mart-products-glace-cotton-thread-art-545.png",
+        "label": "Glace Cotton Thread Art 545",
+        "source": "https://fakhriyarns.vercel.app/products/glace-cotton-thread-art-545",
+        "route": "/products/glace-cotton-thread-art-545",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-glace-cotton-thread-art-545.webp"
+      },
+      {
+        "file": "fakhri-mart-products-kasab.png",
+        "label": "Kasab",
+        "source": "https://fakhriyarns.vercel.app/products/kasab",
+        "route": "/products/kasab",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-kasab.webp"
+      },
+      {
+        "file": "fakhri-mart-products-baby-soft.png",
+        "label": "Baby Soft",
+        "source": "https://fakhriyarns.vercel.app/products/baby-soft",
+        "route": "/products/baby-soft",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-baby-soft.webp"
+      },
+      {
+        "file": "fakhri-mart-products-cotone.png",
+        "label": "Cotone",
+        "source": "https://fakhriyarns.vercel.app/products/cotone",
+        "route": "/products/cotone",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-cotone.webp"
+      },
+      {
+        "file": "fakhri-mart-products-faux-fur.png",
+        "label": "Faux Fur",
+        "source": "https://fakhriyarns.vercel.app/products/faux-fur",
+        "route": "/products/faux-fur",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-faux-fur.webp"
+      },
+      {
+        "file": "fakhri-mart-products-kiddos.png",
+        "label": "Kiddos",
+        "source": "https://fakhriyarns.vercel.app/products/kiddos",
+        "route": "/products/kiddos",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-kiddos.webp"
+      },
+      {
+        "file": "fakhri-mart-products-metallic-t-shirt-yarn.png",
+        "label": "Metallic T-Shirt Yarn",
+        "source": "https://fakhriyarns.vercel.app/products/metallic-t-shirt-yarn",
+        "route": "/products/metallic-t-shirt-yarn",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-metallic-t-shirt-yarn.webp"
+      },
+      {
+        "file": "fakhri-mart-products-taj-caramel.png",
+        "label": "Taj Caramel",
+        "source": "https://fakhriyarns.vercel.app/products/taj-caramel",
+        "route": "/products/taj-caramel",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-taj-caramel.webp"
+      },
+      {
+        "file": "fakhri-mart-products-velvet-taj.png",
+        "label": "Velvet Taj",
+        "source": "https://fakhriyarns.vercel.app/products/velvet-taj",
+        "route": "/products/velvet-taj",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-velvet-taj.webp"
+      },
+      {
+        "file": "fakhri-mart-products-mousse.png",
+        "label": "Mousse",
+        "source": "https://fakhriyarns.vercel.app/products/mousse",
+        "route": "/products/mousse",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-mousse.webp"
+      },
+      {
+        "file": "fakhri-mart-products-bliss-crochet-thread.png",
+        "label": "Bliss Crochet Thread",
+        "source": "https://fakhriyarns.vercel.app/products/bliss-crochet-thread",
+        "route": "/products/bliss-crochet-thread",
+        "asset": "assets/img/capture-screen-fakhri-mart-products-bliss-crochet-thread.webp"
+      },
+      {
+        "file": "fakhri-mart-blog-how-to-choose-yarn-weight.png",
+        "label": "How to Choose Yarn Weight for Your Next Project",
+        "source": "https://fakhriyarns.vercel.app/blog/how-to-choose-yarn-weight",
+        "route": "/blog/how-to-choose-yarn-weight",
+        "asset": "assets/img/capture-screen-fakhri-mart-blog-how-to-choose-yarn-weight.webp"
+      },
+      {
+        "file": "fakhri-mart-blog-macrame-basics-for-beginners.png",
+        "label": "Macrame Basics for Beginners: 5 Knots to Start With",
+        "source": "https://fakhriyarns.vercel.app/blog/macrame-basics-for-beginners",
+        "route": "/blog/macrame-basics-for-beginners",
+        "asset": "assets/img/capture-screen-fakhri-mart-blog-macrame-basics-for-beginners.webp"
+      },
+      {
+        "file": "fakhri-mart-blog-crochet-vs-knitting-which-to-learn-first.png",
+        "label": "Crochet vs Knitting: Which to Learn First?",
+        "source": "https://fakhriyarns.vercel.app/blog/crochet-vs-knitting-which-to-learn-first",
+        "route": "/blog/crochet-vs-knitting-which-to-learn-first",
+        "asset": "assets/img/capture-screen-fakhri-mart-blog-crochet-vs-knitting-which-to-learn-first.webp"
+      },
+      {
+        "file": "fakhri-mart-wishlist.png",
+        "label": "Wishlist",
+        "source": "https://fakhriyarns.vercel.app/wishlist",
+        "route": "/wishlist",
+        "asset": "assets/img/capture-screen-fakhri-mart-wishlist.webp"
+      },
+      {
+        "file": "fakhri-mart-enquiry.png",
+        "label": "Review your enquiry details",
+        "source": "https://fakhriyarns.vercel.app/enquiry",
+        "route": "/enquiry",
+        "asset": "assets/img/capture-screen-fakhri-mart-enquiry.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "interactive-quiz": {
+    "screens": [
+      {
+        "file": "interactive-quiz-notes-1.png",
+        "label": "Unit 1 - HTML Basics",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "notes-1",
+        "asset": "assets/img/capture-screen-interactive-quiz-notes-1.webp"
+      },
+      {
+        "file": "interactive-quiz-notes-2.png",
+        "label": "Unit 2 - Lists & Links",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "notes-2",
+        "asset": "assets/img/capture-screen-interactive-quiz-notes-2.webp"
+      },
+      {
+        "file": "interactive-quiz-notes-3.png",
+        "label": "Unit 3 - Multimedia",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "notes-3",
+        "asset": "assets/img/capture-screen-interactive-quiz-notes-3.webp"
+      },
+      {
+        "file": "interactive-quiz-notes-4.png",
+        "label": "Unit 4 - Tables & Forms",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "notes-4",
+        "asset": "assets/img/capture-screen-interactive-quiz-notes-4.webp"
+      },
+      {
+        "file": "interactive-quiz-notes-6.png",
+        "label": "Unit 6 - Tools & Hosting",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "notes-6",
+        "asset": "assets/img/capture-screen-interactive-quiz-notes-6.webp"
+      },
+      {
+        "file": "interactive-quiz-report.png",
+        "label": "Progress report",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "report",
+        "asset": "assets/img/capture-screen-interactive-quiz-report.webp"
+      },
+      {
+        "file": "interactive-quiz-quiz-setup.png",
+        "label": "Quiz setup",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "quiz-setup",
+        "asset": "assets/img/capture-screen-interactive-quiz-quiz-setup.webp"
+      },
+      {
+        "file": "interactive-quiz-quiz-question.png",
+        "label": "Live quiz question",
+        "source": "https://gyash28.github.io/WD_practical_no_20/",
+        "route": "quiz-question",
+        "asset": "assets/img/capture-screen-interactive-quiz-quiz-question.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "lernio-ai": {
+    "screens": [
+      {
+        "file": "lernio-ai-home.png",
+        "label": "One Academic System. Every CWIT Semester.",
+        "source": "https://lernioai.vercel.app/",
+        "route": "/",
+        "asset": "assets/img/capture-screen-lernio-ai-home.webp"
+      },
+      {
+        "file": "lernio-ai-support.png",
+        "label": "How can we help?",
+        "source": "https://lernioai.vercel.app/support",
+        "route": "/support",
+        "asset": "assets/img/capture-screen-lernio-ai-support.webp"
+      },
+      {
+        "file": "lernio-ai-privacy.png",
+        "label": "Privacy Policy",
+        "source": "https://lernioai.vercel.app/privacy",
+        "route": "/privacy",
+        "asset": "assets/img/capture-screen-lernio-ai-privacy.webp"
+      },
+      {
+        "file": "lernio-ai-terms.png",
+        "label": "Terms of Use",
+        "source": "https://lernioai.vercel.app/terms",
+        "route": "/terms",
+        "asset": "assets/img/capture-screen-lernio-ai-terms.webp"
+      },
+      {
+        "file": "lernio-ai-sign-in.png",
+        "label": "Sign in to Lernio",
+        "source": "https://lernioai.vercel.app/sign-in",
+        "route": "/sign-in",
+        "asset": "assets/img/capture-screen-lernio-ai-sign-in.webp"
+      },
+      {
+        "file": "lernio-ai-sign-up.png",
+        "label": "Start with a student account",
+        "source": "https://lernioai.vercel.app/sign-up",
+        "route": "/sign-up",
+        "asset": "assets/img/capture-screen-lernio-ai-sign-up.webp"
+      },
+      {
+        "file": "lernio-ai-coding.png",
+        "label": "Coding lab (sign-in required)",
+        "source": "https://lernioai.vercel.app/coding",
+        "route": "/coding",
+        "asset": "assets/img/capture-screen-lernio-ai-coding.webp"
+      },
+      {
+        "file": "lernio-ai-learn.png",
+        "label": "Learn (sign-in required)",
+        "source": "https://lernioai.vercel.app/learn",
+        "route": "/learn",
+        "asset": "assets/img/capture-screen-lernio-ai-learn.webp"
+      },
+      {
+        "file": "lernio-ai-practice.png",
+        "label": "Practice (sign-in required)",
+        "source": "https://lernioai.vercel.app/practice",
+        "route": "/practice",
+        "asset": "assets/img/capture-screen-lernio-ai-practice.webp"
+      },
+      {
+        "file": "lernio-ai-tutor.png",
+        "label": "AI Tutor (sign-in required)",
+        "source": "https://lernioai.vercel.app/tutor",
+        "route": "/tutor",
+        "asset": "assets/img/capture-screen-lernio-ai-tutor.webp"
+      },
+      {
+        "file": "lernio-ai-revision.png",
+        "label": "Revision (sign-in required)",
+        "source": "https://lernioai.vercel.app/revision",
+        "route": "/revision",
+        "asset": "assets/img/capture-screen-lernio-ai-revision.webp"
+      },
+      {
+        "file": "lernio-ai-labs.png",
+        "label": "Labs (sign-in required)",
+        "source": "https://lernioai.vercel.app/labs",
+        "route": "/labs",
+        "asset": "assets/img/capture-screen-lernio-ai-labs.webp"
+      },
+      {
+        "file": "lernio-ai-exams.png",
+        "label": "Exams (sign-in required)",
+        "source": "https://lernioai.vercel.app/exams",
+        "route": "/exams",
+        "asset": "assets/img/capture-screen-lernio-ai-exams.webp"
+      },
+      {
+        "file": "lernio-ai-analytics.png",
+        "label": "Analytics (sign-in required)",
+        "source": "https://lernioai.vercel.app/analytics",
+        "route": "/analytics",
+        "asset": "assets/img/capture-screen-lernio-ai-analytics.webp"
+      },
+      {
+        "file": "lernio-ai-forgot-password.png",
+        "label": "One account for study, revision, exams, and role access.",
+        "source": "https://lernioai.vercel.app/forgot-password",
+        "route": "/forgot-password",
+        "asset": "assets/img/capture-screen-lernio-ai-forgot-password.webp"
+      },
+      {
+        "file": "lernio-ai-reset-password.png",
+        "label": "One account for study, revision, exams, and role access.",
+        "source": "https://lernioai.vercel.app/reset-password",
+        "route": "/reset-password",
+        "asset": "assets/img/capture-screen-lernio-ai-reset-password.webp"
+      }
+    ],
+    "unavailable": [
+      [
+        "/help",
+        "Redirects to /sign-in"
+      ],
+      [
+        "/complete-profile",
+        "Redirects to /sign-in"
+      ]
+    ]
+  },
+  "merit-os": {
+    "screens": [
+      {
+        "file": "merit-os-home.png",
+        "label": "Home",
+        "source": "Interactive prototype · Contributor",
+        "route": "home",
+        "asset": "assets/img/capture-screen-merit-os-home.webp"
+      },
+      {
+        "file": "merit-os-projects.png",
+        "label": "Projects",
+        "source": "Interactive prototype · Contributor",
+        "route": "projects",
+        "asset": "assets/img/capture-screen-merit-os-projects.webp"
+      },
+      {
+        "file": "merit-os-graph.png",
+        "label": "Contribution Graph",
+        "source": "Interactive prototype · Contributor",
+        "route": "graph",
+        "asset": "assets/img/capture-screen-merit-os-graph.webp"
+      },
+      {
+        "file": "merit-os-timeline.png",
+        "label": "Timeline",
+        "source": "Interactive prototype · Contributor",
+        "route": "timeline",
+        "asset": "assets/img/capture-screen-merit-os-timeline.webp"
+      },
+      {
+        "file": "merit-os-credits.png",
+        "label": "Credit Statements",
+        "source": "Interactive prototype · Contributor",
+        "route": "credits",
+        "asset": "assets/img/capture-screen-merit-os-credits.webp"
+      },
+      {
+        "file": "merit-os-passport.png",
+        "label": "My Passport",
+        "source": "Interactive prototype · Contributor",
+        "route": "passport",
+        "asset": "assets/img/capture-screen-merit-os-passport.webp"
+      },
+      {
+        "file": "merit-os-protection.png",
+        "label": "Protection Center",
+        "source": "Interactive prototype · Contributor",
+        "route": "protection",
+        "asset": "assets/img/capture-screen-merit-os-protection.webp"
+      },
+      {
+        "file": "merit-os-review.png",
+        "label": "Review Center",
+        "source": "Interactive prototype · Independent reviewer",
+        "route": "review",
+        "asset": "assets/img/capture-screen-merit-os-review.webp"
+      },
+      {
+        "file": "merit-os-integrations.png",
+        "label": "Integrations",
+        "source": "Interactive prototype · Contributor",
+        "route": "integrations",
+        "asset": "assets/img/capture-screen-merit-os-integrations.webp"
+      },
+      {
+        "file": "merit-os-similarity.png",
+        "label": "Similarity Review",
+        "source": "Interactive prototype · Administrator",
+        "route": "similarity",
+        "asset": "assets/img/capture-screen-merit-os-similarity.webp"
+      },
+      {
+        "file": "merit-os-admin.png",
+        "label": "Administration",
+        "source": "Interactive prototype · Administrator",
+        "route": "admin",
+        "asset": "assets/img/capture-screen-merit-os-admin.webp"
+      },
+      {
+        "file": "merit-os-privacy.png",
+        "label": "Audit & Privacy",
+        "source": "Interactive prototype · Contributor",
+        "route": "privacy",
+        "asset": "assets/img/capture-screen-merit-os-privacy.webp"
+      },
+      {
+        "file": "merit-os-settings.png",
+        "label": "Settings",
+        "source": "Interactive prototype · Contributor",
+        "route": "settings",
+        "asset": "assets/img/capture-screen-merit-os-settings.webp"
+      }
+    ],
+    "unavailable": []
+  },
+  "yash-ganesh-portfolio": {
+    "screens": [
+      {
+        "file": "yash-ganesh-portfolio-home.png",
+        "label": "IDEASINTOSYSTEMS",
+        "source": "https://field-notes-independent-preview.onrender.com/",
+        "route": "/",
+        "placement": "Covered in featured gallery"
+      },
+      {
+        "file": "yash-ganesh-portfolio-projects.png",
+        "label": "Projects.",
+        "source": "https://field-notes-independent-preview.onrender.com/projects/",
+        "route": "/projects",
+        "placement": "Covered in featured gallery"
+      },
+      {
+        "file": "yash-ganesh-portfolio-about.png",
+        "label": "WHATIF?",
+        "source": "https://field-notes-independent-preview.onrender.com/about/",
+        "route": "/about",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-about.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-contact.png",
+        "label": "Let’s build something.",
+        "source": "https://field-notes-independent-preview.onrender.com/contact/",
+        "route": "/contact",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-contact.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-world-web.png",
+        "label": "The design studio",
+        "source": "https://field-notes-independent-preview.onrender.com/world/web/",
+        "route": "/world/web",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-world-web.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-world-education.png",
+        "label": "The learning lab",
+        "source": "https://field-notes-independent-preview.onrender.com/world/education/",
+        "route": "/world/education",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-world-education.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-world-engineering.png",
+        "label": "The workshop",
+        "source": "https://field-notes-independent-preview.onrender.com/world/engineering/",
+        "route": "/world/engineering",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-world-engineering.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-world-ai.png",
+        "label": "The machine room",
+        "source": "https://field-notes-independent-preview.onrender.com/world/ai/",
+        "route": "/world/ai",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-world-ai.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-merit-os.png",
+        "label": "MERIT OS",
+        "source": "https://field-notes-independent-preview.onrender.com/project/merit-os/",
+        "route": "/project/merit-os",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-merit-os.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-lernio-ai.png",
+        "label": "Lernio AI",
+        "source": "https://field-notes-independent-preview.onrender.com/project/lernio-ai/",
+        "route": "/project/lernio-ai",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-lernio-ai.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-brayro-ai.png",
+        "label": "BrayroAI",
+        "source": "https://field-notes-independent-preview.onrender.com/project/brayro-ai/",
+        "route": "/project/brayro-ai",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-brayro-ai.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-circuitforge.png",
+        "label": "CircuitForge",
+        "source": "https://field-notes-independent-preview.onrender.com/project/circuitforge/",
+        "route": "/project/circuitforge",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-circuitforge.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-brace.png",
+        "label": "B.R.A.C.E.",
+        "source": "https://field-notes-independent-preview.onrender.com/project/brace/",
+        "route": "/project/brace",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-brace.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-campusmate.png",
+        "label": "CampusMate",
+        "source": "https://field-notes-independent-preview.onrender.com/project/campusmate/",
+        "route": "/project/campusmate",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-campusmate.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-fakhri-mart.png",
+        "label": "Fakhri Mart",
+        "source": "https://field-notes-independent-preview.onrender.com/project/fakhri-mart/",
+        "route": "/project/fakhri-mart",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-fakhri-mart.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-interactive-quiz.png",
+        "label": "Interactive Quiz",
+        "source": "https://field-notes-independent-preview.onrender.com/project/interactive-quiz/",
+        "route": "/project/interactive-quiz",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-interactive-quiz.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-examverse.png",
+        "label": "ExamVerse",
+        "source": "Field Notes project evidence build · /project/examverse",
+        "route": "/project/examverse",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-examverse.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-brace-brain.png",
+        "label": "BRACE Brain",
+        "source": "Field Notes project evidence build · /project/brace-brain",
+        "route": "/project/brace-brain",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-brace-brain.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-abtalks-redesign.png",
+        "label": "ABTalks Redesign",
+        "source": "Field Notes project evidence build · /project/abtalks-redesign",
+        "route": "/project/abtalks-redesign",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-abtalks-redesign.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-yash-ganesh-portfolio.png",
+        "label": "Yash Ganesh Portfolio",
+        "source": "Field Notes project evidence build · /project/yash-ganesh-portfolio",
+        "route": "/project/yash-ganesh-portfolio",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-yash-ganesh-portfolio.webp"
+      },
+      {
+        "file": "yash-ganesh-portfolio-project-college-web-design-assignment.png",
+        "label": "College Web Design Assignment",
+        "source": "Field Notes project evidence build · /project/college-web-design-assignment",
+        "route": "/project/college-web-design-assignment",
+        "asset": "assets/img/capture-screen-yash-ganesh-portfolio-project-college-web-design-assignment.webp"
+      }
+    ],
+    "unavailable": []
+  }
+}

@@ -29,7 +29,14 @@ function mount(main){
  photos=[...dossier.querySelectorAll('.chapter-exhibit,.dossier-gallery .dossier-photo,.dossier-facts,.dossier-next,.world-case-related')].map(el=>({el,top:0,h:1,last:-1}));
  mediaListeners=new AbortController();
  for(const im of dossier.querySelectorAll('.dossier-device img,.dossier-photo img,.next-print img')){
-  const sync=()=>{if(im.naturalWidth>0&&im.naturalHeight>0){const frame=im.closest('.dossier-device,.dossier-photo,.next-print');frame?.style.setProperty('--proof-ratio',String(im.naturalWidth/im.naturalHeight));}}
+  const sync=()=>{
+   const width=im.naturalWidth||Number(im.getAttribute('width'));
+   const height=im.naturalHeight||Number(im.getAttribute('height'));
+   if(width>0&&height>0){
+    const frame=im.closest('.dossier-device,.dossier-photo,.next-print');
+    frame?.style.setProperty('--proof-ratio',String(width/height));
+   }
+  };
   sync();im.addEventListener('load',sync,{signal:mediaListeners.signal});
  }
  dossier.setAttribute('data-case-film-ready','');

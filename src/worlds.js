@@ -35,7 +35,14 @@ const specimens={
 };
 function icon(k,slug){return '<svg viewBox="0 0 80 66" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+(specimens[slug]?.[0]||symbol(k))+'</svg>'}
 function plate(p,k){return '<span class="sp-specimen">'+icon(k,p.slug)+'<span>'+esc(specimens[p.slug]?.[1]||p.category)+'</span><small>ILLUSTRATION / NO CAPTURE ON FILE</small></span>'}
-function capture(p,k){const im=p.images?.[0];return im?'<img src="'+esc(asset(im.src))+'" alt="'+esc(im.label||p.name)+'" loading="lazy" decoding="async">':plate(p,k)}
+function capture(p,k){
+ const im=p.images?.[0];
+ if(!im)return plate(p,k);
+ const src=asset(im.src),size=globalThis.FIELD_NOTE_IMAGE_SIZES?.[src];
+ const dimensions=size?` width="${size[0]}" height="${size[1]}"`:'';
+ const orientation=size&&size[0]<size[1]?' data-capture-portrait':'';
+ return '<img src="'+esc(src)+'" alt="'+esc(im.label||p.name)+'" loading="lazy" decoding="async"'+dimensions+orientation+'>';
+}
 function district(key, world, projects) {
   const count = projects.filter(project => project.archive?.group === key).length;
   return `<a class="sp-district" data-world="${key}" href="/world/${key}/">

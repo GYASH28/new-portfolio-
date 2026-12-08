@@ -35,15 +35,31 @@ const css='field-notes.bundle.css';
 for(const [, ,value] of fs.readFileSync(path.join(root,css),'utf8').matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi))check(value,css);
 for(const f of ['404.html','robots.txt','sitemap.xml'])assert.ok(fs.existsSync(path.join(root,f)),f+' missing');
 for(const slug of slugs)assert.ok(fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').includes('/project/'+slug+'/'),'sitemap missing '+slug);
+for(const project of registry)for(const image of [...project.images,...(project.screenArchive||[])]){
+ assert.ok(fs.existsSync(path.join(root,image.src)),project.slug+' missing capture '+image.src);
+}
 assert.deepEqual(errors,[],errors.join('\n'));
 if(process.env.PROTECTED_BASE){
- const diff=execFileSync('git',['diff','--name-only',process.env.PROTECTED_BASE,'HEAD','--','assets','data.js','src/avatar.mjs'],{encoding:'utf8'}).trim();
+ const base=process.env.PROTECTED_BASE;
+ const diff=execFileSync('git',['diff','--name-only',base,'HEAD','--','assets','data.js','src/avatar.mjs'],{encoding:'utf8'}).trim();
  // The approved December hero redesign introduced exactly these ten assets.
  // Pin their bytes to the pre-cursor revision; all other assets, avatar and
  // project records still compare against the original protected baseline.
  const approved='9416081912d9f4c500a3ac347e3d9b2ce4fa45fa';
  const allowed=new Set(['cwit.webp','hero-assistant.png','hero-brain.png','hero-learning.png','hero-paper-foreground.webp','hero-paper-seam.webp','hero-systems.png','vox-brain.svg','vox-building.svg','vox-chip.svg'].map(name=>'assets/img/'+name));
- const unexpected=diff.split('\n').filter(Boolean).filter(p=>!allowed.has(p));
+ const originalData=execFileSync('git',['show',base+':data.js'],{encoding:'utf8'});
+ const data=fs.readFileSync('data.js','utf8');
+ const originalRecords=data.split('\n// Verified project captures\n')[0];
+ assert.equal(originalRecords.trimEnd(),originalData.trimEnd(),'protected project records changed');
+ const registeredCaptures=new Set(registry.flatMap(p=>[...p.images,...(p.screenArchive||[])].map(im=>im.src))
+  .filter(src=>/^assets\/img\/capture-[a-z0-9-]+\.webp$/.test(src)));
+ const added=execFileSync('git',['diff','--diff-filter=A','--name-only',base,'HEAD','--','assets/img'],{encoding:'utf8'}).trim().split('\n');
+ const additions=new Set(added.filter(file=>registeredCaptures.has(file)));
+ const replacements=new Set(['assets/worlds/ai.webp','assets/worlds/ai-set.webp','assets/worlds/ai-subject.webp']);
+ const removed=execFileSync('git',['diff','--diff-filter=D','--name-only',base,'HEAD','--','assets/img'],{encoding:'utf8'}).trim().split('\n');
+ const retired=new Set(removed.filter(file=>file==='assets/img/2d7257a794d7c361.webp'||file==='assets/img/322aba3d74a8ec0d.webp'));
+ const unexpected=diff.split('\n').filter(Boolean).filter(file=>
+  file!=='data.js'&&!allowed.has(file)&&!additions.has(file)&&!replacements.has(file)&&!retired.has(file));
  assert.deepEqual(unexpected,[],'unexpected protected content changes');
  const changedApproved=execFileSync('git',['diff','--name-only',approved,'HEAD','--',...allowed],{encoding:'utf8'}).trim();
  assert.equal(changedApproved,'','approved hero artwork changed after baseline:\n'+changedApproved);

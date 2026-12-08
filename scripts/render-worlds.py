@@ -13,7 +13,7 @@ SCREENSHOTS = {
     "web": "f521f7fb7ca3d64c.webp",
     "education": "8bde0333bbb24edb.webp",
     "engineering": "9248c8ebd1094223.webp",
-    "ai": "322aba3d74a8ec0d.webp",
+    "ai": "capture-brace-agent-world.webp",
 }
 
 

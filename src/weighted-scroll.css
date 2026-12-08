@@ -5,7 +5,7 @@
  inherits:false;
  initial-value:0;
 }
-/* Weighted wheel response and local visual elasticity. No transform on main
+/* Local visual elasticity from native scrolling. No transform on main
    or sticky scene wrappers; only existing artwork gets a tiny stretch. */
 @media(prefers-reduced-motion:no-preference) and (any-pointer:fine){
  html:not(.paused) [data-fn-elastic] :is(.ideas-portrait img,.ideas-paper,.ideas-art img,.exhibit-shot img,.capture img,.stage-node svg,.case-hero img,.gallery figure img,.about-photo img){

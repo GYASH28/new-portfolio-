@@ -713,8 +713,10 @@ html[data-route=home][data-hero-visible] header.dock.dock .dock-tools{display:fl
 .fn-ideas-hero .ideas-atmosphere{contain:paint}
 .fn-ideas-hero .ideas-grid[data-editor-displaced]{transform:translateZ(0)}
 .fn-paper-tear{contain:strict!important}
-.fn-hero-mist .mist-bank:not([data-fog-visible]),.fn-hero-mist .mist-core:not([data-fog-visible]){visibility:hidden;will-change:auto!important}
+.fn-hero-mist:not([data-native-mist]) :is(.mist-bank,.mist-core):not([data-fog-visible]){visibility:hidden;will-change:auto!important}
 .fn-hero-mist[data-active] :is(.mist-bank,.mist-core)[data-fog-visible]{visibility:visible;will-change:transform,opacity}
+.fn-hero-mist[data-native-mist]{visibility:visible;opacity:1}
+.fn-hero-mist[data-native-mist] :is(.mist-bank,.mist-core){will-change:auto}
 @media(prefers-reduced-motion:no-preference){
  html[data-hero-visible]:not(.paused) .fn-ideas-hero .ideas-backplate{transform:translateZ(0)}
  html[data-hero-visible]:not(.paused) .fn-ideas-hero .ideas-orbits{will-change:transform,opacity}

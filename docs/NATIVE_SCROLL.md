@@ -1,0 +1,7 @@
+# Native scrolling
+
+The browser now owns wheel scrolling. The wheel listener is passive and only records recent vertical wheel input so the visible artwork can retain its elastic response. The cloud banks use the same position and opacity curves on a browser scroll timeline, with a JavaScript fallback. Projects writes its motion variables directly to the parallax plane.
+
+The [Chrome traces](verification-artifacts/audio-performance/native-scroll-trace-summary.json) compare the candidate with the earlier independent preview at `2fcf1f4`. The candidate stopped cancelling wheel events and Chrome recorded direct compositor scrolling. In one GPU-enabled trace per scene on Intel HD Graphics 530, the 95th-percentile gaps between `MainFrame.Draw` markers dropped from 285 to 95 ms for the cloud transition and from 203 to 112 ms for Projects. Main-thread animation callback gaps still varied and their 95th percentile increased during these gestures. These diagnostics measure browser work under synthetic input, and do not establish actual presentation cadence or stutter-free scrolling.
+
+`node tests/native-scroll-browser.mjs` exercises real wheel input, reduced motion, and matching cloud positions and opacity through ten forward and reverse checkpoints. It expects a production build served at `http://127.0.0.1:4182` by default. Set `TEST_URL` to check another build, or `TEST_BROWSERS` to select engines.

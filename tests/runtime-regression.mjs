@@ -68,12 +68,13 @@ assert.ok(fog(.9).near>0&&fog(.9).trail>0,'foreground and residual paper wisps o
 assert.equal(fog(1.70).trail,0);
 const weightedSource=fs.readFileSync('src/weighted-scroll.js','utf8');
 const weightedContext=vm.createContext({});vm.runInContext(weightedSource,weightedContext);
-const wm=weightedContext.FieldWeightedModel;
-assert.equal(wm.accumulate(50,100,120),120);
-assert.ok(wm.advance(0,100,16)>0&&wm.advance(0,100,16)<100);
-assert.ok(wm.advance(wm.advance(0,100,16),100,16)>wm.advance(0,100,16));
+const wm=weightedContext.FieldScrollSurfaceModel;
+assert.equal(wm.stretchTarget(17),1);
+assert.ok(wm.advanceStretch(0,1,16)>0&&wm.advanceStretch(0,1,16)<1);
+assert.doesNotMatch(weightedSource,/preventDefault|scrollTo\(/,'decorations leave wheel handling to the browser');
+assert.match(weightedSource,/addEventListener\('wheel',[\s\S]*?\{passive:true\}/,'artwork observes wheel input passively');
 assert.ok(weightedSource.includes("data-fn-elastic")&&!weightedSource.includes("data-page-stretch"),'local rather than full-document elasticity');
-console.log('Weighted motion and independent cloud depth timings passed');
+console.log('Native scroll ownership, scene elasticity and independent cloud depth timings passed');
 
 const mockFogLayers=Object.fromEntries(['core','far','mid','near','wisp','trail','linger'].map(name=>[name,{style:{},name,attrs:new Set(),toggleAttribute(k,v){if(v)this.attrs.add(k);else this.attrs.delete(k)}}]));
 let fogActive=false;

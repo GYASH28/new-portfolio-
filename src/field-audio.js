@@ -7,7 +7,7 @@
 
   // Keep the original PCM paper cues as a fallback for browsers without Vorbis.
   const supportsOgg=!!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"');
-  if(!supportsOgg){palette.cues.cloudForward={gain:.27,takes:['cloud-forward']};palette.cues.cloudReverse={gain:.25,takes:['cloud-reverse']}}
+  if(!supportsOgg){palette.cues.cloudForward={gain:.27,takes:['cloud-forward']};palette.cues.cloudReverse={gain:.25,takes:['cloud-reverse']};palette.cues.skyReveal={gain:.22,takes:['route-cover']}}
   const storageKey = 'field-notes-sound';
   const masterLevel = .74;
   const maxCueDelay = 85;
@@ -20,7 +20,7 @@
   const variants = new Map();
   let enabled = true, unlocked = false, context, master, resume = null, pending = 0, routeVersion = 0;
   let lastCue = '', lastCueAt = -Infinity, touchY = null;
-  let cloudPrevious=NaN,cloudForwardArmed=false,cloudReverseArmed=false, cloudIntent = 0, cloudIntentUntil = 0, cloudLastAt = -Infinity;
+  let cloudPrevious=NaN,cloudForwardArmed=false,cloudReverseArmed=false,skyRevealArmed=false, cloudIntent = 0, cloudIntentUntil = 0, cloudLastAt = -Infinity;
   try { enabled = localStorage.getItem(storageKey) !== 'off'; } catch {}
 
   const button = document.createElement('button');
@@ -111,7 +111,7 @@
         } catch {}
       }
       resumeContext();
-      prepare(document.documentElement.dataset.route==='home'?[...palette.warm,...palette.cues.cloudForward.takes,...palette.cues.cloudReverse.takes]:palette.warm);
+      prepare(document.documentElement.dataset.route==='home'?[...palette.warm,...palette.cues.cloudForward.takes,...palette.cues.cloudReverse.takes,...palette.cues.skyReveal.takes]:palette.warm);
     } else if (context?.state !== 'running') resumeContext();
   }
 
@@ -133,11 +133,14 @@
     voices.add(voice);
   }
 
-  function startBuffer(sample, gain, group) {
+  function startBuffer(sample, cue, group) {
+    const gain=cue.gain,rate=cue.rate||1;
     const source = context.createBufferSource();
     source.buffer = sample.buffer;
+    source.playbackRate.value=rate;
     const envelope = context.createGain();
     envelope.gain.value = gain;
+    if(cue.attack||cue.release){const now=context.currentTime,duration=sample.buffer.duration/rate,attack=Math.min(cue.attack||0,duration*.25),release=Math.min(cue.release||0,duration*.4);envelope.gain.setValueAtTime(0,now);envelope.gain.linearRampToValueAtTime(gain,now+attack);envelope.gain.setValueAtTime(gain,now+duration-release);envelope.gain.linearRampToValueAtTime(0,now+duration)}
     source.connect(envelope);
     envelope.connect(master);
     const cleanup = () => {
@@ -157,7 +160,8 @@
     try { source.start(); reserve(voice); } catch { cleanup(); }
   }
 
-  function startMedia(sample, gain, group) {
+  function startMedia(sample, cue, group) {
+    const gain=cue.gain;
     const media = mediaFor(sample, 'auto');
     for (const voice of voices) if (voice.media === media) evict(voice);
     const cleanup = () => voices.delete(voice);
@@ -168,6 +172,7 @@
     try {
       if (media.readyState < 2) return;
       media.currentTime = 0;
+      media.playbackRate=cue.rate||1;media.preservesPitch=false;
       media.volume = gain * masterLevel;
       media.addEventListener('ended', cleanup, { once: true });
       reserve(voice);
@@ -189,11 +194,11 @@
     const group = options?.group;
     const serial = ++pending;
     if (!context || sample.failed) {
-      startMedia(sample, cue.gain, group);
+      startMedia(sample, cue, group);
       return;
     }
     if (sample.buffer && context.state === 'running') {
-      startBuffer(sample, cue.gain, group);
+      startBuffer(sample, cue, group);
       return;
     }
     // A cold cue can finish loading for the next activation. Expired or superseded feedback stays silent.
@@ -202,13 +207,13 @@
     Promise.all([ready, resume]).then(([buffer]) => {
       if (buffer && enabled && !document.hidden && serial === pending
           && performance.now() - now <= maxCueDelay && context.state === 'running') {
-        startBuffer(sample, cue.gain, group);
+        startBuffer(sample, cue, group);
       }
     });
   }
 
   function resetCloud() {
-    cloudPrevious=NaN;cloudForwardArmed=cloudReverseArmed=false;
+    cloudPrevious=NaN;cloudForwardArmed=cloudReverseArmed=skyRevealArmed=false;
     cloudIntent = 0;
     cloudIntentUntil = 0;
   }
@@ -237,17 +242,19 @@
 
   function cloudBeat(entry) {
     if (!Number.isFinite(entry)) return resetCloud();
-    if(entry<=-.38)cloudForwardArmed=true;
-    if(entry>=1.12)cloudReverseArmed=true;
+    if(entry<=-.67){cloudForwardArmed=true;skyRevealArmed=false}
+    if(entry>=1.25)cloudReverseArmed=true;
     const previous=cloudPrevious;cloudPrevious=entry;
     if(!enabled||!unlocked||!Number.isFinite(previous))return;
-    const forward=cloudForwardArmed&&previous<-.25&&entry>=-.25;
-    const reverse=cloudReverseArmed&&previous>.78&&entry<=.78;
-    if(!forward&&!reverse)return;
-    const side=forward?1:-1;if(forward)cloudForwardArmed=false;else cloudReverseArmed=false;
     const now=performance.now();
-    if(side!==cloudIntent||now>cloudIntentUntil||now-cloudLastAt<900)return;
-    cloudLastAt=now;
+    const forward=cloudForwardArmed&&previous<-.52&&entry>=-.52;
+    const reverse=cloudReverseArmed&&previous>.96&&entry<=.96;
+    const reveal=skyRevealArmed&&previous<.22&&entry>=.22;
+    if(reveal){skyRevealArmed=false;if(cloudIntent===1&&now<=cloudIntentUntil)play('skyReveal',null,{group:'sky'});return}
+    if(!forward&&!reverse)return;
+    const side=forward?1:-1;if(forward)cloudForwardArmed=false;else{cloudReverseArmed=false;skyRevealArmed=false}
+    if(side!==cloudIntent||now>cloudIntentUntil||now-cloudLastAt<1200)return;
+    cloudLastAt=now;if(forward)skyRevealArmed=true;
     const version=routeVersion,serial=pending;
     setTimeout(()=>{
       if(version===routeVersion&&serial===pending&&cloudLastAt===now&&performance.now()-now<=maxCueDelay)play(forward?'cloudForward':'cloudReverse',null,{group:'sky'});
@@ -298,7 +305,7 @@
   });
 
   function warmAfterLoad() {
-    const warm = () => prepare(document.documentElement.dataset.route==='home'?[...palette.warm,...palette.cues.cloudForward.takes,...palette.cues.cloudReverse.takes]:palette.warm);
+    const warm = () => prepare(document.documentElement.dataset.route==='home'?[...palette.warm,...palette.cues.cloudForward.takes,...palette.cues.cloudReverse.takes,...palette.cues.skyReveal.takes]:palette.warm);
     if ('requestIdleCallback' in g) g.requestIdleCallback(warm, { timeout: 1600 });
     else setTimeout(warm, 450);
   }

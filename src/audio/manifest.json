@@ -80,16 +80,22 @@
       ]
     },
     "cloudForward": {
-      "gain": 0.47,
+      "gain": 0.46,
       "takes": [
-        "sky-forward"
-      ]
+        "grand-sweep"
+      ],
+      "rate": 0.8,
+      "attack": 0.14,
+      "release": 0.65
     },
     "cloudReverse": {
-      "gain": 0.4,
+      "gain": 0.32,
       "takes": [
-        "sky-reverse"
-      ]
+        "grand-sweep"
+      ],
+      "rate": 0.9,
+      "attack": 0.12,
+      "release": 0.55
     },
     "success": {
       "gain": 0.38,
@@ -102,6 +108,15 @@
       "takes": [
         "declined"
       ]
+    },
+    "skyReveal": {
+      "gain": 0.26,
+      "takes": [
+        "grand-impact"
+      ],
+      "rate": 0.87,
+      "attack": 0.025,
+      "release": 0.72
     }
   },
   "samples": {
@@ -556,6 +571,38 @@
           "sourceUrl": "https://freesound.org/people/Halgrimm/sounds/169867/",
           "sourceFile": "https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/sfx/whoosh/fs-169867-swoosh.ogg",
           "sourceSha256": "07ccb23fb559531c429aacf113b2e81000c6585a7daf0d61aea596c16cbd59e9"
+        }
+      ]
+    },
+    "grand-sweep": {
+      "file": "grand-sweep-66a856a6.ogg",
+      "sha256": "66a856a61cf6feba4746b9dcb121933c3944789e3566128bbd007053b8a4f402",
+      "bytes": 35151,
+      "durationMs": 4000,
+      "sources": [
+        {
+          "title": "Swoosh",
+          "creator": "Shinplaster",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/Shinplaster/sounds/264777/",
+          "sourceFile": "https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/sfx/whoosh/fs-264777-swoosh.ogg",
+          "sourceSha256": "66a856a61cf6feba4746b9dcb121933c3944789e3566128bbd007053b8a4f402"
+        }
+      ]
+    },
+    "grand-impact": {
+      "file": "grand-impact-83e7e522.ogg",
+      "sha256": "83e7e5223d345e247f19338b9344f43b5dfe5cfcc0bf8dcf512dd71445e4dd9c",
+      "bytes": 32394,
+      "durationMs": 4000,
+      "sources": [
+        {
+          "title": "Dramatic Hit",
+          "creator": "qubodup",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://freesound.org/people/qubodup/sounds/222517/",
+          "sourceFile": "https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/sfx/impact/fs-222517-dramatic-hit.ogg",
+          "sourceSha256": "83e7e5223d345e247f19338b9344f43b5dfe5cfcc0bf8dcf512dd71445e4dd9c"
         }
       ]
     }

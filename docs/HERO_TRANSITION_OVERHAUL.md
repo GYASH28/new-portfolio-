@@ -10,3 +10,6 @@ Forward: [quick woosh — florianreichelt](https://freesound.org/people/florianr
 
 ## Verification
 Build and unit tests verify image bytes, six-layer poses, reverse scroll, pause and audio source checks. Browser tests sample actual native and fallback transforms and require all six textures decoded. Actual 120 Hz frame rate and final listening/visual inspection require measured browser evidence; not certified by this document.
+
+## Grand-opening correction
+Replace deferred background-image gating with six actual eager image elements; decoding status is diagnostic only. Extend the pinned hold to 73svh; hold the full sky composition through the first reveal phase. Source a deep 4s Swoosh (Shinplaster, CC0) and Dramatic Hit (qubodup, CC0) from the same documented library. Sweep playback rate .80 (nominal 5s), reverse .90, separate softened impact at reveal. Gain envelopes ramp in and release, existing mute and intent checks remain. No changes to any other cue. Real visual and listening verification still required.

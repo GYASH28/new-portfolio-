@@ -4,7 +4,7 @@ import { chromium, firefox, webkit } from 'playwright';
 const base = process.env.TEST_URL || 'http://127.0.0.1:4182';
 const browsers = { chromium, firefox, webkit };
 const engines = (process.env.TEST_BROWSERS || 'chromium,firefox,webkit').split(',');
-const checkpoints = [-.40, -.12, 0, .23, .56, .91, 1.04, 1.25, .23, -.22];
+const checkpoints = [-.65, -.12, 0, .23, .72, .91, 1.16, 1.40, .23, -.22];
 
 async function session(browser, disableTimeline) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -56,8 +56,9 @@ for (const name of engines) {
     await native.page.evaluate(()=>scrollTo({top:40,behavior:'instant'}));
     await native.page.waitForFunction(()=>document.querySelectorAll('.fn-hero-mist [data-art-ready]').length===6,{},{timeout:20000});
     const actual = await capture(native.page);
-    assert.ok(actual[2].layers[0].alpha>.95&&actual[2].layers[0].alpha<=.99,'cinematic sky handoff peak');
-    assert.ok(actual[4].layers[5].alpha>.15,'residual mist');
+    assert.ok(actual[2].layers[0].alpha>.98&&actual[2].layers[0].alpha<=1,'cinematic sky handoff peak');
+    assert.ok(actual[3].layers.slice(0,5).every(l=>l.alpha>.8),'sky, mountains, birds and clouds visible together');
+    assert.ok(actual[4].layers[5].alpha>.5,'residual mist');
     assert.ok(actual[7].layers.every(layer=>layer.alpha===0),'mist fully clears');
     await native.page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await native.page.locator('.fn-hero-mist').evaluate(el => getComputedStyle(el).display), 'none');

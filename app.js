@@ -402,8 +402,6 @@ dockSizeObserver.observe(layoutDock);dockSizeObserver.observe(layoutNav);sizeDoc
 let scrollLeaves=[],heroMist=null,mistLast='',mistLayers=null;
 function clearHeroMist(){
  for(const animation of heroMist?._timelineAnimations||[])animation.cancel();
- if(heroMist?._warmOnLoad)window.removeEventListener('load',heroMist._warmOnLoad);
- if(heroMist?._warmHandle){if(heroMist._warmIdle)window.cancelIdleCallback?.(heroMist._warmHandle);else clearTimeout(heroMist._warmHandle)}
  heroMist?.remove();
  heroMist=null;mistLayers=null;mistLast='';
 }
@@ -411,33 +409,18 @@ function mountHeroMist(){
  clearHeroMist();
  if(!main.querySelector('.fn-ideas-hero'))return;
  const layer=document.createElement('div');layer.className='fn-hero-mist';layer.setAttribute('aria-hidden','true');
- // Six different authored sky textures, not repeated cloud copies.
- mistLayers={};
- for(const name of ['core','horizon','bank','birds','ribbon','linger']){
-  const plane=document.createElement('i');plane.className=name==='core'?'mist-core':'mist-bank '+name;layer.append(plane);mistLayers[name]=plane;
- }
- // Keep the cinematic assets off the hero's critical path. Decode once after
- // the page is ready or on an early scroll, then use cached static textures.
+ // Actual image elements are mounted immediately, not conditional CSS backgrounds.
+ // Their decoding status is diagnostic only; a missed idle callback cannot hide the artwork.
  const art={core:'cirrus',horizon:'horizon',bank:'bank',birds:'birds',ribbon:'ribbon',linger:'mist'};
- layer._warmSky=()=>{
-  if(layer._skyStarted||!layer.isConnected||motionOff()||root.classList.contains('hero-lite'))return;
-  layer._skyStarted=true;
-  const images=[];
-  for(const [name,file] of Object.entries(art)){
-   const el=mistLayers[name],img=new Image();images.push(img);img.decoding='async';img.fetchPriority='low';
-   img.src='/src/sky/'+file+'.webp';
-   const ready=()=>{if(layer.isConnected&&el.isConnected)el.setAttribute('data-art-ready','')};
-   if(img.decode)img.decode().then(ready,()=>{if(img.complete&&img.naturalWidth)ready()});
-   else if(img.complete&&img.naturalWidth)ready();else img.addEventListener('load',ready,{once:true});
-  }
-  layer._skyImages=images;
- };
- const warm=()=>{if(!layer.isConnected||navigator.connection?.saveData)return;
-  if('requestIdleCallback'in window){layer._warmIdle=true;layer._warmHandle=requestIdleCallback(layer._warmSky,{timeout:900})}
-  else layer._warmHandle=setTimeout(layer._warmSky,300);
- };
- layer._warmOnLoad=warm;
- if(document.readyState==='complete')warm();else window.addEventListener('load',warm,{once:true});
+ mistLayers={};
+ for(const [name,file] of Object.entries(art)){
+  const plane=document.createElement('i');plane.className=name==='core'?'mist-core':'mist-bank '+name;
+  const image=document.createElement('img');image.alt='';image.width=2172;image.height=724;image.decoding='async';image.loading='eager';image.draggable=false;
+  image.fetchPriority=name==='core'||name==='bank'?'auto':'low';
+  image.addEventListener('load',()=>plane.setAttribute('data-art-ready',''),{once:true});
+  image.src='/src/sky/'+file+'.webp';plane.append(image);layer.append(plane);mistLayers[name]=plane;
+  if(image.complete&&image.naturalWidth)plane.setAttribute('data-art-ready','');
+ }
  document.body.append(layer);heroMist=layer;
 }
 // The first chapter boundary is cached by measureScrollLeaves. No independent
@@ -446,31 +429,33 @@ function mountHeroMist(){
 // A cinematic sky passage: distant sky and terrain, independent cloud
 // banks, a crossing flock, then a low mist reveal. Deterministic both ways.
 function heroCloudPose(entry){
- const cover=motionPhase(entry,-.43,-.045);
- const lift=motionPhase(entry,.04,1.04);
- const dissolve=motionPhase(entry,.27,1.20);
- const terrainIn=motionPhase(entry,-.39,-.025),terrainLift=motionPhase(entry,.10,.94);
- const bankIn=motionPhase(entry,-.36,-.015),bankLift=motionPhase(entry,.05,.79);
- const ribbonIn=motionPhase(entry,-.23,.055),ribbonLift=motionPhase(entry,.18,.97);
- const flight=motionPhase(entry,-.32,.90);
- const core=.98*cover*(1-motionPhase(entry,.29,1.04));
- const horizon=.91*terrainIn*(1-motionPhase(entry,.48,1.04));
- const bank=.97*bankIn*(1-motionPhase(entry,.42,.89));
- const birds=.93*motionPhase(entry,-.25,-.07)*(1-motionPhase(entry,.53,.94));
- const ribbon=.92*ribbonIn*(1-motionPhase(entry,.54,1.04));
- const linger=.56*motionPhase(entry,.13,.52)*(1-motionPhase(entry,.68,1.20));
- return {cover,lift,dissolve,terrainIn,terrainLift,bankIn,bankLift,ribbonIn,ribbonLift,flight,core,horizon,bank,birds,ribbon,linger,coreY:(1-cover)*72-lift*98};
+ // An actual establishing shot: early depth, then a sustained landscape,
+ // then a fast foreground sweep and a slow atmospheric release.
+ const cover=motionPhase(entry,-.73,-.12);
+ const lift=motionPhase(entry,.24,1.12);
+ const dissolve=motionPhase(entry,.42,1.36);
+ const terrainIn=motionPhase(entry,-.65,-.10),terrainLift=motionPhase(entry,.30,1.10);
+ const bankIn=motionPhase(entry,-.57,-.08),bankLift=motionPhase(entry,.20,.95);
+ const ribbonIn=motionPhase(entry,-.42,.10),ribbonLift=motionPhase(entry,.38,1.12);
+ const flight=motionPhase(entry,-.53,1.04);
+ const core=cover*(1-motionPhase(entry,.38,1.16));
+ const horizon=terrainIn*(1-motionPhase(entry,.68,1.16));
+ const bank=bankIn*(1-motionPhase(entry,.58,1.04));
+ const birds=motionPhase(entry,-.42,-.14)*(1-motionPhase(entry,.70,1.12));
+ const ribbon=ribbonIn*(1-motionPhase(entry,.68,1.16));
+ const linger=.58*motionPhase(entry,.28,.72)*(1-motionPhase(entry,.90,1.36));
+ return {cover,lift,dissolve,terrainIn,terrainLift,bankIn,bankLift,ribbonIn,ribbonLift,flight,core,horizon,bank,birds,ribbon,linger,coreY:(1-cover)*66-lift*105};
 }
-// Share the exact same artwork and pose math between native and JS timelines.
-const mistStart=-.43,mistEnd=1.20;
+// Native and fallback share all six independent depth curves.
+const mistStart=-.73,mistEnd=1.36;
 function mistLayerPoses(p){
  return {
   core:[p.core,0,p.coreY],
-  horizon:[p.horizon,-2+5*p.terrainLift,48*(1-p.terrainIn)-42*p.terrainLift],
-  bank:[p.bank,-10+7*p.bankIn-15*p.bankLift,52*(1-p.bankIn)-96*p.bankLift],
-  birds:[p.birds,-24+108*p.flight,27-52*p.flight,' scale('+(0.83+0.31*p.flight).toFixed(4)+')'],
-  ribbon:[p.ribbon,12-6*p.ribbonIn+20*p.ribbonLift,45*(1-p.ribbonIn)-117*p.ribbonLift],
-  linger:[p.linger,-7+14*p.dissolve,14-39*p.dissolve],
+  horizon:[p.horizon,-4+7*p.terrainLift,24*(1-p.terrainIn)-45*p.terrainLift],
+  bank:[p.bank,-17+10*p.bankIn-19*p.bankLift,38*(1-p.bankIn)-107*p.bankLift],
+  birds:[p.birds,-29+94*p.flight,12-28*p.flight,' scale('+(0.80+0.36*p.flight).toFixed(4)+')'],
+  ribbon:[p.ribbon,17-9*p.ribbonIn+22*p.ribbonLift,33*(1-p.ribbonIn)-123*p.ribbonLift],
+  linger:[p.linger,-7+14*p.dissolve,12-35*p.dissolve],
  };
 }
 function mistTransform(x,y,extra='',unit='vh'){
@@ -538,7 +523,6 @@ function updateHeroMist(y,h,off){
  const boundary=scrollLeaves[1]?.top,heroHeight=scrollLeaves[0]?.height||h;
  const disabled=off||root.classList.contains('hero-lite')||!Number.isFinite(boundary)||h<1;
  const entry=disabled?-1:(y-(boundary-heroHeight))/h;
- if(!disabled&&y>16&&entry>-.70&&entry<1.25)heroMist._warmSky?.();
  globalThis.FieldAudio?.cloudBeat(disabled?NaN:entry);
  if(heroMist._timelineAnimations)return;
  const active=!disabled&&entry>mistStart&&entry<mistEnd;

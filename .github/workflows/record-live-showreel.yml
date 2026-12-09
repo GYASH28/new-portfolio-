@@ -1,0 +1,35 @@
+name: Record real Field Notes website
+on:
+  push:
+    branches: [feat/live-website-showreel]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install capture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Capture actual production website
+        env:
+          SITE: https://yash-ganesh-portfolio-new.onrender.com/
+        run: |
+          mkdir -p recording
+          xvfb-run -a -s "-screen 0 1920x1080x24 -ac" python scripts/record-live-showreel.py
+      - name: Upload original screen recording and verification
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-notes-real-website-reel
+          path: recording/
+          retention-days: 14

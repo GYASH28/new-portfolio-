@@ -1,0 +1,50 @@
+name: Field Notes multi-page film
+on:
+  push:
+    branches: [feat/field-notes-multipage-reel]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: field-notes-multipage-film
+  cancel-in-progress: true
+jobs:
+  reshoot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser, native screen capture and editor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg xvfb openbox wmctrl fonts-dejavu-core
+          pip install playwright numpy pillow
+          python -m playwright install --with-deps chromium
+          python -m py_compile scripts/record-multipage-reel.py
+      - name: Shoot and edit every major page
+        env:
+          SITE: https://yash-ganesh-portfolio-new.onrender.com/
+          PYTHONUNBUFFERED: '1'
+        run: |
+          mkdir -p recording reel-work
+          xvfb-run -a -s "-screen 0 1920x1080x24 -ac +extension RANDR" bash -c 'openbox >reel-work/window-manager.log 2>&1 & sleep 2; python scripts/record-multipage-reel.py'
+      - name: Upload completed film and visual verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: Field-Notes-Multipage-1080p60
+          path: recording/
+          retention-days: 14
+      - name: Upload diagnostic frames and capture logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reshoot-diagnostics
+          path: |
+            reel-work/*.log
+            reel-work/*.png
+            recording/*.json
+          if-no-files-found: ignore
+          retention-days: 7

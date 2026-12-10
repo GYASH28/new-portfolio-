@@ -28,7 +28,7 @@ SHOTS=[
 ("13-brace","/project/brace/",6,"B.R.A.C.E.","Desktop R&D / Case study","case"),
 ("14-about","/about/",6,"The person behind the work","An interactive editorial introduction","about"),
 ("15-contact","/contact/",4,"Let's build something","A direct line to the maker","contact"),
-("16-ending","/",4,"YASH GANESH","FIELD NOTES / Explore the portfolio","ending"),
+("16-ending","/contact/",4,"YASH GANESH","FIELD NOTES / Explore the portfolio","ending"),
 ]
 def run(cmd, **kwargs):
     print("+"," ".join(str(s) for s in cmd[:9]),flush=True)
@@ -106,7 +106,13 @@ with sync_playwright() as p:
         return True
     def prep(kind):
         if kind=="ending":
-            page.locator("footer").last.scroll_into_view_if_needed(timeout=10000);hold(1.5)
+            # Footer is animated and initially hidden; use genuine page scroll, not locator stability.
+            page.evaluate("window.scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'})")
+            hold(2.0)
+            # If weighted scrolling has intercepted the jump, use actual End key.
+            if page.evaluate("scrollY < document.scrollingElement.scrollHeight-innerHeight-100"):
+                page.keyboard.press("End");hold(1.5)
+            print("Ending scroll",page.evaluate("({y:scrollY,max:document.scrollingElement.scrollHeight-innerHeight})"),flush=True)
         elif kind=="home":
             # Set up at first hero scroll, not a synthetic reconstruction.
             scroll(450,.8);hold(.8)

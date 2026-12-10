@@ -13,22 +13,28 @@ FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 # slug, route, seconds, editorial title, factual subtitle, action
 SHOTS=[
-("01-hero","/",5.5,"FIELD NOTES","Yash Ganesh / Design, engineering, systems","hero"),
-("02-home","/",6,"A portfolio built to explore","Scroll-driven editorial experience","home"),
-("03-projects","/projects/",6,"The project archive","Browse the work by discipline","projects"),
-("04-web","/world/web/",3.8,"01 / DIGITAL PRODUCTS","Interfaces, identity and client experiences","world"),
-("05-brayro","/project/brayro-ai/",5.4,"BRAYRO AI","Studio website / Case study","case"),
-("06-merit","/project/merit-os/",4.6,"MERIT OS","Contribution tracking / Prototype","case"),
-("07-fakhri","/project/fakhri-mart/",4.6,"FAKHRI MART","Client website / Case study","case"),
-("08-education","/world/education/",3.8,"02 / LEARNING SYSTEMS","Academic tools and learning experiments","world"),
-("09-lernio","/project/lernio-ai/",6,"LERNIO AI","Learning platform / Case study","case"),
-("10-engineering","/world/engineering/",3.8,"03 / ENGINEERING","Practical systems and circuit design","world"),
-("11-circuitforge","/project/circuitforge/",6,"CIRCUITFORGE","Circuit design workspace / Local build","case"),
-("12-ai","/world/ai/",3.8,"04 / AI SYSTEMS","Agent interfaces and assistant workspaces","world"),
-("13-brace","/project/brace/",6,"B.R.A.C.E.","Desktop R&D / Case study","case"),
-("14-about","/about/",6,"The person behind the work","An interactive editorial introduction","about"),
-("15-contact","/contact/",4,"Let's build something","A direct line to the maker","contact"),
-("16-ending","/contact/",4,"YASH GANESH","FIELD NOTES / Explore the portfolio","ending"),
+("01-hero","/",3.8,"FIELD NOTES","Yash Ganesh / Design, engineering, systems","hero"),
+("02-home","/",2.4,"","", "home"),
+("03-projects","/projects/",4.2,"Explore the archive","Four disciplines, one creative practice","projects"),
+("04-web","/world/web/",3.1,"01 / DIGITAL PRODUCTS","Interfaces, identity and client experiences","world"),
+("05-brayro","/project/brayro-ai/",3.2,"BRAYRO AI","Studio website","case"),
+("06-merit","/project/merit-os/",2.8,"MERIT OS","Contribution workspace / Prototype","case"),
+("07-fakhri","/project/fakhri-mart/",3.0,"FAKHRI MART","Client website","case"),
+("07b-fakhri-detail","/project/fakhri-mart/",3.8,"","", "gallery"),
+("08-education","/world/education/",3.1,"02 / LEARNING SYSTEMS","Academic tools and learning experiments","world"),
+("09-lernio","/project/lernio-ai/",3.1,"LERNIO AI","Learning platform","case"),
+("09b-lernio-details","/project/lernio-ai/",4.8,"Inside the interface","Explore the real project record","gallery"),
+("10-engineering","/world/engineering/",3.1,"03 / ENGINEERING","Practical systems and circuit design","world"),
+("11-circuitforge","/project/circuitforge/",3.1,"CIRCUITFORGE","Circuit design workspace / Local build","case"),
+("11b-circuit-details","/project/circuitforge/",4.5,"","", "gallery"),
+("12-ai","/world/ai/",3.1,"04 / AI SYSTEMS","Agent interfaces and assistant workspaces","world"),
+("13-brace","/project/brace/",3.1,"B.R.A.C.E.","Desktop R&D / Case study","case"),
+("13b-brace-detail","/project/brace/",4.5,"","", "gallery"),
+("13c-archive","/projects/",4.4,"The full index","Browse and filter the work","archive"),
+("14-about","/about/",4.2,"Behind the work","An interactive introduction","about"),
+("14b-about-manual","/about/",5.2,"Code. Wire. Learn.","Three sides of a creative practice","manual"),
+("15-contact","/contact/",3.2,"","", "contact"),
+("16-ending","/contact/",3.5,"YASH GANESH","FIELD NOTES / Explore the portfolio","ending"),
 ]
 def run(cmd, **kwargs):
     print("+"," ".join(str(s) for s in cmd[:9]),flush=True)
@@ -104,6 +110,13 @@ with sync_playwright() as p:
         move(x,y,.55);hold(.28)
         if click: page.mouse.click(x,y);hold(.65)
         return True
+    def jump(selector):
+        loc=page.locator(selector).first
+        if not loc.count(): return False
+        y=loc.evaluate("(e)=>e.getBoundingClientRect().top+scrollY")
+        page.evaluate("(y)=>window.scrollTo({top:Math.max(0,y-115),behavior:'instant'})",y)
+        hold(1.8)
+        return True
     def prep(kind):
         if kind=="ending":
             # Footer is animated and initially hidden; use genuine page scroll, not locator stability.
@@ -116,6 +129,12 @@ with sync_playwright() as p:
         elif kind=="home":
             # Set up at first hero scroll, not a synthetic reconstruction.
             scroll(450,.8);hold(.8)
+        elif kind=="gallery":
+            if not jump("#case-screens"): jump("#case-context")
+        elif kind=="archive":
+            jump("#archive")
+        elif kind=="manual":
+            jump(".ab-manual")
         elif kind=="projects":
             pass
         move.last=(1700,900);page.mouse.move(1700,900);hold(.35)
@@ -145,6 +164,20 @@ with sync_playwright() as p:
             elif kind=="case":
                 if tap(".dossier-device button, .case-hero button",False):action("hover capture")
                 action("scroll case details");scroll(1000,2.5)
+            elif kind=="gallery":
+                action("explore case gallery")
+                if not tap(".dossier-gallery button[data-image], .dossier-photo button",True):
+                    scroll(420,.65)
+                    tap(".dossier-gallery button[data-image], .dossier-photo button",True)
+                else: action("open real capture lightbox")
+                hold(.75)
+            elif kind=="archive":
+                action("browse project index")
+                if tap("[data-folder]",True): action("select archive filter")
+                scroll(350,1.25)
+            elif kind=="manual":
+                if tap("[data-ab-tab='1']",True): action("switch to hardware")
+                if tap("[data-ab-tab='2']",True): action("switch to learning")
             elif kind=="about":
                 if tap("[data-ab-flip]",True): action("flip portrait")
                 scroll(1050,2.1);action("explore about")
@@ -178,11 +211,12 @@ for i,(slug,route,d,title,subtitle,kind) in enumerate(SHOTS):
     filters=[f"drawbox=x=48:y=932:w=620:h=100:color=0x142b2c@0.86:t=fill:enable='{e}'",f"drawbox=x=48:y=932:w=3:h=100:color=0xeeb44c:t=fill:enable='{e}'",
         f"drawtext=fontfile={BOLD}:text='{esc(title)}':fontsize=28:fontcolor=0xffeed5:x=68:y=948:alpha='{alpha}':enable='{e}'",
         f"drawtext=fontfile={FONT}:text='{esc(subtitle)}':fontsize=19:fontcolor=0xffeed5:x=68:y=989:alpha='{alpha}':enable='{e}'"]
+    if not title: filters=["null"]
     ff("-i",source,"-vf",",".join(filters),"-t",str(d),"-an","-c:v","libx264","-preset","fast","-crf","16","-threads","3","-pix_fmt","yuv420p","-r","60",dest)
     edited.append(dest)
 # Real footage transitions: short smooth horizontal reveals into each world and dissolves into about/end.
 # Split video into heads, cores, tails, then join independently rendered overlaps for bounded memory.
-trans={3:"smoothleft",7:"smoothleft",9:"smoothleft",11:"smoothleft",13:"fade",15:"fade"}
+trans={3:"smoothleft",8:"smoothleft",11:"smoothleft",14:"smoothleft",18:"fade",21:"fade"}
 overlap=12/FPS
 parts=[];timeline=[];clock=0.0
 def slice_clip(path,start,destdur,output):
@@ -253,7 +287,7 @@ for i,cue in enumerate(timeline):
     ev=next((e for e in events if e.get("shot")==cue["shot"]),{})
     for action in ev.get("actions",[]):
         moment=at+action["time"]
-        if "flip" in action["action"] or "focus" in action["action"] or "next" in action["action"]:
+        if any(x in action["action"] for x in ("flip","focus","next","open","switch","select")):
             add(fx,moment,tick(),.22,.15)
         elif "scroll" in action["action"] or "explore" in action["action"]:
             add(fx,moment,paper(),.10,-.15)
@@ -269,7 +303,7 @@ meta=probe(final);(OUT/"ffprobe.json").write_text(json.dumps(meta,indent=2))
 v=next(s for s in meta["streams"] if s["codec_type"]=="video")
 assert v["width"]==W and v["height"]==H and v["avg_frame_rate"]=="60/1"
 assert any(s["codec_type"]=="audio" for s in meta["streams"])
-assert 65<float(meta["format"]["duration"])<85
+assert 65<float(meta["format"]["duration"])<95
 (OUT/"edit-timeline.json").write_text(json.dumps({"shots":timeline,"duration":duration,"notes":"All visuals recorded from real production website. Overlays added in post; original synthesized stereo score and Foley; 0.2s real-footage transitions."},indent=2))
-ff("-i",final,"-vf",f"fps={16/duration},scale=480:270,tile=4x4","-frames:v","1",OUT/"contact-sheet.jpg")
+ff("-i",final,"-vf",f"fps={24/duration},scale=480:270,tile=4x6","-frames:v","1",OUT/"contact-sheet.jpg")
 print("VERIFIED",final,"duration",meta["format"]["duration"],"frames",v.get("nb_frames"),"fps",v["avg_frame_rate"],flush=True)

@@ -66,7 +66,7 @@ const exhibitNotes = {
 function exhibitArt(key, highPriority = false) {
   const loading = highPriority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   return `<div class="atlas-diorama" data-exhibit="${key}" aria-hidden="true">
-    <img class="atlas-poster" src="/assets/worlds/${key}.webp" alt="" width="1240" height="878" ${loading} decoding="async">
+    <img class="atlas-poster" src="/src/prints/${key}.webp" alt="" width="960" height="540" ${loading} decoding="async">
   </div>`;
 }
 
@@ -361,7 +361,27 @@ function world(key,worlds,projects){
  </div>`
 }
 let unmount=()=>{};
-function mount(k,projects){unmount();const travel=document.querySelector('.sp-travel');if(!travel)return;const stage=travel.querySelector('.sp-stage'),camera=travel.querySelector('.sp-camera'),view=travel.querySelector('.sp-viewport'),art=travel.querySelector('.atlas-diorama'),list=projects.filter(p=>p.archive?.group===k),buttons=[...travel.querySelectorAll('[data-sp-jump]')],objects=[...travel.querySelectorAll('[data-station]')],reduce=matchMedia('(prefers-reduced-motion: reduce)');const ctl=new AbortController(),signal=ctl.signal;let raf=0,active=-1,progress=0,mx=0,my=0,px=0,py=0,top=0,distance=1,visible=false,previous=0,jump=null;
+function mount(k,projects){unmount();const travel=document.querySelector('.sp-travel');if(!travel)return;const stage=travel.querySelector('.sp-stage'),camera=travel.querySelector('.sp-camera'),view=travel.querySelector('.sp-viewport'),list=projects.filter(p=>p.archive?.group===k),buttons=[...travel.querySelectorAll('[data-sp-jump]')],objects=[...travel.querySelectorAll('[data-station]')],reduce=matchMedia('(prefers-reduced-motion: reduce)');const ctl=new AbortController(),signal=ctl.signal;let raf=0,active=-1,progress=0,mx=0,my=0,px=0,py=0,top=0,distance=1,visible=false,previous=0,jump=null;
+let room=null,loading=false,failed=false;
+function updateRoom(off,station){
+ if(off){
+  if(room){room.dispose();room=null}
+  return;
+ }
+ if(!visible||failed||navigator.connection?.saveData)return;
+ if(room){
+  const moving=Math.abs(progress-clamp((scrollY-top)/distance))>.001||Math.abs(mx-px)>.002||Math.abs(my-py)>.002;
+  room.draw(active,station,mx,my,moving);
+  return
+ }
+ if(loading)return;
+ loading=true;
+ import('./three-worlds.js').then(({createRoom})=>{
+  if(signal.aborted||reduce.matches||document.documentElement.classList.contains('paused'))return;
+  room=createRoom(view,k,list,wake,signal);
+  wake();
+ }).catch(()=>{failed=true}).finally(()=>{loading=false});
+}
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 function measure(){const r=travel.getBoundingClientRect();top=r.top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);distance=Math.max(1,travel.offsetHeight-stage.offsetHeight)}
 function select(i){if(i===active)return;active=i;const p=list[i];stage.querySelector('.sp-station-name').textContent=p.name;stage.querySelector('.sp-station-tag').textContent=p.tagline||p.desc;stage.querySelector('.sp-station-evidence').textContent=p.evidence||p.archive?.meta||'Project record';stage.querySelector('.sp-case-link').href=path(p);for(const c of stage.querySelectorAll('.sp-position,.sp-station-count'))c.textContent=pad(i+1)+' / '+pad(list.length);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));objects.forEach((o,j)=>o.classList.toggle('is-active',j===i))}
@@ -392,7 +412,7 @@ function frame(t) {
   setVar(stage,'--sp', cameraProgress.toFixed(4));
   setVar(stage,'--focus', focus.toFixed(3));
   flag(stage,'data-inspecting',focus>.13);
-  if (!off && art && !navigator.connection?.saveData) primeExhibit(art, () => !signal.aborted);
+  try{updateRoom(off,station)}catch{room?.dispose();room=null;failed=true}
   if (visible && !off && (Math.abs(progress - p) > .001 || Math.abs(mx - px) > .002 || Math.abs(my - py) > .002)) wake();
 }
 const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;stage.classList.toggle('is-visible',visible);if(visible){measure();wake()}},{rootMargin:'0px'});observer.observe(travel);let resizeFrame=0;const resize=new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(!signal.aborted){measure();wake()}})});resize.observe(travel);addEventListener('scroll',()=>{if(visible)wake()},{passive:true,signal});reduce.addEventListener('change',wake,{signal});document.addEventListener('visibilitychange',()=>{stage.classList.toggle('tab-hidden',document.hidden);if(!document.hidden)wake()},{signal});document.querySelector('#motion')?.addEventListener('click',()=>queueMicrotask(wake),{signal});view.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=view.getBoundingClientRect();px=clamp((e.clientX-r.left)/r.width-.5,-.5,.5);py=clamp((e.clientY-r.top)/r.height-.5,-.5,.5);wake()},{passive:true,signal});view.addEventListener('pointerleave',()=>{px=py=0;wake()},{signal});const releaseStation=()=>{

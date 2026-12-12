@@ -67,7 +67,11 @@ const weightedSource=fs.readFileSync('src/weighted-scroll.js','utf8');
 const weightedContext=vm.createContext({});vm.runInContext(weightedSource,weightedContext);
 const wm=weightedContext.FieldWeightedModel;
 assert.equal(wm.accumulate(50,100,120),120);
-assert.ok(wm.advance(0,100,16)>0&&wm.advance(0,100,16)<100);
+// A 135 ms exponential response must survive a slow frame without snapping.
+for(const dt of [8,16,64]){
+ const expected=100*(1-Math.exp(-dt/135));
+ assert.ok(Math.abs(wm.advance(0,100,dt)-expected)<1e-8,'wheel easing changed at '+dt+'ms');
+}
 assert.ok(wm.advance(wm.advance(0,100,16),100,16)>wm.advance(0,100,16));
 assert.ok(weightedSource.includes("data-fn-elastic")&&!weightedSource.includes("data-page-stretch"),'local rather than full-document elasticity');
 console.log('Weighted motion timing passed');
@@ -104,10 +108,10 @@ assert.ok(app.includes('window.FieldAppBoot?.ready()')&&app.includes('window.Fie
 assert.ok(html.includes('about-editorial.css'));
 const aboutCSS=fs.readFileSync('src/about-editorial.css','utf8');for(const token of ['ab-cover','ab-manual','ab-stretch','prefers-reduced-motion'])assert.ok(aboutCSS.includes(token));
 const aboutSource=app.slice(app.indexOf('const aboutManual='),app.indexOf('let abMotion='));
-const aboutContext=vm.createContext({E:s=>s,link:p=>'#project/'+p.slug,project:s=>({slug:s}),img:()=>'<img>',aboutSpread:()=>'<section>bio</section>',feat:[],toolbox:()=>'<section>tools</section>',contact:()=>'<section>contact</section>',footer:()=>'<footer></footer>',pad:n=>String(n)});
+const aboutContext=vm.createContext({E:s=>s,link:p=>'#project/'+p.slug,project:s=>({slug:s}),img:()=>'<img>',aboutSpread:()=>'<section>bio</section>',feat:[],departures:()=>'<section>departures</section>',toolbox:()=>'<section>tools</section>',contact:()=>'<section>contact</section>',footer:()=>'<footer></footer>',pad:n=>String(n)});
 vm.runInContext(aboutSource,aboutContext);
 const aboutHTML=vm.runInContext('about()',aboutContext);
-for(const token of ['What if?','data-ab-tab="0"','data-ab-tab="1"','data-ab-tab="2"','ab-stretch','data-ab-flip','data-ab-type','ab-type-lab','contact','<footer>'])assert.ok(aboutHTML.includes(token),'About missing '+token);
+for(const token of ['What if?','data-ab-tab="0"','data-ab-tab="1"','data-ab-tab="2"','ab-stretch','data-ab-flip','data-ab-type','ab-type-lab','departures','contact','<footer>'])assert.ok(aboutHTML.includes(token),'About missing '+token);
 console.log('Refresh startup handshake, fail-open path and About editorial content passed');
 
 assert.ok(aboutHTML.includes('<strong>CODE</strong>')&&aboutHTML.includes('<strong>WIRE</strong>')&&aboutHTML.includes('<strong>LEARN</strong>'),'department labels must be authored text');

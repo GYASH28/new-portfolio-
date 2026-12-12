@@ -73,11 +73,12 @@ const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
  await chat.goto(base+'/');await chat.locator('.fn-intro').waitFor({state:'detached'});await chat.evaluate(()=>scrollTo(0,Math.ceil(document.querySelector('.hero-pin').offsetHeight+innerHeight*.25)));await chat.locator('#fn-launch').waitFor();
  assert.equal(await chat.locator('#fn-assistant').count(),1,'duplicate assistant');
  await chat.locator('#fn-launch').click();await chat.locator('#fn-panel').waitFor();
- await chat.waitForFunction(()=>{const c=document.querySelector('#fn-panel canvas'),a=document.querySelector('#fn-panel [data-guide-avatar] img');return (c&&!c.hidden)||(a?.complete&&a.naturalWidth>0)});
+ await chat.waitForFunction(()=>{const c=document.querySelector('#fn-panel .pip-art svg'),a=document.querySelector('#fn-panel [data-guide-avatar] img');return (c&&!c.hidden)||(a?.complete&&a.naturalWidth>0)});
  const input=chat.locator('#fn-input');await input.fill('What is Lernio AI?');await input.press('Enter');
  assert(await chat.locator('#fn-log').innerText().then(t=>t.includes('Lernio AI')));
- await input.fill('How was it built?');await input.press('Enter');assert((await chat.locator('#fn-log').innerText()).includes('PostgreSQL'));
+ await input.fill('How was it built?');await input.press('Enter');await chat.locator('#fn-log .fn-guide').filter({hasText:'PostgreSQL'}).first().waitFor();assert((await chat.locator('#fn-log').innerText()).includes('PostgreSQL'));
  await input.fill('B.R.A.C.E. vs BRACE Brain');await input.press('Enter');
+ await chat.locator('#fn-log .fn-guide a[href$="/project/brace-brain/"]').first().waitFor();
  assert(await chat.locator('#fn-log .fn-message').last().locator('a[href$="/project/brace-brain/"]').count());
  await chat.screenshot({path:'docs/verification-artifacts/chatbot-1440.png'});
  await input.press('Escape');await chat.locator('#fn-panel').waitFor({state:'hidden'});
@@ -86,7 +87,7 @@ const chat=await browser.newPage({viewport:{width:1440,height:900}});try{
 }catch(e){failures.push('Chatbot: '+e.message)}await chat.close();
 const mobileChat=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});try{
  await mobileChat.goto(base+'/');await mobileChat.locator('.fn-intro').waitFor({state:'detached'});await mobileChat.evaluate(()=>scrollTo(0,Math.ceil(document.querySelector('.hero-pin').offsetHeight+innerHeight*.25)));await mobileChat.locator('#fn-launch').click();const rect=await mobileChat.locator('#fn-panel').boundingBox();assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=391&&rect.y+rect.height<=844,'chat overflow');
- assert(await mobileChat.locator('#fn-panel canvas').isHidden(),'reduced motion avatar not static');
+ assert(await mobileChat.locator('.pip-art').evaluate(el=>el.hasAttribute('data-rest')),'reduced motion avatar not static');
  await mobileChat.screenshot({path:'docs/verification-artifacts/chatbot-390.png'});
 }catch(e){failures.push('Mobile chat: '+e.message)}await mobileChat.close();
 

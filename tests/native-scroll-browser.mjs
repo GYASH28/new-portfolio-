@@ -83,6 +83,15 @@ for (const name of engines) {
     assert.ok(await native.page.evaluate(() => window.firstWeightedScrollPosition < 384), 'weighted wheel eases into motion');
     await native.page.mouse.wheel(0, -385);
     await native.page.waitForFunction(() => scrollY <= 1);
+    // Small pixel deltas used by precision wheels must keep the same elastic path.
+    await native.page.evaluate(() => {
+      window.addEventListener('wheel', event => {
+        window.smallWheelWeighted = event.defaultPrevented;
+      }, {passive:true,once:true});
+    });
+    await native.page.mouse.wheel(0, 24);
+    await native.page.waitForFunction(() => Math.abs(scrollY - 24) <= 1);
+    assert.equal(await native.page.evaluate(() => window.smallWheelWeighted), true);
     assert.deepEqual(native.errors, []);
     await native.page.close();
 

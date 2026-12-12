@@ -8,20 +8,21 @@ let active=null,played=false;
 function releaseCover(){clearTimeout(window.__fnIntroCoverTimer);root.removeAttribute('data-intro-pending')}
 const hasRun=()=>{try{return sessionStorage.getItem(key)==='1'}catch{return played}};
 function remember(){played=true;try{sessionStorage.setItem(key,'1')}catch{}}
-const grid=()=>Array.from({length:15},(_,i)=>'<path d="M'+(80+i*80)+' 0V800 M0 '+(i*60)+'H1280" pathLength="1" style="--line:'+Math.abs(i-7)+'"/>').join('');
-const ticks=()=>Array.from({length:13},(_,i)=>'<path d="M'+(160+i*80)+' 32v'+(i%3?8:16)+' M'+(160+i*80)+' 768v-'+(i%3?8:16)+'"/>').join('');
-const meter=()=>Array.from({length:21},(_,i)=>'<span>'+String(i*5).padStart(3,'0')+'</span>').join('');
 function film(){
- const chars=t=>[...t].map((c,i)=>'<span style="--ch:'+i+'">'+(c===' '?'&nbsp;':c)+'</span>').join('');
- const shutters=Array.from({length:9},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
- const blocks=Array.from({length:16},(_,i)=>'<b style="--i:'+i+'"></b>').join('');
- return '<div class="fn-intro-v2" aria-hidden="true"><div class="fn-v2-ground"></div><div class="fn-v2-grid"></div>'+
- '<div class="fn-v2-top"><span>FIELD NOTES</span><span>DESIGN / ENGINEERING / SYSTEMS</span></div>'+
- '<div class="fn-v2-bottom"><span>ORIGIN — PUNE, INDIA</span><span>VOL. 01 / 2026</span></div>'+
- '<div class="fn-v2-construction"><svg viewBox="0 0 200 200" class="fn-v2-logo" focusable="false"><g class="fn-v2-guides" fill="none" stroke="currentColor" stroke-width=".6"><rect x="25" y="25" width="150" height="150" pathLength="1"/><circle cx="100" cy="100" r="75" pathLength="1"/><path d="M0 100H200M100 0V200M25 25L175 175M175 25L25 175" pathLength="1"/></g><g class="fn-v2-pieces"><path d="M26 36H69L100 87L79 119Z" fill="#f6ebd4" style="--x:-78px;--y:-48px;--r:-42deg;--d:0"/><path d="M131 36H174L117 119L100 87Z" fill="#eeb44c" style="--x:76px;--y:-70px;--r:38deg;--d:1"/><path d="M79 119L100 87L117 119V166H79Z" fill="#f6ebd4" style="--x:0px;--y:90px;--r:65deg;--d:2"/></g><path class="fn-v2-outline" d="M26 36H69L100 87L131 36H174L117 119V166H79V119Z" fill="none" stroke="#eeb44c" stroke-width="1.5" pathLength="1"/></svg><div class="fn-v2-measure"><i></i><span>MARK / 01</span><i></i></div></div>'+
- '<div class="fn-v2-count"><span class="fn-v2-number">00</span><span class="fn-v2-count-label">ASSEMBLING THE FRAME</span><div class="fn-v2-rail"><i></i></div></div>'+
- '<div class="fn-v2-plate"><div class="fn-v2-crop"></div><span class="fn-v2-index">TYPE SPECIMEN / 02</span></div><div class="fn-v2-word"><div class="fn-v2-small">A PRACTICE IN MAKING</div><div class="fn-v2-title">'+chars('YASH')+'</div><div class="fn-v2-title fn-v2-title-two">'+chars('GANESH.')+'</div><div class="fn-v2-strap"><i></i><span>QUESTION. SKETCH. BUILD. TEST.</span></div></div>'+
- '<div class="fn-v2-pixels">'+blocks+'</div><div class="fn-v2-shutters">'+shutters+'</div></div>';
+ const shutters=Array.from({length:9},(_,i)=>'<i style="--i:'+Math.abs(i-4)+'"></i>').join('');
+ return `<div class="fn-intro-v2" aria-hidden="true">
+ <div class="fn-v2-ground"></div>
+ <div class="air-sun"></div>
+ <svg class="fn-v2-logo" viewBox="0 0 200 200"><g class="fn-v2-pieces" fill="#143630">
+ <path d="M26 36H69L100 87L79 119Z"/><path d="M131 36H174L117 119L100 87Z"/><path d="M79 119L100 87L117 119V166H79Z"/></g></svg>
+ <div class="air-print"><small>✦ &nbsp; FIELD NOTES &nbsp; / &nbsp; PUNE, INDIA &nbsp; ✦</small>
+ <div class="fn-v2-title">YASH</div><div class="fn-v2-title">GANESH</div></div>
+ <svg class="air-ridge" preserveAspectRatio="none" viewBox="0 0 1200 240">
+ <path fill="#f7b441" d="M0 18L99 93L142 62L310 162L442 85L740 189L879 99L952 133L1100 42L1200 77V240H0Z"/>
+ <path fill="#d56233" d="M0 35L173 145L297 124L490 203L831 169L926 120L991 126L1200 7V240H0Z"/>
+ <path fill="#082522" d="M0 90L181 162L340 143L478 189L556 173L636 206L978 152L1042 163L1200 79V240H0Z"/></svg>
+ <div class="air-flight"><img src="/src/pip.svg" alt=""><img src="/src/courier.svg" alt=""></div>
+ </div><div class="fn-v2-shutters">${shutters}</div>`;
 }
 function roll({focus=false}={}){
  if(root.dataset.route!=='home'||active||document.hidden){releaseCover();return;}
@@ -34,7 +35,7 @@ function roll({focus=false}={}){
  curtain.style.setProperty('--intro-time',total+'ms');
  curtain.innerHTML=still?'<div class="fn-intro-still-veil" aria-hidden="true"></div>':film()+'<button type="button" class="fn-intro-skip" aria-label="Skip intro">SKIP <span aria-hidden="true">↗</span></button>';
  const abort=new AbortController(),opt={signal:abort.signal};
- let timer=0,frame=0,started=0,finished=false;
+ let timer=0,frame=0,finished=false;
  const done=()=>{
   if(finished)return;finished=true;
   const ownedFocus=curtain.contains(document.activeElement);
@@ -53,8 +54,7 @@ function roll({focus=false}={}){
  document.addEventListener('touchmove',done,{...opt,capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)done()},opt);
  reduced.addEventListener('change',done,opt);
- for(const im of curtain.querySelectorAll('.fn-specimen img')){const ready=()=>{if(!finished&&(!started||performance.now()-started<total*.32)&&im.naturalWidth>0)im.dataset.ready=''};if(im.complete)ready();else im.decode().then(ready,()=>{});}
- frame=requestAnimationFrame(()=>{if(finished)return;started=performance.now();curtain.dataset.running='';const counter=curtain.querySelector('.fn-v2-number');const count=t=>{if(finished)return;const p=Math.min(1,(t-started)/(total*.32));if(counter)counter.textContent=String(Math.round(100*(1-Math.pow(1-p,2)))).padStart(2,'0');if(p<1)frame=requestAnimationFrame(count)};frame=requestAnimationFrame(count);timer=setTimeout(done,total)});
+ frame=requestAnimationFrame(()=>{if(finished)return;curtain.dataset.running='';timer=setTimeout(done,total)});
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-intro-replay]')){window.FieldAudio?.resetCloud();window.FieldAudio?.play('activate',e);window.scrollTo({top:0,behavior:'instant'});roll({focus:true})}});
 if(root.dataset.route==='home'&&(force||!hasRun())&&!document.hidden){try{roll()}catch(err){releaseCover();console.warn('Opening film unavailable',err)}}else releaseCover();
